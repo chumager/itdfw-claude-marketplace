@@ -22,7 +22,7 @@ ContentWrapper es **pure receiver** del `$route.meta`. Lee tres campos, todos se
 
 **Title y model son conceptos distintos**: una ruta puede tener `title` sin `model` (página estructural con título: "Acerca de", "Términos") o `model` sin `title` (raro pero válido). El render gateа cada cosa por su propia presencia, no por la presencia de las otras.
 
-**`title`, `description`, `model` son computed sobre `$route.meta`**, no estado interno. Reactividad gratis al navegar — no hay watcher poblando data, solo el watcher de `$route` que dispara `checkHelpExists()`.
+**`title`, `description`, `model` son computed sobre `$route.meta`**, no estado interno. Reactividad gratis al navegar — no hay watcher poblando data, solo el watcher de `localModel`, que pide el help (`getHelp`).
 
 **`document.title`** NO lo maneja ContentWrapper. Vive centralizado en el `index.js` del core front con `router.afterEach(to => document.title = to.meta?.title ?? firstTitle)`.
 
@@ -34,12 +34,19 @@ Las rutas del FW se generan **dinámicamente** desde los schemas (back). En el b
 
 ## Help system
 
-ContentWrapper integra el sistema universal de Help (FWPlugin `Helper.js`):
+ContentWrapper integra el Help del FW (FWPlugin `Helper.js`: modelo `Help` `{model, help}` y una sola punta):
 
-- `checkHelp` (cheap, boolean): el watcher de `$route` lo dispara en cada navegación → store `Helper/checkHelp` → endpoint `/AAA/<Model>.checkHelp` → setea `helpExists`. Decide si mostrar el botón sin traer payload.
-- `getHelp` (lazy, content full): solo al click → store `Helper/getHelp` → endpoint `/AAA/<Model>.help` → abre modal. El content puede pesar megas (imágenes, videos), no se trae hasta que el user lo pide.
-- **Cache vive en el store Helper** (key = nombre del modelo). Invalidación = recarga del browser. No hay TTL ni endpoint de invalidación; el modelo de uso es "el help cambia rara vez, recarga si lo editaste".
-- Endpoints son **universales** (plugin global mongoose en FWPlugin `Helper`), no requieren registro per-schema.
+- **Una función, un pedido**: `setup` declara `getHelp()` de `useBackend` (`lib/BackEnd.js`) → `GET
+  /<API>/help.html?model=<modelo>`, con el modelo de `$route.meta` (computed `localModel`). El watcher de
+  `localModel` lo pide en cada navegación, también sin modelo (sin `model` va sin param).
+- **La respuesta decide**: **200** con el HTML cuando hay help; **204** sin cuerpo cuando no hay, o la ruta no
+  tiene modelo; **404** solo cuando quien pide no puede hacer GET de `AAA/<modelo>`, exista o no. El gate es
+  el acceso a `AAA/<modelo>` y no que exista un modelo Mongoose, así que sirve también en pantallas que son
+  una punta y no un modelo (`myProfile`). El pedido va con `noError`: un 404 es esperable y no dispara la
+  trampa de errores de la app.
+- **El botón existe solo si llegó contenido**: el help ya está en `help` cuando el usuario hace click; el
+  modal lo pinta por `ItdHtml` en modo detalle (la única puerta que sanitiza HTML).
+- No hay store de help ni `checkHelp`: un pedido trae el contenido o nada (204).
 
 ## Tags configurables (data)
 
@@ -74,6 +81,6 @@ Cada elemento gateа por su propia presencia, no por la del modelo. Ruta sin tit
 
 - ❌ Tocar `route.meta` desde el front o agregar fallbacks que inventen info (front pure receiver). Si falta info → arreglar el back.
 - ❌ Extender el fallback chain del title con `path` u otros guesses ("ya hay fallback chain, sumar uno más es consistente"). El chain actual usa solo info de router/path crudo, NO inventa shape de negocio.
-- ❌ Hardcodear endpoints de help per-schema (FWPlugin Helper.js los inyecta universal).
+- ❌ Hardcodear endpoints de help per-schema: hay una sola punta, `help.html?model=`.
 - ❌ Replicar el seteo de `document.title` en el componente (vive centralizado en index.js).
 - ❌ Renderear modal/dialog declarativamente cuando el front-UI tiene API imperativa — sobrecargar `renderHelp()` a null + bridgear el composable en setup.

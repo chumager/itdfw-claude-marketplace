@@ -99,7 +99,7 @@ Así el setup se resuelve `site → front → core` en cascada, igual que render
 
 **NO usar lib-cascade** (`localImport("useX","lib")` + `lib/useX.js`) para esto — approach descartado (archivo intermedio, más enredado). El named-export-setup es directo y mantiene la cascada.
 
-Ejemplo: **ContentWrapper** migrado de lib-cascade (`useContentWrapper.js`) a named-export-setup. Core exporta `setup` (`useBackend` → checkHelp/getHelp); NUI `import {setup as coreSetup}` + compone (`useDialog` + `provide("NUIdialog")`) + re-exporta.
+Ejemplo: **ContentWrapper** migrado de lib-cascade (`useContentWrapper.js`) a named-export-setup. Core exporta `setup` (`useBackend` → getHelp); NUI `import {setup as coreSetup}` + compone (`useDialog` + `provide("NUIdialog")`) + re-exporta.
 
 ## Real-world components
 
