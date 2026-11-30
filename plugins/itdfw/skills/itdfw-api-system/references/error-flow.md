@@ -1,6 +1,6 @@
 # Flujo de errores — el gate es `HTTPError`
 
-> Movido sin cambios desde `SKILL.md` (reordenamiento por tamaño). El contrato corto vive en `SKILL.md`; aquí está el detalle y los casos.
+> El contrato corto vive en `SKILL.md`; aquí está el detalle y los casos.
 
 ## Flujo de errores — el gate es `HTTPError`
 
@@ -43,6 +43,14 @@ throw new HTTPError("sucursal no encontrada", 404, {placeId, code: "PLACE_NOT_FO
    fuera de dev → responde el JSON tal cual, sin pasar por `res.json` (o lo emite por SSE si el request es SSE). Un
    `ValidationError` responde `{name, message, errors: {path: mensaje}}`: `message` son los mensajes de los campos,
    sin el resumen de mongoose ni el nombre del modelo (back ≥ 7.6.0). El resto, `SE(err)`.
+
+**El sobre heredado `{execute, response}`** (`server.js`, antes de las puntas): a un request **sin
+User-Agent** (webhook, script, un `http.request` pelado) o con el User-Agent del cliente móvil heredado, `res.json`
+envuelve el payload como `{execute: res.execute, response: <dato>}`. Dos cosas no se envuelven: un **Error** y un
+**Stream** (algo con `.pipe`) pasan tal cual, así que el error sigue al terminal con su status y el stream se
+transmite. Una **promesa** se encadena (se envuelve su valor al resolver) y su rechazo llega igual al `catch` del
+sender → `next(err)`. Consecuencia: probar una punta con un cliente sin User-Agent devuelve el dato dentro de
+`response`; para ver la respuesta normal, manda un User-Agent.
 
 **Logging — 4XX es respuesta, 5XX es error **
 
