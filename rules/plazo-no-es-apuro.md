@@ -6,7 +6,7 @@ never asked for something fast and badly made.
 | The trap | What is done instead |
 |---|---|
 | "it's for tomorrow" → skip the tree, the design line, the TDD, the reviews | the whole process, in its order (`arbol-antes-del-paralelo`, `rebanada-1-stopper`, `diseno-se-justifica`). The steps are what make it fit |
-| estimating our time with a human's sense of it ("this takes 3 hours") | estimating with what was measured. 30-nov: #302 (back, front, 7 cases, suite) took a medio pollo 11 min; `medio-pollo.sh send` with 7 cases, 2 min. We do in minutes what a person does in days |
+| estimating our time with a human's sense of it ("this takes 3 hours") | estimating with what was measured. 30-nov: #302 (back, front, 7 cases, suite) took a medio pollo 11 min; `medio-pollo.sh send` with 7 cases, 2 min. We do in minutes what a person does in days. The virtual fair's slice 1, estimated in days by the sessions, was built in about 2 hours: believing it would take two days with a "tomorrow" deadline is what set off the panic |
 | starting everything at once to "make it" | one tree, in waves. Parallel with no design is brute force: it burned 18 % of the weekly quota in 3 hours on 30-nov, and half of it was redoing |
 
 - 🔴 **If it really does not fit, it is said with numbers**, not fixed by cutting steps: what was measured, what is
