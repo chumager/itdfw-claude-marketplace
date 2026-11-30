@@ -17,6 +17,10 @@ Mode turns off Remote Control and Chrome and only runs in the foreground, which 
 | the medio pollo | does the task, may launch subagents or workflows of its own, commits nothing and answers its session |
 
 - It lives in its own window, named after its session, of the tmux session `½ pollo`. Only the script touches tmux for this.
+- 🔴 **Only CLOSED, mechanical tasks**: a sweep, a suite that returns only the reds, a change with a closed brief and
+  its cases. Measured (30-nov): an open implementation that needs reading and understanding costs the same in a
+  medio pollo as in a subagent (50 vs 53), and in the medio pollo it also stays in the context. That goes to a subagent.
+- 🔴 **Its result comes back filtered**: counts, reds, the diff. Never whole files or whole logs: the brief says so.
 - One thing at a time. Work in parallel is still subagents or a workflow from the session.
 - A medio pollo never has its own medio pollo, and a subagent or fork never uses one.
 - Never `/model` or `/effort` inside it: they also save the default for every new session. The script launches it with
