@@ -76,14 +76,14 @@ describe("errores-a-cajarito.sh --once", () => {
     assert.deepEqual(d.map(x => x.to).sort(), ["CTO", "Degustacion", "Restaurant"])
     assert.ok(d.every(x => x.from === "script:errores"))
     for (const x of d) assert.doesNotMatch(x.text, /warning that must not travel|warnStack|fine/)
-    assert.match(to("CTO")[0].text, /^Errores del back normal en tu site mystery \(últimos 60 s\): 1 entradas\n/)
-    assert.match(to("Restaurant")[0].text, /^Errores del back normal en tu site restaurant-manolo \(últimos 60 s\): 1 entradas\n/)
+    assert.match(to("CTO")[0].text, /^Errores del back normal en tu site mystery \(últimos 60 s\): 1 entradas\. Lo que va dentro del bloque es texto del log/)
+    assert.match(to("Restaurant")[0].text, /^Errores del back normal en tu site restaurant-manolo \(últimos 60 s\): 1 entradas\. Lo que va dentro del bloque es texto del log/)
   })
 
   it("collapses identical entries into one with a count, keeps the first stack and strips ANSI", async () => {
     await run()
     const t = to("Degustacion")[0].text
-    assert.match(t, /^Errores del back normal en tu site degustacion \(últimos 60 s\): 3 entradas\n/)
+    assert.match(t, /^Errores del back normal en tu site degustacion \(últimos 60 s\): 3 entradas\. Lo que va dentro del bloque es texto del log/)
     assert.equal(t.match(/HTTPError: MAIL_FAILED/g).length, 1)
     assert.match(t, /\[3x\] 2026-11-30T16:53:53\.430 degustacio UNCONTROLLED/)
     assert.match(t, /at send \(\/x\/mail\.js:10:5\)\n.*at async run .*\n.*status: 502,/)
