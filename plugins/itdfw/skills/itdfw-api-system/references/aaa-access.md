@@ -100,7 +100,9 @@ sesión (Playwright con login), no con el headless client.
 ### 🔴 401 y 403 son FLUJO, no fallas que se muestran
 
 El sistema pregunta "¿puedo?" y la respuesta "no" es un **403**: queda en consola y **no se le muestra a la
-persona**. El **401** dispara el login, no un mensaje de error. Diseñar la pantalla para mostrar todo error que
+persona**. El **401** dispara el login, no un mensaje de error: sobre la misma URL, con el `modelAuth` que declaró
+la vista, y al entrar los pedidos se reintentan (ninguna vista navega al login por su cuenta:
+[model-auth-register.md](model-auth-register.md)). Diseñar la pantalla para mostrar todo error que
 vuelva termina exhibiendo operación interna.
 
 ### 🔴🔒 Los 3 estados de acceso — el descenso se JUSTIFICA, el default no

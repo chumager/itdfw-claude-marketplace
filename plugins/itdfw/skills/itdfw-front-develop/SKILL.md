@@ -51,6 +51,9 @@ Render pipeline + slot/tag helpers (slotOrRender, resolveTags, resolveComp) apli
 > **Autenticación de modelos** (login de un modelo autenticable: `modelAuth`/`modelOption` del store, vista
 > opcional, `meta.redirect`): el peso conceptual vive en el back → ver skill **`itdfw-api-system`**, sección
 > "Autenticación de un modelo nuevo". Acá la pega es trivial (setear valores de store); no se documenta aparte.
+> 🔴 **Red flag**: una vista que hace `push("/auth")`, arma un `?redirect=` o guarda un "siguiente" en
+> `sessionStorage` → **PARA**. La vista declara su modelo (`auth/setAuthMode`) y llama a sus puntas: el 401 abre el
+> login sobre la misma URL y reintenta. Las puertas de `AuthRoutes` son entradas deliberadas, no esto.
 
 ## Reglas core
 

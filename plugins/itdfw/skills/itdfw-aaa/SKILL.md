@@ -93,4 +93,5 @@ mezcla gente de un cliente con los admins, y la interfaz promete lo que el AAA n
 |---|---|
 | escribir el clon (`safeClone`, el perfil forzado en `pre("validate")`, identidad inmutable, `registrable`) | `itdfw-models` → `references/authenticatable.md` |
 | cómo una punta autentica (sesión, JWT, `x-itd-access`, anónimo) y cómo se resuelve el acceso | `itdfw-api-system` → `references/aaa-access.md` |
+| una vista que necesita sesión: declara su modelo y el 401 abre el login sobre la misma URL, sin ida y vuelta | `itdfw-api-system` → `references/model-auth-register.md` |
 | dónde va esta sección en el TDD | `tdd-narrativo` §2b |

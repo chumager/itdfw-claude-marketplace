@@ -24,7 +24,7 @@ No se vuelve al comportamiento viejo con un interruptor global: el contrato es e
 
 | Código | Qué significa | Qué hace el trap | Opt-out |
 |---|---|---|---|
-| **401** | No autenticado | Abre el modal de auth (`auth/showAuth`), espera `auth:correct` y **reintenta** el request original. Idempotente entre requests paralelos. | `config.noAuth` |
+| **401** | No autenticado | Abre el modal de auth (`auth/showAuth`), espera `auth:correct` y **reintenta** el request original. Idempotente entre requests paralelos. El login va sobre la misma URL con el `modelAuth` de la vista: una vista no navega a `/auth` ni guarda un "siguiente" (`itdfw-api-system`, `model-auth-register.md`). Quien pinta el modal es el front (`onShowAuth` de su `App`). | `config.noAuth` |
 | **400** | El consumer mandó input inválido | `Alert/error` con el mensaje parseado + `reject`. Por DEFAULT lo muestra (el front decide alert/modal). | **`config.noError`** |
 | **403** | CSRF o no autorizado | Si es `EBADCSRFTOKEN` → pide token y reintenta. Si no → alerta "no autorizado". | `config.noAuth` |
 | **423** | Machine lock | Alerta de bloqueo (con anti-spam: una sola vez). | — |

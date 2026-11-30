@@ -36,6 +36,20 @@ dedicada). Si se quiere una ruta/portal propio (ej. `/Member`), la ruta lleva **
 → tras autenticar, el FW manda al socio al `link` (página principal) de su perfil. Las rutas "puerta"
 (login/register/recovery/home) llevan ese meta; es polimórfico (cada perfil define su `link`).
 
+### 🔴 Una vista que necesita sesión no hace ida y vuelta al login
+
+Una vista con un flujo entrante que necesita sesión (la vuelta de un pago, el QR de un stand, un link de un
+correo) **sabe a qué modelo pertenece**, y el modelo basta: sus opciones de autenticación ya están declaradas
+y se consultan.
+1. La vista declara su modelo de entrada: `commit("auth/setAuthMode", {modelAuth: "<Modelo>"})`.
+2. Llama a sus puntas perfiladas. El **401** abre el login con ese modelo **sobre la misma URL** y, al entrar,
+   los pedidos se reintentan solos (`$http`, trap 401 → `auth:correct`).
+3. **Nunca** navega a `/auth`, **nunca** guarda un "siguiente" (sessionStorage, store) y **nunca** arma un
+   `?redirect=`. El ciclo de autenticación ya está embebido: rehacerlo por fuera solo agrega estados.
+
+Las puertas de `AuthRoutes` (y las rutas con `meta.redirect`) siguen siendo **entradas deliberadas**: alguien
+que va a entrar, no una página que necesita sesión.
+
 `forceLink` (state del store) es OTRO caso (DelegatedUser fuerza redirect al cambiar a modo delegado);
 su branch en el store está comentado (deuda). Para login normal el mecanismo es `meta.redirect`.
 
