@@ -102,3 +102,46 @@
   DEFAULT de esa opción (`:218`), es declarable por componente; escribir `this.localValue` a mano es bug
   latente. **VSV = COMPARAR/emitir/guardar (el todo como unidad); contenedor = DERIVAR (un dato de
   adentro).** Litmus: *¿necesito el objeto entero comparable, o UN dato?* Doc de arquitectura: «derivacion-vsv-vs-localvalue».
+
+
+## De dónde lee un componente su config, y la cadena `input`
+
+**🔴 De dónde lee un componente su CONFIG (atributos del back)**: en modo input (FORM) los atributos custom del campo llegan LAXOS → `localInput` directo (`localInput.miConfig`). NO `localInput.attrs` (eso se spreadea al control interno, GI:388). La grilla (`tableFields`) es RESTRICTIVA → la config del type ahí necesita `forceAttrs`. Mecánica completa (pick/whitelist vs omit/blacklist por endpoint): skill `itdfw-mongoose-types` → toinput-pipeline.md §5.
+
+**🔴 LA CADENA — todo lo que viene de `input`/`localInput`/`localConfig` viene de la DEFINICIÓN DEL INPUT** (la base estructural de los componentes GI). Para entender CUALQUIER atributo que leas de ahí, cruza DOS skills, NO el core: (1) **`itdfw-mongoose-types`** → cómo se DEFINE (option del type, cómo se aplica al SchemaType, `forceAttrs`); (2) **`itdfw-api-system`** → qué PUNTA lo entrega y con qué rigor (grilla `tableFields` = RESTRICTIVA/whitelist → necesita `forceAttrs`; forms `formCreate`/`formUpdate`/`formFilter` = LAXOS → entregan los attrs custom solos). `forceAttrs` SOLO si un contexto restrictivo consume el attr; "por si acaso" es flaw. Si te ves grepeando el core para saber de dónde sale un attr de `localInput` → PARA, está en types+API.
+
+## `readContext(field)`
+
+- **🔴 `readContext(field)` — LA punta FCC pa leer datos de CONTEXTO**: un dato del root
+(capital, `_currency`, cualquier campo del crédito/form padre) se lee SIEMPRE vía `this.readContext(field)`
+del GI — discierne solo: form → `rootBus.getValue` / grilla-view (sin bus) → `row[field]`. NUNCA bus
+pelado (en view no existe → computed explota mudo) ni row pelado (en form la fila no es la fuente viva).
+Canon: `localCurrency`, `ItdQuotes`.
+
+## `size` es prop transitiva
+
+**🔴 `size` es PROP transitiva — un componente NO fija su tamaño**: `localSize = forceSize ?? localConfig?.size ?? size` (componente → back → prop, con el default del front; el core no opina). Baja por DOS vías: el GF en `renderFormInput`, y el loader **`renderGI`** para los hijos rendidos a mano (Address, doubleCheck) que nacen fuera de esa cadena. Imponerlo por construcción = `forceSize` (hermano de `forceLazy`).
+
+## `contextType`, `hasFormBus` (texto del índice)
+
+**🔴 `contextType` + `hasFormBus`** (buses SOLO dentro de un form): usa el computed `hasFormBus` para CUALQUIER condicional de bus, nunca `mode === "input"`. Los 3 buses (`root`/`parent`/`form`) son **transitivos**: si hay `formBus` siempre hay `rootBus`/`parentBus`; un dato del ROOT (ej. `_currency`) se lee del **`rootBus`**, nunca del `formBus` (en un embedded, que es un GF con formBus PROPIO, el local no lo tiene). [mixins-model-context.md](references/mixins-model-context.md); detalle: [references/core-rules-detail.md](references/core-rules-detail.md) §buses.
+
+## Contrato VO↔GI (texto del índice)
+
+**🔴 Contrato VO↔GI** — si el campo tiene un Value Object, se ENCHUFA (`data.VO` + pseudoDoc `this.doc`) y el GI delega los hooks espejo 1:1 con fallback nativo + warn onDev. 🔴 Hooks de clase SOLO SIN externalidades (los valores deben existir REALMENTE en doc y GI — `_currency` sí; `locale`/`mask` JAMÁS: son del USUARIO, nunca se parchan al pseudoDoc); externalidades → **WRAPPER del VO** en el componente (`class extends VO` + `setLocale(vm.staticLocale)` — snapshot PLANO, nunca el getter reactivo: getter-tubo). SSoT del flujo = VSR (nada de revertir display). La herencia por similitud MUERE cuando el VO suple la implementación. [vo-gi-contract.md](references/vo-gi-contract.md).
+
+## Contrato de capacidades por viewType (texto del índice)
+
+**🔴 Contrato de capacidades por viewType (`support`)** — la tabla `data.viewTypes` (keys homologadas 1:1 a la punta: validateSelf/assignVSR/formBus) es la SSoT de qué puede hacer cada modo. LA PUNTA discierne (`support(cap, silent?)`: forma rota EXPLOTA siempre; capability false → false + weeo default); el CONSUMER llama PELADO — NUNCA `if (viewType === ...)` en un componente (whitelist ad-hoc = invariante replicado). [viewtype-contract.md](references/viewtype-contract.md).
+
+## En el front, la ubicación es la declaración
+
+**🔴 En el front, la UBICACIÓN es la declaración** — un nivel de la cascada (core / front-lib / DEFAULT / app / **y la carpeta de framework de un FWPlugin**) aporta cosas por **dónde las pone**, sin registrar nada: `router.js` en la raíz → sus rutas entran al router; `store/modules/*.js` y `store/plugins/*.js` → al store; `components/X` · `views/X` · `mixins/` · `controllers/` · `injections/` → resuelven por nombre (🔴 `loaders/` NO: van por función, deliberadamente fuera de la cascada para que nadie los pise). La cascada es *first-return* con la app arriba ⟹ **nombrar igual PISA al de abajo, en silencio** (en rutas hay un `console.warn` por `name` duplicado, pero igual gana el último). Es la contracara del back, donde declaras keys y el espejo de carpetas es solo coherencia. Detalle y tabla completa: skill **`itdfw-fwplugin`** §"En el FRONT el espejo es IMPERATIVO".
+
+## `ref` en JSX dentro de otro componente
+
+🔴 **`ref` en JSX dentro del contenido de otro componente → ref de FUNCIÓN, nunca string.** En Vue 3 un
+`ref="canvas"` se ata a la instancia que está renderizando cuando se crea el vnode; los hijos de un
+componente en JSX son slot functions y corren dentro del hijo, así que el ref queda en el `n-card`/`n-element`
+y `this.$refs.canvas` sale vacío, sin error. Se escribe `ref={el => { if (el) this.canvasEl = el; }}` (así lo
+hace `ItdTimeFrame.jsx` en NUI). Es Vue, no el FW (síntoma: gráficos que no se dibujan).

@@ -135,3 +135,7 @@ Agrega "Tag" suffix automáticamente: `resolveTags("button")` → lee `this.butt
 Tags resolve from data → `defaultTagMap` (mutable by front).
 
 **resolveTag** (global): `resolveComp(component).component`. Útil fuera de instancias Vue.
+
+## Copy declarativo: `copy` y `copyInput`
+
+**Copy declarativo — 2 concerns separados**: `copy: true` = botón copy en **view/detail** (`renderCopy`, junto a getTableViewValue); `copyInput: true` = botón copy en **modo INPUT** (`renderCopyInput`, compuesto como FRAGMENT en `renderAppend: [renderSide("right"), renderCopyInput()]` — hermanos directos del input-group, componible con `buttonRight`, ej. Password ojo+copy). Ambos van al `copyValue()` (delega al VO si existe) con `copyIcon` overrideable. 🔴 copyInput NO hereda el `disabled` del input a propósito — un campo read-only (access_token) DEBE poder copiar. Se declara en el schema del back y viaja solo (forms laxos, sin forceAttrs). NO sobrecargar `copy` pal input — arrastre de concern.
