@@ -1,5 +1,8 @@
 # Update graphify at the end of the day
 
+> 🔴 **SUSPENDED since 30-nov-2026 (owner): the graph is not run at close until further notice.** Nobody is using it,
+> and each update costs ~5 % of the weekly quota. The close skips the whole sequence below; `reportGap` still works.
+
 At close, `graphify-out/` is updated with `graphify-runner` (sonnet, never Fable), in the background, without asking.
 
 ## Who and when
