@@ -9,7 +9,7 @@ description: Use when working with ITDFW Mongoose custom types (z99base.js, Time
 
 | Referencia | Qué trae | Léela cuando |
 |---|---|---|
-| [toinput-pipeline.md](references/toinput-pipeline.md) | Pipeline `toInput` (Base→Native→field), atributos contextuales polimórficos, `hidden`/`send`, `forceAttrs`, restrictivo vs laxo | Entiendes el flujo toInputBase/Native/toInput, forceAttrs, orden de merge o por qué un type se sobrecarga |
+| [toinput-pipeline.md](references/toinput-pipeline.md) | Pipeline `toInput` (Base→Native→field), atributos contextuales polimórficos (con `forInput` y `unresolved`), `hidden`/`send`, `forceAttrs`, restrictivo vs laxo | Entiendes el flujo toInputBase/Native/toInput, forceAttrs, orden de merge o por qué un type se sobrecarga |
 | [type-definition.md](references/type-definition.md) | Definición de custom type: `.set()` vs `options`, estructura de archivos, firma del cast, formas de declarar, exports de z99base, validators | Creas types, exports de z99base, API set(), validators |
 | [value-objects-ddd.md](references/value-objects-ddd.md) | Rama experta Value Objects (DDD) del type: headless-first, mínimo del motor, cadena del cast, niveles N1–N3 + templates, pub/sub root, atomicidad API | El valor del type tiene lógica/formato/estructura → Value Object: constructor→parse, niveles N1–N3, cast genérico |
 
@@ -27,7 +27,7 @@ Un custom type NO es la respuesta por defecto — es la respuesta para UN caso e
 | Estructura anidada/repetida (varios sub-campos, arreglo de objetos) | ❌ no crees un type nuevo | es un **embedded doc** o **docArray** |
 | Cast/validate propio Y/O **atributos de configuración custom** que el componente del front necesita pa renderizarse o comportarse | ✅ ACÁ SÍ | custom type |
 
-⟹ **Un custom type que no necesita NINGUNA configuración propia** o es puro layout (componente homologado, caso 1 de la tabla) o es complejidad estructural (caso 2). Si estás creando un type de verdad, **lo más probable es que sea justamente porque necesitás atributos custom** — no es un detalle secundario del "Creating a New Type" de abajo, es **la razón habitual de existir** de la mayoría de los types reales del FW: `Date.forceAttrs:["dateType"]`, `Number/Percentage:["scale","precision"]`, `Url:["baseURL","protocols"]`, `Code:["language","minLines"]`, `Model:["options","modelFilter"]`.
+⟹ **Un custom type que no necesita NINGUNA configuración propia** o es puro layout (componente homologado, caso 1 de la tabla) o es complejidad estructural (caso 2). Si estás creando un type de verdad, **lo más probable es que sea justamente porque necesitás atributos custom** — no es un detalle secundario del "Creating a New Type" de abajo, es **la razón habitual de existir** de la mayoría de los types reales del FW: `Date.forceAttrs:["dateType"]`, `Number/Percentage:["scale","precision"]`, `Url:["baseURL","protocols"]`, `Code:["language","minLines"]`, `Model:["options","modelFilter","templateVars"]`.
 
 **Dado eso, la pregunta que sigue casi siempre es "¿cómo uso ese atributo en el front?"** — dos piezas, en orden:
 1. **Que el atributo LLEGUE al front**: declarálo en `forceAttrs` (options del type) — sin esto, el pipeline lo recorta en contextos restrictivos (grilla). Ver [toinput-pipeline.md §3](references/toinput-pipeline.md).
@@ -122,7 +122,21 @@ matriz en [toinput-pipeline.md](references/toinput-pipeline.md).
 `boolean | string | array<string> | función`. La función (lista `attrAsFunction`) se ejecuta
 **server-side** en el toInput con `{path, req, schemaType, input, schema}` (recibe `req`, NO el doc) y
 se reemplaza por su valor; `disabled`/`readonly` además se colapsan a boolean según el verbo
-(create/update). Al front NUNCA viaja una función (`pure:true`). Detalle en toinput-pipeline.md §2.
+(create/update). Al front NUNCA viaja una función (`pure:true`). La función también recibe `forInput`
+(true solo en los forms donde se escribe) para mandar ahí lo que solo ese form pinta. Los pickers
+(`pickGeneric` y los `pick*` encima) **no** evalúan `options`: solo leen nombres. Una función `options`
+corre al armar un form, nunca al guardar ni en `tableData`. Detalle en toinput-pipeline.md §2.
+
+🔴 **Type `Model` como fuente de plantilla (`templateVars: true`)**: un campo `Model` cuyo modelo alimenta
+una plantilla `{{campo}}` (correo, PDF) declara `templateVars: true`. Sin el flag no hay tabla de variables
+(opt-in). Con él, cada opción trae `templateVars: [{key, label, description}]`: los campos que ese mismo
+`req` vería en el **`formCreate` del modelo destino** (sin `hidden`, sin `send: false`, así que sin
+`Password`), **sea cual sea el modo** del form que contiene el campo. Porque lo que se hace es crear una
+plantilla, y si dependieran del modo la misma plantilla mostraría variables distintas según dónde se mire.
+Se arman solo en forms donde se escribe (`formCreate`, `formUpdate`, `formRegister`, `formProfile`, el
+valor de una Config); nunca en grilla, filtro ni pickers. No hay punta: las variables viajan en la opción, y
+el front pinta la tabla con la de la opción elegida. El mismo nombre nombra dos formas: Boolean en el campo,
+arreglo en la opción.
 
 🔴 **VIRTUALES no viajan a los forms por DEFAULT** — opt-in explícito con `hidden: false` en la
 declaración del virtual.

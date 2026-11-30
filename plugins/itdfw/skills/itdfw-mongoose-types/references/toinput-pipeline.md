@@ -39,13 +39,17 @@ Lista base: **`["options", "readonly", "disabled", "hidden"]`** (extensible por 
 resultado** antes de enviar:
 ```js
 // firma: this = Model; recibe un OBJETO con req (NO el doc, NO viewType)
-hidden: function ({path, req, schemaType, input, schema}) {
+hidden: function ({path, req, schemaType, input, schema, forInput}) {   // forInput: form donde se escribe
   return req.user?.level < 3 ? ["update"] : false;   // puede retornar bool | string | array
 },
 options: async function ({req}) { return await req.db.model("X").distinct("y"); }  // caso ItdSelect dinámico
 ```
 Punto del pipeline: tras normalizar type/component/value, ANTES de validate/forceAttrs/transform. El
 valor llega al front ya resuelto a su tipo final.
+
+**`unresolved`**: quien solo necesita nombres de campos pasa `unresolved: ["options"]` a `toInputs` y esa
+función no se ejecuta. Así lo hacen los pickers (`pickGeneric` → `pickView`/`pickInput`/`pickData`/`pickDetail`):
+guardar y `tableData` no evalúan `options`; solo armar un form lo hace.
 
 #### `requiredForm` también es `attrAsFunction`
 
@@ -105,7 +109,7 @@ agrega `subInput`/`multiple`/`stacked`/`allowDuplication` + propaga los del embe
 
 Ejemplos: `Date.forceAttrs:["dateType"]`, `Number/Percentage:["scale","precision"]`,
 `Url:["baseURL","protocols"]`, `Code:["language","minLines"]`, `Object:["language","lockLines"]`,
-`Model:["options","modelFilter"]`. Sin `forceAttrs`, esos atributos de config del type se perderían en
+`Model:["options","modelFilter","templateVars"]`. Sin `forceAttrs`, esos atributos de config del type se perderían en
 el recorte y el componente del front no sabría renderizarse.
 
 ## 4. El cruce type-option → plugin consumidor (la realidad de para-qué)
