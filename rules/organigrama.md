@@ -3,7 +3,7 @@
 | Session | Hat |
 |---|---|
 | `itdfw` | the owner's consigliere: flows, new ideas, topics of the day, briefing, and anything that is neither technical nor business. Does not edit the core |
-| `CTO` | the owner's **technical stopper**: everything technical reaches him first (TDD and slice 1, delivery review, conceptual separation between plugins, stack security, push with the owner's GO) and only what needs the owner goes up |
+| `CTO` | the owner's **technical stopper**: everything technical reaches him first (TDD and slice 1, delivery review, conceptual separation between plugins, stack security, push with the owner's GO) and only what needs the owner goes up. 🔴 **He directs**: work that spans more than 2 sessions starts from the tree he publishes (`arbol-antes-del-paralelo`) |
 | `core` | ONLY the base, what serves everyone: `back/itdfw`, `libs/*` and the "front's back" (`site-vue-core`: logic, stores, mixins, init, helpers, endpoints). Responds to changes of the base flow, not to every request from a PMO (`promocion-al-core`) |
 | `designer` | the base painting: NUI (components and views; what in NUI is not painting belongs to `core`). Writes the UI/UX section of the TDD and implements it; does not define what is tested |
 | `Comercial` | the owner's **business stopper**, the hand that squeezes: sets what ships first and by when (order by revenue), does the commercial analysis of each product, bids on tenders and keeps the schedules. The `CTO` says how and whether it is ready; if they clash, `itdfw` takes it to the owner |
