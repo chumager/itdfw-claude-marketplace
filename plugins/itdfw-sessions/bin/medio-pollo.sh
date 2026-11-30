@@ -7,22 +7,29 @@
 #                                missing and launches claude; if it fell, it RESUMES its last session (its context
 #                                survives), unless --fresh
 #   medio-pollo.sh clear <PMO>   types /clear when it is at rest
+#   medio-pollo.sh send <PMO> "<task>"  (or `-`: the task comes from stdin) runs `up`; if it is at rest, clears it, waits for
+#                                the new sessionId and delivers ONE message, the role line first and then the task; if it
+#                                is busy, nothing is sent
 #   medio-pollo.sh down <PMO>    closes its window
 #   medio-pollo.sh list          the medio pollos and whether claude runs in each
 #
 # Launch (as the pane's own process): CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude -n "medio pollo de <PMO>" --model sonnet --effort high, from the
 # monorepo; the "turn on Code Mode" question is answered with Down + Enter.
 # Reads:   tmux; <claude-home>/sessions/*.json (pid, status, sessionId)
-# Writes:  <state-dir>/medio-pollo/<PMO>.sid, the last sessionId, refreshed on every up and clear
-# Exit:    0 done · 1 failed (no tmux server, claude did not come up, not at rest) · 2 bad usage
+# Writes:  <state-dir>/medio-pollo/<PMO>.sid, the last sessionId, refreshed on every up, clear and send
+# Env:     MEDIO_POLLO_CWD       where claude is launched (default: the monorepo)
+#          MEDIO_POLLO_MSG_CMD   the delivery command of send (default: ~/bin/claude-session-msg.sh)
+# Exit:    0 done · 1 failed (no tmux server, claude did not come up, not at rest, clear not confirmed, not delivered)
+#          · 2 bad usage
 set -uo pipefail
 _cs_env="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/_env.sh"; [ -r "$_cs_env" ] && . "$_cs_env"; unset _cs_env
 case "${1:-}" in -h|--help) awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 0 ;; esac
 TS="½ pollo"
 ROOT="${MEDIO_POLLO_CWD:-$HOME/Dropbox/Develop/node.js/itdfw-monorepo}"
 verb="${1:-}"; pmo="${2:-}"; fresh="${3:-}"
+MSG_CMD="${MEDIO_POLLO_MSG_CMD:-$HOME/bin/claude-session-msg.sh}"
 STATE="${CLAUDE_STATE_DIR:-$HOME/.claude/state}/medio-pollo"; mkdir -p "$STATE"
-usage() { echo "usage: medio-pollo.sh up|clear|down <PMO> | list (--help)" >&2; exit 2; }
+usage() { echo "usage: medio-pollo.sh up|clear|down <PMO> | send <PMO> \"<task>\"|- | list (--help)" >&2; exit 2; }
 # `tmux info` needs an attached client and fails when the owner is away; list-sessions only needs the server
 tmux list-sessions >/dev/null 2>&1 || { echo "no tmux server"; exit 1; }
 win() { printf '=%s:%s' "$TS" "$1"; }
@@ -45,6 +52,8 @@ sid_of() {
     "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/sessions/*.json 2>/dev/null
 }
 save_sid() { local s; s=$(sid_of "$1"); [ -n "$s" ] && printf '%s\n' "$s" > "$STATE/$1.sid"; }
+at_rest() { case "$(status_of "$1")" in idle|shell) return 0 ;; *) return 1 ;; esac; }
+type_clear() { tmux send-keys -t "$(win "$1")" -l '/clear'; tmux send-keys -t "$(win "$1")" Enter; }
 # a fallen medio pollo is resumed with its last session, unless --fresh or there is none saved
 cmd() {
   local resume=""
@@ -83,11 +92,28 @@ case "$verb" in
   clear)
     [ -n "$pmo" ] || usage
     running "$pmo" || { echo "medio pollo de $pmo: not running"; exit 1; }
-    case "$(status_of "$pmo")" in
-      idle|shell) tmux send-keys -t "$(win "$pmo")" -l '/clear'; tmux send-keys -t "$(win "$pmo")" Enter
-                  sleep 2; save_sid "$pmo"; echo "medio pollo de $pmo: cleared" ;;
-      *) echo "medio pollo de $pmo: busy, not cleared"; exit 1 ;;
-    esac ;;
+    at_rest "$pmo" || { echo "medio pollo de $pmo: busy, not cleared"; exit 1; }
+    type_clear "$pmo"; sleep 2; save_sid "$pmo"; echo "medio pollo de $pmo: cleared" ;;
+  send)
+    [ -n "$pmo" ] || usage
+    task="${3:-}"; [ "$task" = "-" ] && task=$(cat)
+    [ -n "$task" ] || usage
+    bash "$0" up "$pmo" </dev/null || exit 1
+    # a session just launched may not have written its status yet
+    for _ in $(seq 1 10); do [ -n "$(status_of "$pmo")" ] && break; sleep 1; done
+    at_rest "$pmo" || { echo "medio pollo de $pmo: busy, not sent"; exit 1; }
+    old=$(sid_of "$pmo"); type_clear "$pmo"
+    # the message must not land before /clear has taken effect: the new sessionId is the signal
+    new="$old"
+    for _ in $(seq 1 40); do
+      new=$(sid_of "$pmo"); [ -n "$new" ] && [ "$new" != "$old" ] && break; sleep 0.5
+    done
+    [ -n "$new" ] && [ "$new" != "$old" ] || { echo "medio pollo de $pmo: clear not confirmed, not sent"; exit 1; }
+    save_sid "$pmo"
+    role="You are the worker of $pmo: you do what $pmo sends you, you do not commit, you report to $pmo with a filtered result (counts, reds, the diff), never whole files or logs."
+    printf '%s\n\n%s' "$role" "$task" | "$MSG_CMD" "medio pollo de $pmo" "$pmo" ||
+      { echo "medio pollo de $pmo: not delivered"; exit 1; }
+    echo "medio pollo de $pmo: sent" ;;
   down)
     [ -n "$pmo" ] || usage
     has_win "$pmo" && tmux kill-window -t "$(win "$pmo")"; echo "medio pollo de $pmo: down" ;;

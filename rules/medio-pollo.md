@@ -6,14 +6,15 @@ Mode turns off Remote Control and Chrome and only runs in the foreground, which 
 
 ```
 ~/bin/medio-pollo.sh up <session>      # ensures it is running; idempotent, never two; a fallen one is RESUMED (--fresh: new)
-~/bin/medio-pollo.sh clear <session>   # /clear when it is at rest, after each closed task
+~/bin/medio-pollo.sh send <session> "<task>"  # THE way to hand work: up, clears it, gives its role, then the task
+~/bin/medio-pollo.sh clear <session>   # /clear when it is at rest (send already does it)
 ~/bin/medio-pollo.sh down <session>    # closes it
 ~/bin/medio-pollo.sh list
 ```
 
 | Who | What they do |
 |---|---|
-| the session | runs `up` before handing work over; sends it the work by `SendMessage` and learns it finished with `notify_when_idle`. The first message after `up` or `clear` gives its role: "you are the worker of <session>; you do what it sends, you do not commit, you report to it". It reviews and commits the result, and runs `clear` when the task closes |
+| the session | hands every task with `send` (never a bare `SendMessage`: send clears it and gives the role, so no task drags the previous one) and learns it finished with `notify_when_idle`. It reviews and commits the result |
 | the medio pollo | does the task, may launch subagents or workflows of its own, commits nothing and answers its session |
 
 - It lives in its own window, named after its session, of the tmux session `½ pollo`. Only the script touches tmux for this.
