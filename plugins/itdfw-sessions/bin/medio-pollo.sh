@@ -23,7 +23,8 @@ ROOT="${MEDIO_POLLO_CWD:-$HOME/Dropbox/Develop/node.js/itdfw-monorepo}"
 verb="${1:-}"; pmo="${2:-}"; fresh="${3:-}"
 STATE="${CLAUDE_STATE_DIR:-$HOME/.claude/state}/medio-pollo"; mkdir -p "$STATE"
 usage() { echo "usage: medio-pollo.sh up|clear|down <PMO> | list (--help)" >&2; exit 2; }
-tmux info >/dev/null 2>&1 || { echo "no tmux server"; exit 1; }
+# `tmux info` needs an attached client and fails when the owner is away; list-sessions only needs the server
+tmux list-sessions >/dev/null 2>&1 || { echo "no tmux server"; exit 1; }
 win() { printf '=%s:%s' "$TS" "$1"; }
 has_win() { tmux list-windows -t "=$TS" -F '#{window_name}' 2>/dev/null | grep -Fxq "$1"; }
 # alive = its window exists and the session record named after it points to a live process (tmux reports the pane's
