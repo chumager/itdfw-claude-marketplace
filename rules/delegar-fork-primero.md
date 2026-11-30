@@ -1,9 +1,10 @@
-# Delegate: a fresh Sonnet first, a fork only if the conversation is the input (main session only)
+# Delegate: your medio pollo first, then a fresh Sonnet, a fork only if the conversation is the input (main session only)
 
 🔴 **If you are a subagent or a fork, this rule does not apply to you: YOU execute the task, without launching forks or subagents.**
 
 | Case | How |
 |---|---|
+| 🔴 **first, if you are a PMO**: a single task to implement, test, sweep or run a suite | your medio pollo (`medio-pollo.sh up <PMO>`, then `SendMessage`; rule `medio-pollo`). A subagent only for work in parallel or when the medio pollo is busy |
 | by default: implement, scout, investigate, edit | a new Sonnet high subagent (`implementer` or `base`) with a self-contained brief |
 | the task depends on what was discussed and does not fit in a brief | `fork` (inherits the thread and the parent's model), only under 75 % of context |
 | review with Opus's eyes | `base` with `model: "opus"` and `[fresh-eyes]` in the `description` |
