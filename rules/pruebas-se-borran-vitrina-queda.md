@@ -12,5 +12,10 @@
   `$CLAUDE_JOB_DIR/tmp`, never to bare `/tmp`, and whoever creates a worktree removes it when done.
 - A site exists so the owner can see something; a closed flow of tests does not justify a site of its own.
 - Every closing report carries the showcase URL and what to look at there.
+- 🔴 **"Ready to present" means the owner can walk it with HIS accounts.** QA certifies with test users, which say
+  nothing about whether the owner can get in. Before saying it, the PMO walks the presentation script by the public
+  URL with the exact accounts the owner will use, one per role (exists, right profile, enters by its door), and hands
+  the table role → account → enters yes/no. The `CTO` does not say "ready" without that table. Measured 1-dic: the
+  fair was "ready" with QA green and the owner had no organizer user.
 
 Complements `un-site-por-concepto-de-prueba`, `base-de-pruebas-comun` and `fixtures-rotos-se-apagan`.
