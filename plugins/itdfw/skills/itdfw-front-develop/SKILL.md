@@ -64,7 +64,7 @@ Este SKILL.md es el **índice**: cada regla en corto (qué es y cuándo aplica) 
 > | Lo que va en la barra | Cómo |
 > |---|---|
 > | un acceso a una pantalla ("Mis tickets", "Cobrar", "Boletas") | función del perfil con `inNav: true`. Siempre |
-> | un control con estado propio que no es ir a una pantalla (el select de usuarios representados de un delegado, un selector de contexto) | **la única excepción**: componente inyectable en la barra. Sus datos vienen de una punta del back que ya filtra por el usuario |
+> | algo que cambia o muestra un estado, sin ir a una pantalla (el select de usuarios representados de un delegado, un selector de contexto, un visor de saldo) | **la única excepción**: componente inyectable en la barra. Sus datos vienen de una punta del back que ya filtra por el usuario |
 
 ## Reglas core
 
