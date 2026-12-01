@@ -13,11 +13,11 @@ never asked for something fast and badly made.
   and cannot predict how long a run or its intermediate steps take. Each step starts when the previous one signals it
   is done ("build ready", "back ready", the N/N). The only clock is the owner's fixed event (a demo), which the last
   step must precede. No "12:30 build, 12:45 QA", no reminders by the hour.
-- 🔴 **The signal is an event, not a cron.** When the `CTO` releases a chain, he tells each session who comes next,
-  and on finishing its step it messages that one ("build 17 ready"). The idle notice
-  (`SendMessage({to: "<previous>", notify_when_idle: true})`) serves only when the previous step IS that session's
-  whole current turn, so going idle proves it is done. Never subscribe-and-ask: the question wakes the other session,
-  its answer makes it idle again, and the notice fires in a loop (measured 1-dic, QA ↔ Degustacion).
+- 🔴 **A chain is run in a STAR, with the `CTO` at the center.** He hands step 1 to its session together with
+  `notify_when_idle: true`; on the notice he checks the result, hands step 2 to the next session and subscribes to it,
+  and so on. The sessions do not signal each other or subscribe to each other: they do their step and go idle. Peer
+  to peer ("tell the next one when you finish", "subscribe and ask") breaks: a question wakes the other session, its
+  answer makes it idle again and the notice fires in a loop (measured 1-dic, QA ↔ Degustacion).
 - 🔴 **If it really does not fit, it is said with numbers**, not fixed by cutting steps: what was measured, what is
   left, and which slice can be ready. The owner decides the cut (`lo-definido-no-se-recorta`).
 - Speed is not our problem; rework is. Efficiency badly understood kills effectiveness.
