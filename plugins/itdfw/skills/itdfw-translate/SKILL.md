@@ -24,10 +24,15 @@ Without the plugin everything below still compiles and renders the text as writt
 |---|---|---|
 | has its own node in the DOM | `rt(context, subcontext, text, attrs?)` | in the render. **Preferred**: border, pencil and editor come with it |
 | has no node (placeholder, `emptyText`, a store alert, aria) | `this.x = t(context, subcontext, text, {data}?)` | in `created()`; the render reads `this.x.value` |
+| is used outside the render (a toast after a POST, an alert, a confirm) | `this.x = t(...); void this.x.value` | declared AND read once in `created()`; at dispatch `this.x.value` is already translated |
 | is data (a document name, a profile function's description) | nothing | data passes raw, never translated |
 
 🔴 Declare in `created()`, read in the render. A `t()` inside a render or a computed creates one Query per
 re-evaluation and the page cycles. `rt()` may sit in the render: `ItdT` declares in its own `created()`.
+
+🔴 Declaring does not ask: reading `.value` is what fires the request, and until it answers the ref holds the
+original. A text read for the first time at dispatch goes out in English. Measured 1-dic-2026 on a running app:
+first read of a fresh `t()` = `"first name"`, the same ref 1 s later = the translation.
 
 `text` can be a string, an array (joined with `separator`) or a descriptor `{text, context?, subcontext?, data?,
 separator?, onlyTranslated?}`; nesting inherits by `??`. Templates are Mustache over `data`: `{{input.label}}`.
