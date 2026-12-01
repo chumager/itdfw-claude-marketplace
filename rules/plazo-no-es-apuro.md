@@ -18,6 +18,10 @@ never asked for something fast and badly made.
   and so on. The sessions do not signal each other or subscribe to each other: they do their step and go idle. Peer
   to peer ("tell the next one when you finish", "subscribe and ask") breaks: a question wakes the other session, its
   answer makes it idle again and the notice fires in a loop (measured 1-dic, QA ↔ Degustacion).
+- 🔴 **Each step also gets a one-shot watchdog cron.** The idle notice never arrives if the session hangs on a
+  subagent or a script that does not end, even with the session doing nothing. When handing a step, the `CTO` creates
+  a `CronCreate` one-shot; when it fires, if the step has not closed, he checks whether the session is advancing and
+  asks what it is stuck on. Deleted when the step closes.
 - 🔴 **If it really does not fit, it is said with numbers**, not fixed by cutting steps: what was measured, what is
   left, and which slice can be ready. The owner decides the cut (`lo-definido-no-se-recorta`).
 - Speed is not our problem; rework is. Efficiency badly understood kills effectiveness.
