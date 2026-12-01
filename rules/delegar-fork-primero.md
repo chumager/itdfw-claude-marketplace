@@ -9,4 +9,10 @@
 | the task depends on what was discussed and does not fit in a brief | `fork` (inherits the thread and the parent's model), only under 75 % of context |
 | review with Opus's eyes | `base` with `model: "opus"` and `[fresh-eyes]` in the `description` |
 
+🔴 **Whoever delegates watches it with a one-shot cron.** A subagent stuck on a script that never ends leaves its
+session busy with no idle notice, everyone staring at the ceiling until the owner asks. On launching a subagent, a
+background run or a medio pollo task, the session creates a `CronCreate` one-shot; when it fires, if the work has not
+come back, it checks whether it is advancing (its output, its tail) and stops or re-briefs whatever is stuck. Deleted
+when the result arrives. The `CTO` does the same for each step of a tree (`plazo-no-es-apuro`).
+
 Why: a fresh Sonnet pays its base context once (rules, memory, CLAUDE.md) and reads it from cache at Sonnet price; the fork inherits Opus and the whole thread, including whatever contaminates it. `~/bin/claude-hooks/agent-type-gate.sh` enforces it (fork blocked above 75 %).
