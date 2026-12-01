@@ -55,11 +55,16 @@ Este SKILL.md es el **índice**: cada regla en corto (qué es y cuándo aplica) 
 > (`auth/setAuthMode`) y llama a sus puntas: el 401 abre el login sobre la misma URL y reintenta. Las puertas de
 > `AuthRoutes` son entradas deliberadas, no esto.
 
-> **Menú y barra: los arma el perfil, nunca un componente.** Cada pantalla es una función del back con su `route`,
-> asignada en el perfil de quien la usa: eso ya la pone en el menú, y `inNav: true` le agrega un atajo en la barra
-> (skill **`itdfw-api-system`**, §Rutas del front). 🔴 **Red flag**: un componente de nav o de menú propio que arma
-> botones según `modelAuth`, el tipo de cuenta o un campo del perfil → **PARA**. Reimplementa el perfil en el front y
-> decide en el cliente lo que decide el AAA (`lo-que-corre-en-el-cliente`).
+> **Un botón o link que lleva a una pantalla sale del perfil, nunca se pone a mano.** Cada pantalla es una función
+> del back con su `route`, asignada en el perfil de quien la usa: eso ya la pone en el menú, y `inNav: true` le
+> agrega un atajo en la barra (skill **`itdfw-api-system`**, §Rutas del front). 🔴 **Red flag**: un componente que
+> arma botones de navegación según `modelAuth`, el tipo de cuenta o un campo del perfil → **PARA**: reimplementa el
+> perfil en el front y decide en el cliente lo que decide el AAA (`lo-que-corre-en-el-cliente`).
+>
+> | Lo que va en la barra | Cómo |
+> |---|---|
+> | un acceso a una pantalla ("Mis tickets", "Cobrar", "Boletas") | función del perfil con `inNav: true`. Siempre |
+> | un control con estado propio que no es ir a una pantalla (el select de usuarios representados de un delegado, un selector de contexto) | **la única excepción**: componente inyectable en la barra. Sus datos vienen de una punta del back que ya filtra por el usuario |
 
 ## Reglas core
 
