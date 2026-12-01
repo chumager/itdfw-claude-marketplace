@@ -26,7 +26,11 @@ Litmus: *¿tiene `/APP/` y extensión?* No → es ruta, se prueba en el browser 
 ## 🔴 Rutas del front se declaran en el BACK
 
 **El `router.js` del site NO es el lugar para declarar una pantalla que va al menú.** El menú se arma desde el
-back: `Profile.getFunctions` → `userData.functions[]`, y cada función trae la `route` que el back armó. El
+back: `Profile.getFunctions` → `userData.functions[]`, y cada función trae la `route` que el back armó.
+🔴 **Solo llegan las funciones con `route` o `component`** (filtro de `User.userData`): una punta pura asignada en
+el perfil (`degustacion/help`, `Translation/redefine`) NO viaja en `userData.functions`, sea `hidden` o no, y los
+verbos (`defaultMethods`) no llegan nunca. El front no puede saber por `checkLogin` si tiene una capacidad de ese
+tipo: hoy la pregunta a la punta. El
 `router.js` del site sirve **solo** para rutas que no deben salir en el menú (un detalle al que se llega desde
 otra pantalla). Una pantalla puesta ahí funciona escribiendo la URL a mano y **nunca aparece en el menú** — un
 site entero implementado así se reporta como defecto del FW.
