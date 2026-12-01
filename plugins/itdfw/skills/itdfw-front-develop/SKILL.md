@@ -55,6 +55,12 @@ Este SKILL.md es el **índice**: cada regla en corto (qué es y cuándo aplica) 
 > (`auth/setAuthMode`) y llama a sus puntas: el 401 abre el login sobre la misma URL y reintenta. Las puertas de
 > `AuthRoutes` son entradas deliberadas, no esto.
 
+> **Menú y barra: los arma el perfil, nunca un componente.** Cada pantalla es una función del back con su `route`,
+> asignada en el perfil de quien la usa: eso ya la pone en el menú, y `inNav: true` le agrega un atajo en la barra
+> (skill **`itdfw-api-system`**, §Rutas del front). 🔴 **Red flag**: un componente de nav o de menú propio que arma
+> botones según `modelAuth`, el tipo de cuenta o un campo del perfil → **PARA**. Reimplementa el perfil en el front y
+> decide en el cliente lo que decide el AAA (`lo-que-corre-en-el-cliente`).
+
 ## Reglas core
 
 Detalle de cada una: [core-rules-detail.md](references/core-rules-detail.md), salvo donde se indica otro.
