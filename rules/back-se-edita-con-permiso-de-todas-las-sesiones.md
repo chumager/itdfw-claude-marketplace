@@ -5,7 +5,7 @@ Editing does not take the lab: the normal back (`-C dev`) does not watch files. 
 ```
 ~/bin/back-solo.sh start dev <site> [--ttl min]   # JSON: url, log, pid, site, ends, plugins, env
 <env that answered> <your suite>
-~/bin/back-solo.sh stop [site]                    # bring it down when done; it weighs ~500 MB and expires after 2 h
+~/bin/back-solo.sh stop <port>                    # bring YOURS down when done (the port of the url start gave); `stop <site>` also takes down other sessions' backs on that site. It weighs ~500 MB and expires after 2 h
 ~/bin/back-solo.sh list                           # the ones that are up
 ```
 
