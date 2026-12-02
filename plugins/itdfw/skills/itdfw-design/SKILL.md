@@ -22,8 +22,15 @@ que algo se vea bonito, el trabajo va en dos cortes:
 | **2 · Propuestas** | ¿qué tiene que sentir quien la mira, y cómo se logra? | **tres propuestas** visibles, cada una con su justificación (§0b) y su medición. El dueño elige | el dueño |
 
 - El corte 2 no bloquea al 1: corre después, sobre algo que ya funciona.
-- Para el corte 2 se cargan además `frontend-design:frontend-design` y `design-system`, y las propuestas se arman con
-  una herramienta de diseño (Stitch, Figma), no directo en el código.
+- Para el corte 2 se cargan además `frontend-design:frontend-design` y `design-system`. Las propuestas se arman donde
+  convenga: Stitch (su MCP genera pantallas, variantes y sistemas de diseño), Figma, 21st.dev (inspiración y
+  componentes para portar) o directo en código.
+
+🔴 **NUI primero, no solo NUI.** NUI es la base, no el límite. Si el diseño pide algo que NUI no da, se construye: CSS
+propio, Tailwind o un componente portado de otro ecosistema (pasar un componente de React a Vue es trabajo menor). La
+única regla de estilo es no chocar con el tema: si el tema ya da el token, se usa, y lo que no da se define libremente.
+La regla de oro de los datos (`datos-por-sus-componentes`) es de lógica, no de pintura: el valor pasa por la base de
+su tipo, y la pintura es libre.
 
 ### 0a · Coherencia de la información (UX, corte 1)
 
@@ -43,7 +50,7 @@ Lo que se nota al primer vistazo y nadie sabe explicar. Se revisa antes de entre
 - **El ritmo del espaciado** sale de una sola escala.
 - **Cada decisión cita su principio**: la tipografía (largo de línea, escala modular, legibilidad al tamaño del celular),
   el color (contraste perceptual APCA, significado del color en ese mercado), la forma y el layout (Gestalt, Fitts,
-  Hick, carga cognitiva) y las heurísticas de Nielsen. Lo que no tiene principio es gusto, y el gusto no se defiende.
+  Hick, carga cognitiva) y las heurísticas de Nielsen. El criterio estético propio cuenta, siempre que se explique.
 - **Lo que molesta sin que se sepa por qué** (desorden visual, dos cosas que compiten por la atención, una alineación
   casi igual) se busca a propósito en las capturas: es lo que el usuario rechaza sin poder decirlo.
 
@@ -53,11 +60,11 @@ La UI/UX es de quien diseña, de punta a punta, también lo que hace un implemen
 deje "ok": es que el dueño del producto la apruebe sin tener que corregirla, y lo que se busca es que lo sorprenda.
 Lo que no se aprobaría, se devuelve antes de que llegue a él.
 
-## 2 · Primero la coherencia: ¿qué pieza del FW es esto, y cómo la usa el sistema hoy?
+## 2 · Dos preguntas a la vez: ¿qué pieza del FW es esto, y qué hace mejor el mercado?
 
-Es la primera pregunta de cada elemento de pantalla, antes que "¿cómo lo hacen otros productos?". El FW trae el tema
-desde el back, reutiliza componentes y resuelve cada tipo de dato con la misma pieza en todas partes. Una pantalla que
-copia un patrón de afuera en vez de usar la pieza del FW produce una interfaz inconsistente, distinta en cada vuelta.
+Ninguna va primero por decreto. El FW trae el tema desde el back, reutiliza componentes y resuelve cada tipo de dato con
+la misma pieza en todas partes: esa es la base de la coherencia. Lo que el mercado resuelve mejor se trae, y si el
+diseño lo pide, se construye.
 
 **Cómo se encuentra la pieza, cada vez** (no hay una tabla de respuestas: el FW cambia y una tabla envejece):
 
@@ -67,12 +74,13 @@ copia un patrón de afuera en vez de usar la pieza del FW produce una interfaz i
    está resuelto, aquí se usa lo mismo.
 3. **¿Qué componente es y quién lo usa?** El MCP `inventory` (`branch` y `affected` sobre el componente) da la cadena
    y los usos. Los skills `itdfw-front-develop` e `itdfw-nui` dicen cómo se usa.
-4. **Solo si el FW no lo resuelve**, se mira afuera, y lo que se trae entra como pieza del FW para todos, no como
-   algo propio de una pantalla.
+4. **Si el FW no lo resuelve, o lo resuelve peor que el mercado**, se implementa (CSS propio, Tailwind, componente
+   portado). Puede ser propio de una pantalla; si sirve a otras, se propone subirlo a NUI.
 
 Por ejemplo: un filtro que se prende y apaga es un interruptor, y si filtra datos de un modelo es el form de filtro del
-FW, igual que en la grilla. Un monto o una fecha pasan siempre por el componente de su tipo (`renderGI` en `detail`). Y
-cualquier zona con scroll usa el scrollbar de NUI, nunca el nativo.
+FW, igual que en la grilla. Un monto o una fecha pasan por el componente de su tipo (`renderGI` en `detail`), pero eso
+es lógica: cómo se ven es libre. Para el scroll se prefiere el scrollbar de NUI, aunque otra solución vale si el diseño
+la pide.
 
 **La coherencia es de la pieza de cada dato, no de la disposición.** El mismo input para el mismo dato, con su
 lógica; cómo se ordenan esas piezas en la pantalla sale del contexto de *esta* pantalla. Por ejemplo, el filtro de una
@@ -84,8 +92,8 @@ copiar a otro producto.
 
 Si la pieza del FW quedó vieja o va contra lo que hoy usa el mercado (colores pastel de los 90, todo exageradamente
 redondeado, encabezados que se comen la pantalla), **se levanta la bandera en el momento**, con capturas de antes y
-después, y decide el dueño. No se copia en silencio ni se parcha en una sola pantalla: el cambio va en la pieza, para
-todos.
+después. Mientras tanto, la pantalla puede tener su propia solución visual. Si esa solución sirve a otras, se propone
+subirla a la pieza para todos.
 
 ## 3 · La escala se analiza en su mérito, con números
 
@@ -124,8 +132,9 @@ Cada vista se diseña con todos sus estados, no solo con el feliz:
   fluyen en línea (etiquetas, chips). Para un mosaico tipo Pinterest existe `display: grid-lanes` (MDN: aún no es
   Baseline; Safari estable, el resto detrás de una flag), que se usa como mejora progresiva con `@supports` y cae a la
   grilla normal.
-- **Colores solo por tokens del tema.** Un token que no existe en ese contexto falla en silencio: se verifica en la
-  captura.
+- **Token del tema cuando existe.** Lo que el tema no tiene (un acento, un gradiente, una ilustración) se define
+  libremente, como variable propia, probada en claro y oscuro. Un token que no existe en ese contexto falla en silencio,
+  así que se verifica en la captura.
 - **Claro y oscuro** a la vez, nunca uno solo.
 - **Textos por traducción** (`t()`), con base en inglés.
 - **Una fecha se lee en el formato del país y se edita en ISO** (`yyyy-MM-dd`, con su placeholder). Leer y editar son
@@ -140,7 +149,8 @@ Cada vista se diseña con todos sus estados, no solo con el feliz:
 
 Lo que un implementer recibe ya trae:
 
-- **la pieza del FW o de NUI** de cada elemento;
+- **la idea visual**, y la pieza de cada elemento: del FW, de NUI o una que hay que construir (con su CSS o su
+  origen, si se porta);
 - **el volumen real** y el análisis de escala, si aplica;
 - **los estados** de la §4;
 - qué **no** hace la pieza;

@@ -51,7 +51,8 @@ Antes de empezar se dice en una línea cuál de los dos casos es. Si no se sabe,
 | una pantalla nueva de cliente en algo que ya opera | corto, y siempre doble: cómo lo resuelven uno o dos competidores **y** cómo lo resuelve ya el FW con sus piezas genéricas. Va en la sección UI/UX del TDD, sin página aparte |
 
 🔴 **El estudio de `designer` mira dos lados, en los dos casos: la competencia y lo que el FW ya da.** La primera alternativa es siempre la
-**barata**: el producto (o la pantalla) hecho con lo que el FW provee hoy, sin diseño propio. Las demás muestran el
+**barata**: el producto (o la pantalla) hecho con lo que el FW provee hoy. Barata no quiere decir pobre: lleva el
+cuidado visual que quepa en ese costo (tema, jerarquía, CSS propio donde haga falta). Las demás muestran el
 estudio extra y lo que cuesta sobre esa base. Así el dueño decide el costo **por etapas**: se parte operando con lo que
 el FW da mientras se diseña la versión de vitrina.
 

@@ -12,15 +12,22 @@ description: Use when writing or modifying any component that renders Naive UI i
 | [loader-and-builder.md](references/loader-and-builder.md) | El código del loader de `$NUI` (kebab, dedup global, import dinámico), la lista `NO_ASYNC_WRAPPER` y cómo se suma un componente, el código del `NUIBuilder`, por qué `useThemeVars` y `--n-*` no resuelven | un tag `n-*` no rinde, un archivo de `src/NUI/` desapareció, o un hijo de Naive se descarta sin error |
 | [nav-store.md](references/nav-store.md) | El ítem de barra completo, celdas y zonas, la base del drawer, la tabla del store `app` (breakpoints, display, menu, zones, drawer), los componentes de la base, el menú y las opciones con descripción | agregas o cambias algo en las barras, el menú o el layout de un sink |
 
-Naive UI **no se importa**. Se declara con `$NUI` y se usa por tag. Los colores **nunca** se
-escriben: vienen del tema, y el tema vive en la base de datos.
+Naive UI **no se importa**. Se declara con `$NUI` y se usa por tag. Si el tema ya trae el token (color,
+espaciado, radio), se usa el token, y el tema vive en la base de datos.
+
+🔴 **NUI primero, no solo NUI.** NUI es la base, no el límite. Si NUI no da lo que pide el diseño, se implementa
+lo que falta: CSS propio, Tailwind o un componente portado desde otro ecosistema (React, por ejemplo). La única
+regla es no chocar con el tema: no se duplica a mano un valor que el tema ya da, y lo que el tema no tiene (un
+acento, un gradiente, una ilustración) se define libremente, como variable propia y probado en claro y oscuro.
 
 ## Quick reference
 
 | Necesitas | Haces | NUNCA |
 |---|---|---|
 | usar `n-card` en tu render | `$NUI: ["Card"]` en el componente | `import ... from "naive-ui"` ni de `itdfw/NUI/*` |
-| color por estado | `type`/`status` semántico (`success`/`info`/`warning`/`error`) | un hex, un rgb, un nombre de color |
+| color por estado | `type`/`status` semántico (`success`/`info`/`warning`/`error`) | un hex que repite un color que el tema ya da |
+| un color o un efecto que el tema no tiene | se define como variable CSS propia (o con Tailwind), probado en claro y oscuro | pisar una variable `--n-*` del tema |
+| algo que NUI no ofrece | se construye: CSS propio, Tailwind o un componente portado, consumiendo los tokens del tema donde los haya | resignar el diseño porque «NUI no lo trae» |
 | un token del tema en un elemento nativo | `n-element` + `var(--error-color)` (§4) | inventar un wrapper en `NUI/`; `useThemeVars` NO está disponible |
 | nombrar el componente | prefijo `Itd` (`ItdSectionCard`) | `SectionCard` |
 | idioma del código | inglés camelCase en identificadores, funciones, variables, comentarios; español solo en textos visibles (vía traducción) | `const tarjetas = ...`, `function cargarOfertas()` |
@@ -72,8 +79,9 @@ El front NUI es un FWPlugin que trae el tema consigo; absorbió al viejo
 | punta `/APP/theme.json` | anónima (`isAnonymous`, `noProfile`), devuelve `{name, light, dark}` |
 | `src/injections/App.js` | pide el tema en `created` y lo mergea en `themeOverrides.common` del `n-config-provider` |
 
-⟹ **Un admin edita los 102 tokens y todo Naive se re-tematiza solo.** Un color escrito en un
-componente es un agujero en ese sistema: ese pedazo de UI deja de responder al tema del cliente.
+⟹ **Un admin edita los 102 tokens y todo Naive se re-tematiza solo.** Si escribes a mano un color que el tema
+ya ofrece, abres un agujero en ese sistema: ese pedazo de UI deja de responder al tema del cliente. Un color que
+el tema no ofrece es libre.
 
 Por eso los estados se expresan en **semántica**, que es lo que `type`/`status` consumen:
 
@@ -150,7 +158,8 @@ El ejemplo completo, la tabla del store, las celdas, la base del drawer y las op
   `CarouselItem`) también se declaran en `$NUI` y **no** se importan: el loader los registra sin envoltorio async
   (lista `NO_ASYNC_WRAPPER`; cómo se suma otro: [references/loader-and-builder.md](references/loader-and-builder.md)).
 - Escribir un archivo en la carpeta generada `NUI/` del front → basura, el builder la borra.
-- Un `#hex`, `rgb(...)` o `red` en un componente → le rompes el tema al cliente.
+- Un `#hex` que duplica un token del tema → usa el token. Si el tema no lo tiene, defínelo como variable propia.
+- Renunciar a un diseño porque NUI no trae la pieza → constrúyela.
 - Usar `<n-algo>` sin haberlo puesto en `$NUI` → compila, no rinde, no avisa.
 - Nombrar el componente sin prefijo `Itd`.
 

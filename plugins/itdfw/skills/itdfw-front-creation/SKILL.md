@@ -83,7 +83,8 @@ El sitio instala el front + vite. Nada más.
 
 ## Components (override de core)
 
-El front solo agrega componentes que overridean tags/clases del core para el UI framework (BV, PrimeVue, etc.):
+El front agrega componentes que overridean tags/clases del core para el UI framework (BV, PrimeVue, etc.), y los
+componentes visuales propios que pida el diseño cuando el UI framework no los trae (NUI primero, no solo NUI):
 
 ```jsx
 import CoreComponent from "core/components/ItdX.jsx";

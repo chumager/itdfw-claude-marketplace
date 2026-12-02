@@ -21,7 +21,7 @@ ITDFW transfers the complexity to the framework: the piece almost always exists.
 ## Red flag
 
 - Writing infrastructure (pubsub, lock, SSE client, schema cloner, cursor, parser) → STOP: it exists (`libs/sse`, `libs/mongoose-mutex`, `safeClone`…). If it did not exist, creating it is not my decision.
-- 🔴 **The UI is infrastructure too**: a modal with inputs and a Save button IS a `GenericForm` with its inputs definition and controller. Using `renderGI`/`ItdString` inside a hand-built modal is still hand-crafted. Before a brief with two or more inputs, the first line is which FW piece is the container.
+- 🔴 **The UI's logic is infrastructure too**: a modal with inputs and a Save button IS a `GenericForm` with its inputs definition and controller. Using `renderGI`/`ItdString` inside a hand-built modal is still hand-crafted logic. Before a brief with two or more inputs, the first line is which FW piece is the container. How it looks is free: NUI first, not just NUI (skill `itdfw-design`).
 - If the solution requires replicating the internals of a dependency, the problem is badly posed.
 
 Complements `skills-first-and-close-gaps`.
