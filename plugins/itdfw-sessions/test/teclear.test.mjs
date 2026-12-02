@@ -51,13 +51,13 @@ describe("cajarito-teclear.sh", () => {
     assert.match(log[0], /\talpha\tApruebo que ejecutes: git push origin develop$/)
   })
 
-  it("a session that is not at rest gets no keys and no log line (it may be showing a permission prompt)", async () => {
+  it("a busy session gets its keys at once, without waiting for rest (the chat queues them)", async () => {
     sessionFile("sA", "busy")
-    const r = await run(["--espera", "1", "a1", "/reload-plugins"])
+    const r = await run(["a1", "/reload-plugins"])
     assert.equal(r.stdout.trim(), "alpha: queued")
     assert.ok(await waitFor(() => env.calls().includes("tmux kill-window -t @7")))
-    assert.deepEqual(keys(), [])
-    assert.equal(existsSync(join(env.state, "teclear.log")), false)
+    assert.deepEqual(keys(), ["tmux send-keys -t @7 -l /reload-plugins", "tmux send-keys -t @7 Enter"])
+    assert.equal(existsSync(join(env.state, "teclear.log")), true)
   })
 
   it("an unknown session is exit 1 with no window; bad usage is exit 2", async () => {
@@ -66,6 +66,5 @@ describe("cajarito-teclear.sh", () => {
     assert.match(r.stdout, /nobody: no live session/)
     assert.equal(env.calls().some(c => c.includes("new-window")), false)
     assert.equal((await run(["alpha"])).code, 2)
-    assert.equal((await run(["--espera", "x", "alpha", "hola"])).code, 2)
   })
 })

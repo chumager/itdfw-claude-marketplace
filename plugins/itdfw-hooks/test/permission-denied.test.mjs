@@ -22,7 +22,7 @@ beforeEach(() => {
   env.stub("owner-present.sh", "exit 0")
   env.stub("ask-owner.sh", `printf '%s' "$1" > "$FAKE_LOG.title"; shift; (IFS='|'; printf '%s' "$*") > "$FAKE_LOG.opts"; echo "ask" >> "$FAKE_LOG"; [ -n "\${FAKE_SLEEP:-}" ] && sleep "$FAKE_SLEEP"; echo "ask-end" >> "$FAKE_LOG"; printf '%s' "\${FAKE_ANSWER:-}"; exit "\${FAKE_RC:-0}"`)
   env.stub("claude-session-msg.sh", `echo "msg $1|$2" >> "$FAKE_LOG"; printf '%s' "$3" > "$FAKE_LOG.msg"; exit "\${FAKE_MSG_RC:-0}"`)
-  env.stub("cajarito-teclear.sh", `echo "type $1 $2 $3" >> "$FAKE_LOG"; printf '%s' "$4" > "$FAKE_LOG.typed"; exit "\${FAKE_TYPE_RC:-0}"`)
+  env.stub("cajarito-teclear.sh", `echo "type $1" >> "$FAKE_LOG"; printf '%s' "$2" > "$FAKE_LOG.typed"; exit "\${FAKE_TYPE_RC:-0}"`)
 })
 afterEach(() => env.cleanup())
 
@@ -91,7 +91,7 @@ describe("permission-denied-ask.sh", () => {
 
   it("'I approve it: type it in': types the approval with the FULL command into the session's chat, and sends no message", async () => {
     await env.run(ASK, ["alpha", "Bash of alpha", "destructive command", "rm -rf bu…", "rm -rf build dist"], {extraEnv: {FAKE_ANSWER: "I approve it: type it in"}})
-    assert.ok(env.calls().includes("type --espera 30 alpha"))
+    assert.ok(env.calls().includes("type alpha"))
     assert.equal(readFileSync(`${env.log}.typed`, "utf8"), "I approve the action the classifier denied you (destructive command): rm -rf build dist. Retry it exactly as it was.")
     assert.equal(env.calls().some(c => c.startsWith("msg ")), false)
   })
