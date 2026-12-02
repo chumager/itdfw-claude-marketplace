@@ -76,6 +76,18 @@ Built-in: `$lodash` (methods+global, pos:-1), `$emitter` (mitt pubsub, pos:0), `
 
 Full patterns + examples: [writing-loaders.md](references/writing-loaders.md)
 
+## 🔴 Estado inicial: promesa diferida. Evento: lo que cambia después
+
+| Qué necesitas saber | Cómo se lee |
+|---|---|
+| el estado con que arrancó la app (quién es el usuario, la config del site, si es modo test) | **una promesa diferida** que el productor resuelve una vez (`Promise.withResolvers`) y que se consulta con `await`. Canon: el getter `auth/firstLogin`, que checkLogin resuelve, también cuando falla |
+| una transición posterior (login, logout, cambio de perfil) | **el evento** (`auth:changed`, `auth:correct`) |
+
+- Quien llega tarde a una promesa la recibe ya resuelta. Quien llega tarde a un evento se lo pierde en silencio. Por eso el estado inicial nunca se lee como «el primer evento».
+- El arranque espera el primer checkLogin antes del `mount`, así que un componente que se suscribe en `created` ya no ve ese primer evento.
+- Lo que necesita las dos cosas hace `await` de la promesa para arrancar y escucha el evento para los cambios.
+- Red flag: un `created` que se suscribe a un evento «para estar puesto antes de que dispare». Eso es una carrera; usa la promesa.
+
 ## Common Mistakes
 
 | WRONG | RIGHT | Why |
