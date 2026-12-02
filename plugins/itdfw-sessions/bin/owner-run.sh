@@ -9,7 +9,8 @@
 # Output:  line 1 the command's exit code; then the last 40 lines of what it printed (stdout and stderr together)
 # Exit:    0 the command ran (whatever its own exit code) · 2 "no está" (no tmux client) · 3 "no corrió" (the popup was
 #          closed before the command finished) · 64 usage
-# The command runs with bash from <cwd> (or $HOME if it does not exist), with the person's own environment. The popup
+# The command runs with bash from <cwd> (exit 64 if it is not a directory: it never falls back to another one), with
+# the person's own environment; the popup prints the directory and the command before running it. The popup
 # stays open after the command ends until the person presses Enter, so they can read the output.
 set -u
 _cs_env="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/_env.sh"; [ -r "$_cs_env" ] && . "$_cs_env"; unset _cs_env
@@ -17,18 +18,22 @@ case "${1:-}" in -h|--help) echo 'Usage: owner-run.sh "<cwd>" "<command>"'; awk 
 [ $# -eq 2 ] || { echo 'Usage: owner-run.sh "<cwd>" "<command>"' >&2; exit 64; }
 HERE=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 DIR=$1; CMD=$2
-[ -d "$DIR" ] || DIR=$HOME
+[ -d "$DIR" ] || { echo "not a directory: $DIR" >&2; exit 64; }
 CLIENT=$("$HERE/owner-present.sh") || { echo "no está"; exit 2; }
 
 T=$(mktemp -d)
+# the values travel as files, never as text of the generated script: a directory or command with quotes or $(…)
+# cannot become code of the popup script
 printf '%s\n' "$CMD" > "$T/cmd"
-cat > "$T/run.sh" <<EOF
+printf '%s' "$DIR" > "$T/dir"
+cat > "$T/run.sh" <<'EOF'
 #!/usr/bin/env bash
-cd "$DIR" || exit
-printf '\$ %s\n\n' "\$(cat "$T/cmd")"
+T=$(dirname "$0")
+cd -- "$(cat "$T/dir")" || exit
+printf 'in %s\n$ %s\n\n' "$(cat "$T/dir")" "$(cat "$T/cmd")"
 bash "$T/cmd" 2>&1 | tee "$T/out"
-echo "\${PIPESTATUS[0]}" > "$T/rc"
-printf '\n[exit %s] Enter to close ' "\$(cat "$T/rc")"
+echo "${PIPESTATUS[0]}" > "$T/rc"
+printf '\n[exit %s] Enter to close ' "$(cat "$T/rc")"
 read -r _
 EOF
 chmod +x "$T/run.sh"

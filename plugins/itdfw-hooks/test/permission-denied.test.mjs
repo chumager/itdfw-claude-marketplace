@@ -122,7 +122,7 @@ describe("permission-denied-ask.sh", () => {
   })
 
   describe("'I run it myself now'", () => {
-    const askBash = (extraEnv = {}, full = "rm -rf build") => env.run(ASK, ["alpha", "Bash of alpha", "destructive command", "rm -rf build", full, "Bash", "/work"], {extraEnv})
+    const askBash = (extraEnv = {}, full = "rm -rf build", cwd = env.root) => env.run(ASK, ["alpha", "Bash of alpha", "destructive command", "rm -rf build", full, "Bash", cwd], {extraEnv})
     beforeEach(() => env.stub("owner-run.sh", `printf '%s|%s' "$1" "$2" > "$FAKE_LOG.run"; echo "run" >> "$FAKE_LOG"; printf '%b' "\${FAKE_RUN_OUT:-0\\nremoved}"; exit "\${FAKE_RUN_RC:-0}"`))
 
     it("is offered only for a clean Bash command, after typing", async () => {
@@ -134,10 +134,19 @@ describe("permission-denied-ask.sh", () => {
       assert.equal(readFileSync(`${env.log}.opts`, "utf8"), "I approve it in /permissions|Do not do it")
     })
 
+    it("the popup says where it would run; without an existing directory it is not offered", async () => {
+      await askBash({FAKE_ANSWER: "Do not do it"})
+      assert.match(readFileSync(`${env.log}.title`, "utf8"), new RegExp(`\\nrm -rf build\\n\\(it would run in ${env.root}\\)\\n`))
+      await askBash({FAKE_ANSWER: "Do not do it"}, "rm -rf build", "/no/such/dir")
+      assert.doesNotMatch(readFileSync(`${env.log}.opts`, "utf8"), /I run it myself now/)
+      await askBash({FAKE_ANSWER: "Do not do it"}, "rm -rf build", "")
+      assert.doesNotMatch(readFileSync(`${env.log}.opts`, "utf8"), /I run it myself now/)
+    })
+
     it("runs the FULL command in the session's cwd and tells the session the result, not to run it again", async () => {
       await askBash({FAKE_ANSWER: "I run it myself now", FAKE_RUN_OUT: "0\\nremoved build"}, "rm -rf build dist")
-      assert.equal(readFileSync(`${env.log}.run`, "utf8"), "/work|rm -rf build dist")
-      assert.equal(sent(), "user ran the denied command themselves (destructive command), in /work: rm -rf build — exit 0. Do NOT run it again: carry on from its result. Last lines of its output:\nremoved build")
+      assert.equal(readFileSync(`${env.log}.run`, "utf8"), `${env.root}|rm -rf build dist`)
+      assert.equal(sent(), `user ran the denied command themselves (destructive command), in ${env.root}: rm -rf build — exit 0. Do NOT run it again: carry on from its result. Last lines of its output:\nremoved build`)
       assert.equal(env.calls().some(c => c.startsWith("type ")), false)
     })
 

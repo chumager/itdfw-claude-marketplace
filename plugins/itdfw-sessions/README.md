@@ -248,7 +248,7 @@ message in the person's name.
 ## How to verify
 
 ```sh
-cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 284 cases
+cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 285 cases
 claude plugin test .                                          # the cartera hooks module, 4 cases
 ```
 

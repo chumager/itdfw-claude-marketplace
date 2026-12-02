@@ -233,7 +233,19 @@ describe("owner-run.sh", () => {
     assert.equal(existsSync(join(env.root, "ran")), false)
   })
 
-  it("wrong arguments: exit 64", async () => {
+  it("wrong arguments, or a directory that does not exist, exit 64: it never runs somewhere else", async () => {
     assert.equal((await run(["only-one"])).code, 64)
+    const r = await run([join(env.root, "nope"), "touch ran"])
+    assert.equal(r.code, 64)
+    assert.equal(existsSync(join(env.root, "ran")), false)
+  })
+
+  it("a directory or command with quotes and $(…) is data, never code of the popup script", async () => {
+    const odd = join(env.root, 'a"b$(touch pwned)')
+    mkdirSync(odd)
+    const r = await run([odd, "pwd"])
+    assert.equal(r.stdout, `0\n${odd}\n`)
+    assert.equal(existsSync(join(env.root, "pwned")), false)
+    assert.equal(existsSync(join(odd, "pwned")), false)
   })
 })

@@ -44,7 +44,8 @@ printf '%s' "$TITLE" > "$OUT.title"
 cp "$OUT.title" "$OUT.header"; PREVIEW=""
 WIDE=$(tmux display -p -c "$CLIENT" '#{client_width}' 2>/dev/null); case "$WIDE" in ''|*[!0-9]*) WIDE=100 ;; esac
 WIDE=$(( WIDE * 80 / 100 - 4 ))
-LONGEST=$(printf '%s\n' "$TITLE" | awk '{ n = length($0); if (n > m) m = n } END { print m + 0 }')
+# bytes, not characters: a wide or multi-byte character never counts as narrower than it is drawn
+LONGEST=$(printf '%s\n' "$TITLE" | LC_ALL=C awk '{ n = length($0); if (n > m) m = n } END { print m + 0 }')
 if [ "$(printf '%s\n' "$TITLE" | wc -l)" -gt 12 ] || [ "$LONGEST" -gt "$WIDE" ]; then
   printf '%s  ·  the full text scrolls above with Shift-↑/↓' "$(head -1 "$OUT.title")" > "$OUT.header"
   PREVIEW="--preview='cat \"$OUT.title\"' --preview-window=up,75%,wrap"
