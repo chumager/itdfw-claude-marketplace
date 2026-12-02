@@ -20,6 +20,8 @@ o reacciona a otro, y cómo se interconectan en runtime vía el pool.
 | `this.schemasLoaded` | Promise | `once("schemasLoaded")` — resuelve cuando termina la carga completa. |
 | `this.declaredSchemas` | getter→Array | Nombres de schemas ya declarados. |
 | `this.declaredModels` | getter→Array | Nombres de modelos ya compilados. |
+| `this.expectedSchemas` | getter→Array | Nombres de schemas que el motor espera (los registrados con `init` y los que generan modelo). |
+| `this.failedModels` | getter→Array | Nombres de modelos que fallaron al cargar (la función `Schema` lanzó después de `init`, o falló el compile o un plugin). |
 
 ## API pública (métodos)
 
@@ -44,6 +46,7 @@ o reacciona a otro, y cómo se interconectan en runtime vía el pool.
 | `schema` | `(name)` | cualquier schema se registra | observar todo el flujo |
 | `model` | `(model)` | cualquier modelo se compila | idem |
 | `schemasLoaded` | `(true)` | terminó la carga completa | trabajo que requiere el universo entero |
+| `modelSettled` | `(name)` | un modelo esperado quedó resuelto: compilado o fallido | lo consume `bootModels()`; rara vez se escucha directo |
 
 ```js
 // DENTRO de tu función Schema, `this` ES la instancia (EventEmitter) → suscríbete con this.on:
@@ -131,3 +134,30 @@ Fases, cada una con cascada FW → DEFAULT → App: **DB extras** (`mongooseDB/`
 cada fase. El motor cuenta schemas **esperados** (vía `init` + los que generan modelo) vs
 **declarados**, y emite `schemasLoaded` al completar. `noModel:true` = schema helper sin modelo (cuenta
 como schema, no como modelo).
+
+🔴 **`schemasLoaded` no significa "modelos listos".** Se emite cuando el último schema esperado se declara, y un
+modelo puede seguir compilándose (o tener un plugin pendiente). Para esperar el universo compilado está
+**`bootModels()`**: espera `schemasLoaded` y después cada modelo esperado hasta que quede resuelto, compilado o
+fallido, y devuelve `{expected, failed}`. No espera lo que ya falló.
+
+| Si un modelo… | Qué pasa |
+|---|---|
+| falla (su función lanza tras `init`, no compila o falla un plugin) | un `ERROR` en el log con su nombre y su causa; queda en `failedModels` y el arranque sigue sin él |
+| no llega nunca | lo corta el tope de espera del worker (abajo) |
+| falla en `Schema.process()` mismo (un type roto, por ejemplo) | el worker registra `ERROR`, sale con código 1 y el maestro lo vuelve a levantar |
+
+### El anuncio del worker: la línea `READY`
+
+Un worker recibe tráfico solo después de anunciarse al maestro, y se anuncia cuando el AAA asignó las puntas de
+cada modelo compilado. Al anunciarse escribe una línea por site:
+
+```
+READY <site> models <cargados>/<esperados>
+```
+
+- `READY 84/84`: el site arrancó completo. `READY 84/85`: un modelo falló, y su `ERROR` está en el log justo antes.
+- **Tope de espera**: la llave `readyTimeout` de la config del site, en segundos (por omisión 60). Si se cumple, un
+  `ERROR` nombra los modelos que faltan y el worker se anuncia igual: un site incompleto atiende, uno que nunca se
+  anuncia deja todo abajo.
+- Una petición a `/APP/` que llega antes del anuncio recibe `503` con `Retry-After: 1` y deja un solo `WARN` por
+  arranque, no un error por petición.
