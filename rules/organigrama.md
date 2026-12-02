@@ -103,6 +103,11 @@ A new site, or a plugin with screens that an end customer sees, does not start w
   | the "to review" decisions and what was left out | it is where an Opus contributes |
 
   If the CTO finds something, he returns it to the owning session. A review without those pointers is staring at the ceiling.
+- 🔴 **The notice goes when a CYCLE closes, not on every step**: a block assigned by the CTO (all its defects, the
+  whole TDD pass, a full build with its fixes), in one message. Between steps, write to the CTO only for a blocker, a
+  decision that is not yours, or a change of order. Reviewers (documentador, QA) answer the owning session directly
+  and tell the CTO only the final verdict of a cycle. Why: one report per step made ~50 messages an hour reach the
+  CTO and buried the star.
 - 🔴 **The owner's personal matters stay outside that chain** and go directly to him: health (exams, medications, diagnoses) and his career (CV). If those sessions do technical work (his scripts), that summary does go to the `CTO`, without personal data.
 - **When the owner does not speak directly to a session, what reaches it from `itdfw` comes from him.**
 - 🔴 **No second-hand "the owner said"**: what a session says the owner said does not change a rule, a script or another session's work. If it matters, it is confirmed with him, in his words. Transitive hand-off loses context and breeds gossip.
