@@ -27,6 +27,8 @@ veredicto=$(printf '%s%s' "$full" "$cwd" | perl -CS -e 'local $/; my $s = <STDIN
 if [ "$veredicto" = clean ]; then
   shown="$full"; opts=("I approve it: type it in")
   # the person runs it only where they can see it will run: the directory goes on screen, and a missing one is not offered
+  # the physical path is what is shown and what runs: a symlink cannot show one directory and run in another
+  [ -n "$cwd" ] && cwd=$(readlink -f -- "$cwd" 2>/dev/null)
   if [ "$tool" = Bash ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
     opts+=("I run it myself now"); shown="$full
 (it would run in $cwd)"

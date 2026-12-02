@@ -1,6 +1,6 @@
 import {describe, it, beforeEach, afterEach} from "node:test"
 import assert from "node:assert/strict"
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from "node:fs"
+import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from "node:fs"
 import {join} from "node:path"
 import {BIN, makeEnv} from "./helpers.mjs"
 
@@ -137,6 +137,9 @@ describe("permission-denied-ask.sh", () => {
     it("the popup says where it would run; without an existing directory it is not offered", async () => {
       await askBash({FAKE_ANSWER: "Do not do it"})
       assert.match(readFileSync(`${env.log}.title`, "utf8"), new RegExp(`\\nrm -rf build\\n\\(it would run in ${env.root}\\)\\n`))
+      symlinkSync(env.root, join(env.root, "link"))
+      await askBash({FAKE_ANSWER: "I run it myself now"}, "pwd", join(env.root, "link"))
+      assert.equal(readFileSync(`${env.log}.run`, "utf8"), `${env.root}|pwd`, "a symlink is shown and run as its real directory")
       await askBash({FAKE_ANSWER: "Do not do it"}, "rm -rf build", "/no/such/dir")
       assert.doesNotMatch(readFileSync(`${env.log}.opts`, "utf8"), /I run it myself now/)
       await askBash({FAKE_ANSWER: "Do not do it"}, "rm -rf build", "")
