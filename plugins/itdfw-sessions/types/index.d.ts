@@ -29,6 +29,9 @@ export type Bloque = {
   tareas: Tarea[]
 }
 
+/** Background shell task id → the subagent loop that launched it ("main" for the main loop); read by hooks/agent-row.tsx. */
+export type ShellOwners = Record<string, string>
+
 export type Rutina = { rutina: string; dueno: string; at?: number }
 
 declare module 'claude-code' {
@@ -43,6 +46,9 @@ declare module 'claude-code' {
       carteraAnswering: Shaped<string>
       carteraSnapshot: Shaped<Record<string, string>>
       carteraDecisionsSeen: Shaped<number>
+      agentRowOwners: Shaped<ShellOwners>
+      /** Ids of the background shells still running at the last Stop/SubagentStop snapshot; null before the first one. */
+      agentRowRunning: Shaped<string[] | null>
     }
   }
 }

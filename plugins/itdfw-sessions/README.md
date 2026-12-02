@@ -1,6 +1,6 @@
 # itdfw-sessions: talk to Claude Code sessions from outside, and between them
 
-Nineteen small scripts, three hooks modules (`vuelta`, `sala-limpia`, `cartera`) and two skills (`/broadcast`, `office`) for people who run several Claude Code sessions at once (some of them background sessions that
+Nineteen small scripts, four hooks modules (`vuelta`, `sala-limpia`, `cartera`, `agent-row`) and two skills (`/broadcast`, `office`) for people who run several Claude Code sessions at once (some of them background sessions that
 nobody watches) and want a cron, a script or another session to talk to them. They have nothing to do with the ITDFW
 framework: the plugin lives in this marketplace because we use them to run our own sessions.
 
@@ -206,6 +206,14 @@ Known edges, kept on purpose (the worst case is what happened before the module 
   session that had asked.
 - **Each reminder is a whole turn** of the reminded session, at the size of its context. That is why the default is one.
 - An answer given in a room (`room say`) is not seen as an answer.
+
+## What each subagent runs on (`agent-row`)
+
+`hooks/agent-row.tsx` rewrites each subagent row of the agent list to `<model> · <effort> · N shells — <label>`, for
+example `sonnet 5.5 · medium · 1 shell — Run the suite`. The model comes shortened (`claude-sonnet-5-5` → `sonnet 5.5`).
+The shell count is the background shells that subagent launched and that were still running at the last
+`Stop`/`SubagentStop`; with none, the part is left out. Only the drawing changes. Checked by hand on 2026-12-02 with a
+Haiku subagent holding one background shell. Sessions take it with `/reload-plugins`.
 
 ## A clean chat while a session sits in a room (`sala-limpia`)
 
