@@ -183,6 +183,10 @@ rango), y verifica con `pnpm why <pkg>` → debe decir **`Found 1 version`**. La
 - **El orden de los FWPlugins en el `.itdfw.js` NO importa para un NAMED**: `process()` registra TODOS los plugins
   (los del disco y los de cada FWPlugin) antes de cargar cualquier schema, así que un NAMED se aplica aunque su plugin
   vaya antes que el del modelo en el arreglo.
+- 🔴 **Orden por schema, que es contrato:** primero los **NAMED** del schema, después los **FILTERED** en el orden en
+  que se registraron, y recién ahí se compila el modelo y se aplican los **GLOBAL** según su `pos`. Por eso un
+  FILTERED ve todo lo que agregaron los NAMED. Es el punto para armar algo con lo que otros plugins declararon, justo
+  antes de compilar. El evento `schema` no sirve para eso: nadie espera a sus listeners.
 - **Options del plugin**: vienen de `this.pluginOptions[name]` (config merge `mongoosePlugins`), NO del objeto
   exportado. `name` = `res.name ?? res.plugin.name`.
 - **`pos`** (solo GLOBAL): `"^"` = primero, `"$"` o `-1` = último, número = orden de inserción. Úsalo cuando tu
