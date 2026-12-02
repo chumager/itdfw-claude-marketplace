@@ -207,6 +207,8 @@ await Model.findOneAndUpdate(query, {$setOnInsert: {...}}, {upsert: true});
 
 🔴 **La regla NO es "no se puede": si no usas `save()`, eres responsable de lo que haces.** Saltárselo es legítimo y a veces obligatorio (un plugin que escribe con `save()` se dispara a sí mismo; `previousField` usa `updateMany` dentro de un `Mutex.lock`); entonces son tuyos los hooks que no corrieron, la coordinación entre procesos y la consistencia. Lo que NO vale es saltárselo **sin saberlo**.
 
+🔴 **Todo documento de un modelo raíz lleva `uuid`, con índice único.** Un insert directo (`insertOne`/`insertMany` desde una semilla, un script, una fixture o mongosh) no lo genera, y desde el segundo documento choca con `E11000 … uuid_1 dup key: { uuid: null }`. O se crea por el modelo, o el documento lleva `uuid: crypto.randomUUID()`.
+
 🔴 **Efecto colateral**: con `save()`, los `pre`/`post` del **sub-schema** de un docArray corren sobre **todos los subdocumentos**, también cuando solo cambió un campo del root. **No cuelgues de un `post("save")` de sub-schema una acción con efecto externo** (evento, correo, API): va donde se sabe QUÉ cambió (la punta o el static que hizo el cambio). Las mediciones, el orden de los hooks y la sonda: [references/save-flow.md](references/save-flow.md).
 
 
