@@ -20,5 +20,7 @@ who=$(printf '%s' "$input" | jq -r '(.agent_type // "session") + " of " + $s' --
 what=$(printf '%s' "$input" | jq -r '.tool_input.command // (.tool_input | tostring)' | head -c 160)
 full=$(printf '%s' "$input" | jq -r '.tool_input.command // (.tool_input | tostring)' | LC_ALL=C tr '\000-\037\177' ' ' | sed 's/ *$//')
 reason=$(printf '%s' "$input" | jq -r '.reason // "no reason given"')
-setsid nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/permission-denied-ask.sh" "$session" "$who" "$reason" "$what" "$full" >/dev/null 2>&1 < /dev/null &
+cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
+tool=$(printf '%s' "$input" | jq -r '.tool_name // empty')
+setsid nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/permission-denied-ask.sh" "$session" "$who" "$reason" "$what" "$full" "$tool" "$cwd" >/dev/null 2>&1 < /dev/null &
 exit 0

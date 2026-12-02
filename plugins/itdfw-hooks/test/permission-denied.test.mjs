@@ -53,8 +53,7 @@ describe("permission-denied.sh", () => {
     await env.run(HOOK, [], {stdin: payload({tool_input: {file_path: "/x/" + "a".repeat(300)}})})
     assert.ok(await env.waitFor(() => existsSync(`${env.log}.title`) && env.calls().includes("ask-end")))
     const lines = readFileSync(`${env.log}.title`, "utf8").split("\n").slice(1, -1)
-    assert.ok(lines.every(l => l.length <= 70), "wrapped at 70 columns so every character is on screen")
-    assert.equal(lines.join(""), JSON.stringify({file_path: "/x/" + "a".repeat(300)}))
+    assert.deepEqual(lines, [JSON.stringify({file_path: "/x/" + "a".repeat(300)})], "one line, never wrapped here: the popup wraps it to its own width")
     await env.run(HOOK, [], {stdin: payload({tool_input: {file_path: "/x/" + "a".repeat(3000)}})})
     assert.ok(await env.waitFor(() => readFileSync(`${env.log}.title`, "utf8").split("\n").slice(1, -1).join("") === JSON.stringify({file_path: "/x/" + "a".repeat(3000)})))
   })
@@ -120,6 +119,38 @@ describe("permission-denied-ask.sh", () => {
   it("'I approve it: type it in' that cannot be typed falls back to a message with the /permissions route", async () => {
     await ask({FAKE_ANSWER: "I approve it: type it in", FAKE_TYPE_RC: "1"})
     assert.match(sent(), /^user approved the denied action \(destructive command\): rm -rf build, but it could not be typed into your chat\. Ask them to approve it in \/permissions/)
+  })
+
+  describe("'I run it myself now'", () => {
+    const askBash = (extraEnv = {}, full = "rm -rf build") => env.run(ASK, ["alpha", "Bash of alpha", "destructive command", "rm -rf build", full, "Bash", "/work"], {extraEnv})
+    beforeEach(() => env.stub("owner-run.sh", `printf '%s|%s' "$1" "$2" > "$FAKE_LOG.run"; echo "run" >> "$FAKE_LOG"; printf '%b' "\${FAKE_RUN_OUT:-0\\nremoved}"; exit "\${FAKE_RUN_RC:-0}"`))
+
+    it("is offered only for a clean Bash command, after typing", async () => {
+      await askBash({FAKE_ANSWER: "Do not do it"})
+      assert.equal(readFileSync(`${env.log}.opts`, "utf8"), "I approve it: type it in|I run it myself now|I approve it in /permissions|Do not do it")
+      await env.run(ASK, ["alpha", "Edit of alpha", "edit", "x", "x", "Edit", "/work"], {extraEnv: {FAKE_ANSWER: "Do not do it"}})
+      assert.equal(readFileSync(`${env.log}.opts`, "utf8"), "I approve it: type it in|I approve it in /permissions|Do not do it")
+      await askBash({FAKE_ANSWER: "Do not do it"}, "rm x\u202e.txt")
+      assert.equal(readFileSync(`${env.log}.opts`, "utf8"), "I approve it in /permissions|Do not do it")
+    })
+
+    it("runs the FULL command in the session's cwd and tells the session the result, not to run it again", async () => {
+      await askBash({FAKE_ANSWER: "I run it myself now", FAKE_RUN_OUT: "0\\nremoved build"}, "rm -rf build dist")
+      assert.equal(readFileSync(`${env.log}.run`, "utf8"), "/work|rm -rf build dist")
+      assert.equal(sent(), "user ran the denied command themselves (destructive command), in /work: rm -rf build — exit 0. Do NOT run it again: carry on from its result. Last lines of its output:\nremoved build")
+      assert.equal(env.calls().some(c => c.startsWith("type ")), false)
+    })
+
+    it("a popup closed before the command ended tells the session it did not run", async () => {
+      await askBash({FAKE_ANSWER: "I run it myself now", FAKE_RUN_OUT: "no corrió", FAKE_RUN_RC: "3"})
+      assert.match(sent(), /^user chose to run the denied command themselves \(destructive command\): rm -rf build, but it did not run \(no corrió\)/)
+    })
+
+    it("the same words for a non-Bash denial are just the person's answer: nothing runs", async () => {
+      await env.run(ASK, ["alpha", "Edit of alpha", "edit", "x", "x", "Edit", "/work"], {extraEnv: {FAKE_ANSWER: "I run it myself now"}})
+      assert.equal(env.calls().includes("run"), false)
+      assert.equal(sent(), "About the denied action (edit): x — user answered: I run it myself now")
+    })
   })
 
   it("'I approve it in /permissions': tells the session to retry in 5 minutes", async () => {

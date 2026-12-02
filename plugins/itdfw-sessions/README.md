@@ -108,6 +108,7 @@ script symlinked from `~/bin` loads the file too. A single script copied away wi
 | `claude-usage-by-session.py [since]` | Splits the usage since an instant by session and model, from the transcripts: share, turns, output, cache reads and writes. It is how a day's quota is explained | 0 |
 | `owner-present.sh` | Is the person at the keyboard? Looks for an attached `tmux` client and prints its tty | 0 present · 1 away |
 | `ask-owner.sh "<title>" "<option>"…` | Asks the person on their screen: a modal `tmux` popup with `fzf`, the options plus "Say what to do…" for free text. Run in the background: it blocks the person, never the session. Questions from several sessions queue on a `flock` | 0 the answer on stdout · 2 `no está` (away) · 3 `sin respuesta` (closed after the timeout) · 4 `cola llena` · 64 usage |
+| `owner-run.sh "<cwd>" "<command>"` | The person runs a command in a `tmux` popup on their screen, sees it and its output, and closes with Enter. For a command a session was denied that the person decides to run themselves. Prints the exit code, then the last 40 lines of output | 0 it ran (its own code on line 1) · 2 `no está` · 3 `no corrió` (closed before it ended) · 64 usage |
 | `hilo-capturar.sh` | `PreCompact` hook: saves the last 100 messages of the conversation (person, other sessions, assistant text; each cut at 4,000 characters) to `<state>/hilo/<name>.ultimos.md`. Prints nothing | always 0 |
 | `hilo-devolver.sh` | `PostCompact` hook: sends the compacted session its own summary (if from the last 24 h) and those messages, as one message from `hook:hilo` | always 0 |
 | `hilo-pedir.sh [--umbral N] [--excepto name]... [--solo name]...` | Asks only the sessions over the threshold to write their summary and run `hilo-listo.sh`; the rest are not woken | 0 · 1 a message was not delivered · 2 usage |
@@ -247,7 +248,7 @@ message in the person's name.
 ## How to verify
 
 ```sh
-cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 275 cases
+cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 284 cases
 claude plugin test .                                          # the cartera hooks module, 4 cases
 ```
 

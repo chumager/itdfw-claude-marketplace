@@ -16,6 +16,7 @@ case "$1" in
     [ -n "\${FAKE_CLIENTS:-}" ] || exit 0
     [ -n "\${FAKE_CLIENT_CALLS:-}" ] && [ "$n" -gt "$FAKE_CLIENT_CALLS" ] && exit 0
     printf '%s\\n' "$FAKE_CLIENTS" ;;
+  display) echo "\${FAKE_WIDTH:-100}" ;;
   display-popup)
     if [ "$2" = "-C" ]; then echo "popup-close $*" >> "$FAKE_LOG"; touch "$FAKE_LOG.closed"; exit 0; fi
     echo "popup $*" >> "$FAKE_LOG"
@@ -86,6 +87,17 @@ describe("ask-owner.sh", () => {
     assert.match(calls.find(l => l.startsWith("popup")), /^popup display-popup -c client-1 -E -w 80% -h 60% -T .* ❓ \d\d:\d\d /)
     assert.match(calls.find(l => l.startsWith("fzf")), /--header=Deploy now\?/)
     assert.equal(readFileSync(`${env.log}.opts`, "utf8"), "Yes\nNo\nSay what to do…\n", "the free-text option is always the last one")
+  })
+
+  it("a title line wider than the popup is not cut: the whole title goes to a preview that wraps to the popup's width", async () => {
+    const long = "rm -rf " + "x".repeat(120)
+    await ask([`Denied\n${long}`, "Yes"], {FAKE_FZF_CHOICES: "Yes", FAKE_WIDTH: "100"})
+    const fzf = env.calls().find(l => l.startsWith("fzf"))
+    assert.match(fzf, /--preview-window=up,75%,wrap/)
+    assert.match(fzf, /--header=Denied {2}·/)
+    env.cleanup(); env = makeEnv(); env.stub("tmux", TMUX_STUB); env.stub("fzf", FZF_STUB); mkdirSync(join(env.root, "tmp"))
+    await ask([`Denied\n${long}`, "Yes"], {FAKE_FZF_CHOICES: "Yes", FAKE_WIDTH: "300"})
+    assert.doesNotMatch(env.calls().find(l => l.startsWith("fzf")), /--preview/, "on a wide screen it fits in the header as it is")
   })
 
   it("exit 0 and the typed text when 'Say what to do…' is chosen", async () => {
@@ -185,5 +197,43 @@ describe("ask-owner.sh", () => {
     const r = await ask([])
     assert.notEqual(r.code, 0)
     assert.match(r.stderr, /the title is missing/)
+  })
+})
+
+describe("owner-run.sh", () => {
+  const SCRIPT = join(BIN, "owner-run.sh")
+  const run = (args, extraEnv = {}) => env.run(SCRIPT, args, {extraEnv: {FAKE_CLIENTS: "client-1", TMPDIR: join(env.root, "tmp"), ...extraEnv}})
+
+  it("the person runs the command in a popup, from the given directory; stdout gets its exit code and its output", async () => {
+    mkdirSync(join(env.root, "work"))
+    const r = await run([join(env.root, "work"), "pwd; echo done >&2; exit 3"])
+    assert.equal(r.code, 0)
+    assert.equal(r.stdout, `3\n${join(env.root, "work")}\ndone\n`)
+    assert.match(env.calls().find(l => l.startsWith("popup")), /^popup display-popup -c client-1 -E -w 90% -h 80% -d \S+work -T .* ▶ \d\d:\d\d /)
+    assert.deepEqual(readdirSync(join(env.root, "tmp")), [], "no temp files left")
+  })
+
+  it("only the last 40 lines of the output come back", async () => {
+    const r = await run([env.root, "seq 100"])
+    const lines = r.stdout.trim().split("\n")
+    assert.equal(lines[0], "0")
+    assert.deepEqual(lines.slice(1), Array.from({length: 40}, (_, i) => String(61 + i)))
+  })
+
+  it("the popup closed before the command ended: exit 3, 'no corrió'", async () => {
+    const r = await run([env.root, "true"], {FAKE_POPUP: "skip"})
+    assert.equal(r.code, 3)
+    assert.equal(r.stdout, "no corrió\n")
+  })
+
+  it("nobody at the screen: exit 2, 'no está', and nothing runs", async () => {
+    const r = await run([env.root, "touch ran"], {FAKE_CLIENTS: ""})
+    assert.equal(r.code, 2)
+    assert.equal(r.stdout, "no está\n")
+    assert.equal(existsSync(join(env.root, "ran")), false)
+  })
+
+  it("wrong arguments: exit 64", async () => {
+    assert.equal((await run(["only-one"])).code, 64)
   })
 })

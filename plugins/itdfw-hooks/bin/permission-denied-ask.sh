@@ -8,22 +8,25 @@
 #                               text the popup showed. A message over the socket would not do:
 #                               a session must never take a peer's message as the person's approval. If it cannot be
 #                               typed (no tmux, no such session), the session gets the /permissions route instead
+#   "I run it myself now"       only for a Bash command: the person runs it in a popup on their screen (owner-run.sh)
+#                               and the session gets the exit code and the tail of the output, told NOT to run it again
 #   "I approve it in /permissions", "Do not do it", or free text: a message over the socket (claude-session-msg.sh)
-#   usage: permission-denied-ask.sh "<session>" "<who>" "<reason>" "<command>" ["<full command>"]
+#   usage: permission-denied-ask.sh "<session>" "<who>" "<reason>" "<command>" ["<full command>" ["<tool>" ["<cwd>"]]]
 # Reads:   the answer of ask-owner.sh; cajarito-teclear.sh and claude-session-msg.sh, all from the itdfw-sessions plugin
 # Writes:  the typed approval (logged by cajarito-teclear.sh) or one message to the session; when no live session has
 #          that name, one line in ~/.cache/claude-denials/undelivered.log
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/_sessions.sh"
-session="$1"; who="$2"; reason="$3"; what="$4"; full="${5:-$4}"
-# What the popup shows is exactly what gets typed: one value, wrapped at 70 columns for the eye only (fold adds line
-# breaks to the view, never to the typed text); a long one scrolls in the popup. There is no length cap: everything is
+session="$1"; who="$2"; reason="$3"; what="$4"; full="${5:-$4}"; tool="${6:-}"; cwd="${7:-}"
+# What the popup shows is exactly what gets typed: one value, never wrapped here (the popup wraps it to its own width,
+# ask-owner.sh); a long one scrolls in the popup. There is no length cap: everything is
 # committed, so a rollback is always at hand. Typing is withheld only for invisible or direction-changing Unicode
 # (format, private-use, unassigned or control characters), which would make the person approve text they cannot see.
 opts=(); shown="$what"
 # fail closed: only an explicit "clean" from the check offers typing; no perl or any error is "not offered"
 veredicto=$(printf '%s' "$full" | perl -CS -e 'local $/; my $s = <STDIN> // ""; print(($s =~ /[\p{Cf}\p{Co}\p{Cn}\p{Cc}]/) ? "dirty" : "clean")' 2>/dev/null)
 if [ "$veredicto" = clean ]; then
-  shown=$(printf '%s' "$full" | fold -w 70); opts=("I approve it: type it in")
+  shown="$full"; opts=("I approve it: type it in")
+  [ "$tool" = Bash ] && opts+=("I run it myself now")
 fi
 ANS=$("$(sessions_script ask-owner.sh)" "⛔ $who: denied $reason
 $shown
@@ -37,6 +40,18 @@ case $? in
            "$(sessions_script cajarito-teclear.sh)" "$session" \
              "I approve the action the classifier denied you ($reason): $full. Retry it exactly as it was." >/dev/null 2>&1 && exit 0
            msg="$OWNER approved the denied action ($reason): $what, but it could not be typed into your chat. Ask them to approve it in /permissions (Recently denied → r), and carry on with whatever does not depend on it."
+         else
+           msg="About the denied action ($reason): $what — $OWNER answered: $ANS"
+         fi ;;
+       "I run it myself now")
+         if [ "$tool" = Bash ] && [ ${#opts[@]} -gt 1 ]; then
+           res=$("$(sessions_script owner-run.sh)" "$cwd" "$full"); rrc=$?
+           if [ $rrc -eq 0 ]; then
+             msg="$OWNER ran the denied command themselves ($reason), in ${cwd:-their home}: $what — exit $(printf '%s\n' "$res" | head -1). Do NOT run it again: carry on from its result. Last lines of its output:
+$(printf '%s\n' "$res" | tail -n +2)"
+           else
+             msg="$OWNER chose to run the denied command themselves ($reason): $what, but it did not run ($res). Ask them again, or carry on with whatever does not depend on it."
+           fi
          else
            msg="About the denied action ($reason): $what — $OWNER answered: $ANS"
          fi ;;

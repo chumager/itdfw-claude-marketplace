@@ -38,10 +38,14 @@ CLIENT=$("$HERE/owner-present.sh") || { echo "no está"; exit 2; }
 OUT=$(mktemp)
 printf '%s\n' "$@" "$FREE" > "$OUT.opts"
 printf '%s' "$TITLE" > "$OUT.title"
-# a title taller than the popup does not fit in fzf's header, which never scrolls: it goes whole into a preview pane
-# that scrolls (Shift-↑/↓ or the mouse), and the header keeps only its first line
+# fzf's header neither scrolls nor wraps: a title taller than 12 lines, or with a line wider than the popup, goes whole
+# into a preview pane that wraps to the popup's width and scrolls (Shift-↑/↓ or the mouse); the header keeps only its
+# first line. Nobody wraps the text before it gets here: it flows to whatever width the popup has.
 cp "$OUT.title" "$OUT.header"; PREVIEW=""
-if [ "$(printf '%s\n' "$TITLE" | wc -l)" -gt 12 ]; then
+WIDE=$(tmux display -p -c "$CLIENT" '#{client_width}' 2>/dev/null); case "$WIDE" in ''|*[!0-9]*) WIDE=100 ;; esac
+WIDE=$(( WIDE * 80 / 100 - 4 ))
+LONGEST=$(printf '%s\n' "$TITLE" | awk '{ n = length($0); if (n > m) m = n } END { print m + 0 }')
+if [ "$(printf '%s\n' "$TITLE" | wc -l)" -gt 12 ] || [ "$LONGEST" -gt "$WIDE" ]; then
   printf '%s  ·  the full text scrolls above with Shift-↑/↓' "$(head -1 "$OUT.title")" > "$OUT.header"
   PREVIEW="--preview='cat \"$OUT.title\"' --preview-window=up,75%,wrap"
 fi
