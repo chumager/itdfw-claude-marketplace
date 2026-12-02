@@ -228,6 +228,18 @@ precedencia de siempre (el `.itdfw.js` del site gana). El back la lee con `confi
 Hoy esa llave solo la leen el aviso del back y esos dos controles: no abre ni cierra nada por sí misma. Es una
 **definición**, no una regla del código: quien la deja encendida lo ve en el log y el publish lo frena.
 
+### 🔴 Back office y front de cliente: dos sites, siempre
+
+Un producto con front de cliente se arma con **dos sites**: el front de cliente y el back office. Comparten la misma
+base (la configuración estándar de BD), los mismos modelos y DEFAULT. El front se configura con su vista; el back
+office queda con la vista por omisión del FW. Si alguna vez hay que separar los logins, se enchufan por ruta directa
+en el `router.js` del site.
+
+- Nunca la oficina del dueño dentro del site del cliente: la pintura base es distinta (el front tiene identidad, el
+  back office es el FW) y se decide por site.
+- La llave `kind` del site lo declara (`"backoffice"` por omisión, `"customer"` para el front de cliente) y de ella
+  sale, por ejemplo, el default de `darkMode`. Detalle: `libs/itdfw-site-vue-core/TDD-dark-opt-in.md`.
+
 ## 6. Agregar un site a un deploy existente
 
 ### 🔴 El nombre de la carpeta ES el hostname
