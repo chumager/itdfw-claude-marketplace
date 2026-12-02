@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # cajaritos-recargar.sh: types /reload-plugins and /reload-skills into every live background session, so a new or
 # changed hook, plugin or skill applies everywhere.
-# Each session gets them through cajarito-teclear.sh, the one road for typed keys: only while the session is at rest
-# (a busy one may be showing a permission prompt, and an Enter typed into it would answer that prompt), the status read
-# again before each Enter, and nothing typed if it is not at rest within 15 min.
+# Each session gets them through cajarito-teclear.sh, the one road for typed keys: typed at once, busy or not, and the
+# chat queues them like a person's keys.
 #
 # Usage:   cajaritos-recargar.sh [--excepto <name>]... [--solo <name>]...
 # Reads:   `claude agents --json` (name, id, sessionId, status); <claude-home>/sessions/*.json (status of each session)
