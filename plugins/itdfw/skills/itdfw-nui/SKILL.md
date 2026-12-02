@@ -18,7 +18,7 @@ espaciado, radio), se usa el token, y el tema vive en la base de datos.
 🔴 **NUI primero, no solo NUI.** NUI es la base, no el límite. Si NUI no da lo que pide el diseño, se implementa
 lo que falta: CSS propio, Tailwind o un componente portado desde otro ecosistema (React, por ejemplo). La única
 regla es no chocar con el tema: no se duplica a mano un valor que el tema ya da, y lo que el tema no tiene (un
-acento, un gradiente, una ilustración) se define libremente, como variable propia y probado en claro y oscuro.
+acento, un gradiente, una ilustración) se define libremente, como variable propia y probado en claro (y en oscuro si el site lo activa).
 
 ## Quick reference
 
@@ -26,7 +26,7 @@ acento, un gradiente, una ilustración) se define libremente, como variable prop
 |---|---|---|
 | usar `n-card` en tu render | `$NUI: ["Card"]` en el componente | `import ... from "naive-ui"` ni de `itdfw/NUI/*` |
 | color por estado | `type`/`status` semántico (`success`/`info`/`warning`/`error`) | un hex que repite un color que el tema ya da |
-| un color o un efecto que el tema no tiene | se define como variable CSS propia (o con Tailwind), probado en claro y oscuro | pisar una variable `--n-*` del tema |
+| un color o un efecto que el tema no tiene | se define como variable CSS propia (o con Tailwind), probado en claro (y en oscuro si el site lo activa) | pisar una variable `--n-*` del tema |
 | algo que NUI no ofrece | se construye: CSS propio, Tailwind o un componente portado, consumiendo los tokens del tema donde los haya | resignar el diseño porque «NUI no lo trae» |
 | un token del tema en un elemento nativo | `n-element` + `var(--error-color)` (§4) | inventar un wrapper en `NUI/`; `useThemeVars` NO está disponible |
 | nombrar el componente | prefijo `Itd` (`ItdSectionCard`) | `SectionCard` |

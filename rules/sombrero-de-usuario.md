@@ -3,7 +3,7 @@
 The hat is `QA`'s, not the implementer's: a dev tests what he understood of the problem. QA is the average user who pokes with his fingers, and what feels off is reported even if nobody asks.
 
 1. **How do I get into and how do I GET OUT of each state?** (drawer, modal, dropdown, form, filter). If it can only be left by "tapping outside", the exit is missing.
-2. **Both worlds?** Anonymous and logged in; light and dark.
+2. **Both worlds?** Anonymous and logged in; light, and dark only when the site enables it (`darkMode`): light is the default, dark the exception.
 3. **On the CUSTOMER's phone?** 360 px is the typical Android floor; a narrower folded-phone width (~340) only needs to look reasonably good.
 4. **What do I touch with my thumb, and does it fit?** 44 px targets, tappable scrim.
 5. **Without network, with empty data, with a long name?**

@@ -133,9 +133,9 @@ Cada vista se diseña con todos sus estados, no solo con el feliz:
   Baseline; Safari estable, el resto detrás de una flag), que se usa como mejora progresiva con `@supports` y cae a la
   grilla normal.
 - **Token del tema cuando existe.** Lo que el tema no tiene (un acento, un gradiente, una ilustración) se define
-  libremente, como variable propia, probada en claro y oscuro. Un token que no existe en ese contexto falla en silencio,
+  libremente, como variable propia, probada en claro (y en oscuro si el site lo activa). Un token que no existe en ese contexto falla en silencio,
   así que se verifica en la captura.
-- **Claro y oscuro** a la vez, nunca uno solo.
+- **Tema claro por omisión.** El oscuro es la excepción: existe solo si el site lo activa (`darkMode`) y su tema trae versión oscura. Ahí se diseña y se revisa en los dos.
 - **Textos por traducción** (`t()`), con base en inglés.
 - **Una fecha se lee en el formato del país y se edita en ISO** (`yyyy-MM-dd`, con su placeholder). Leer y editar son
   acciones distintas: casi todos solo miran, y quien escribe necesita un formato sin ambigüedad (01-12 no es 12-01).
@@ -162,7 +162,7 @@ Un brief que deja elegir la pieza al implementer delega el diseño, y el diseño
 
 Lo que vuelve de un implementer se revisa mirando las capturas, no leyendo su reporte:
 
-- **a 360 y a 1280, en claro y oscuro;**
+- **a 360 y a 1280, en claro (y en oscuro si el site lo activa);**
 - si toca una pieza común de NUI, **en todos los sites que la usan**, porque el cambio es de todos;
 - la pregunta es si el dueño diría "bien" sin corregir nada: coherencia con el resto del sistema, jerarquía, respiro,
   alineación, lo que no se lee, dos cosas que parecen una;
