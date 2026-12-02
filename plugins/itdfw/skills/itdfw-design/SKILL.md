@@ -10,6 +10,43 @@ Este skill es el **criterio** con que se diseña una pantalla del FW. No es una 
 Cómo se pinta (tokens, `$NUI`) está en `itdfw-nui`, y cómo se construye un componente, en `itdfw-front-develop`. Aquí
 está el **qué y el porqué**.
 
+## 0 · Dos cortes: primero que funcione, después que se vea bien
+
+Diseñar no es pintar. Es una disciplina documentada (heurísticas de usabilidad, Gestalt, tipografía, percepción del
+color, carga cognitiva) y cada decisión se justifica con esos principios, no con el gusto. Para no frenar todo esperando
+que algo se vea bonito, el trabajo va en dos cortes:
+
+| Corte | La pregunta | Qué se entrega | Quién lo cierra |
+|---|---|---|---|
+| **1 · Funcional (UI y UX)** | ¿tiene lo que el usuario necesita y hace lo que tiene que hacer? | la pantalla con piezas del FW (§2), sus estados (§4) y la **coherencia de la información** (§0a). Puede ser tosca | QA, contra el TDD; el producto avanza con esto |
+| **2 · Propuestas** | ¿qué tiene que sentir quien la mira, y cómo se logra? | **tres propuestas** visibles, cada una con su justificación (§0b) y su medición. El dueño elige | el dueño |
+
+- El corte 2 no bloquea al 1: corre después, sobre algo que ya funciona.
+- Para el corte 2 se cargan además `frontend-design:frontend-design` y `design-system`, y las propuestas se arman con
+  una herramienta de diseño (Stitch, Figma), no directo en el código.
+
+### 0a · Coherencia de la información (UX, corte 1)
+
+Lo que se nota al primer vistazo y nadie sabe explicar. Se revisa antes de entregar:
+
+- **El resumen y el detalle cuentan lo mismo.** Si arriba dice "compraste 10 tickets", abajo se ve en qué se fueron esos
+  10, con la misma unidad y el mismo nombre. Un resumen que no se puede reconciliar con su detalle rompe la confianza.
+- **Un concepto, un nombre** en toda la pantalla y en todo el producto.
+- **La misma granularidad** en lo que se compara (por compra con por compra, por día con por día).
+- **Lo más importante para esa persona en ese momento va primero.** Lo secundario no compite con eso.
+
+### 0b · Coherencia visual y justificación (corte 2)
+
+- **Un solo sistema tipográfico**: escala, pesos y roles. Si cambia la tipografía del texto informativo, los botones,
+  las etiquetas y los títulos siguen la misma escala. Dos sistemas en una pantalla se perciben como descuido.
+- **Una acción primaria por vista**, y la jerarquía se lee sin leer el texto.
+- **El ritmo del espaciado** sale de una sola escala.
+- **Cada decisión cita su principio**: la tipografía (largo de línea, escala modular, legibilidad al tamaño del celular),
+  el color (contraste perceptual APCA, significado del color en ese mercado), la forma y el layout (Gestalt, Fitts,
+  Hick, carga cognitiva) y las heurísticas de Nielsen. Lo que no tiene principio es gusto, y el gusto no se defiende.
+- **Lo que molesta sin que se sepa por qué** (desorden visual, dos cosas que compiten por la atención, una alineación
+  casi igual) se busca a propósito en las capturas: es lo que el usuario rechaza sin poder decirlo.
+
 ## 1 · La responsabilidad es del diseñador, aunque delegue
 
 La UI/UX es de quien diseña, de punta a punta, también lo que hace un implementer. La vara no es que el implementer la
