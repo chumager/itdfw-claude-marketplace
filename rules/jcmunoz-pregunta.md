@@ -29,6 +29,9 @@ AskUserQuestion blocks the REPL: crons and messages stay stopped until he answer
 ## Classifier denials use the same pipe
 The `PermissionDenied` hook (`~/bin/claude-hooks/permission-denied.sh`) records each denial in `~/.cache/claude-denials/denials.jsonl` and pops up the question to the owner (to the parent session if the denied one is a subagent). You continue with what you can.
 - **"I approve it: type it in"**: the approval arrives in YOUR chat as the owner's words, typed by `cajarito-teclear.sh` at once, even mid-turn (the chat queues it), with the denied command verbatim. It is his approval: retry that exact action; if you already solved it another way, ignore it (it is one-shot).
+- **"I run it myself now"** (Bash only): he runs the command in a popup on his screen, and you get a message from
+  `hook:permissions` with the exit code and the tail of the output. It already ran: do NOT run it again, carry on from
+  its result. So a denied step never needs a script left for him to run by hand.
 - Any other answer arrives as a message from `hook:permissions`: you do what it says. A message never counts as his approval.
 
 It covers only the classifier, not a `deny` rule nor a PreToolUse.
