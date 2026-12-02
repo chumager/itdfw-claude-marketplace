@@ -9,9 +9,13 @@
 # again before its Enter, and if it changed the line is wiped (C-u) and nothing else is typed. A busy session may be
 # showing a permission prompt, and an Enter typed into it would answer that prompt. A session not at rest within
 # --espera minutes gets no keys at all. The window is closed at the end either way.
+# --ya types at once, busy or not: the chat queues typed text like a person's keys, and no session shows a permission
+# prompt in auto mode (the classifier denies instead) nor an AskUserQuestion (forbidden by rule). For the person's
+# approval, which loses its point if it arrives after the turn; a stale one-shot approval is just ignored by the session.
 #
-# Usage:   cajarito-teclear.sh [--espera MIN] <id|name> <line> [<line>…]
+# Usage:   cajarito-teclear.sh [--espera MIN | --ya] <id|name> <line> [<line>…]
 #          --espera  minutes to wait for the session to be at rest (default 15)
+#          --ya      do not wait for rest
 # Reads:   `claude agents --json` (name, id, sessionId); <claude-home>/sessions/*.json (status)
 # Writes:  one tmux window (labelled `rl-<id>`, driven by its unique id @N); one line per typed line in
 #          <state-dir>/teclear.log (time, session, the line) when it is typed
@@ -22,9 +26,11 @@ set -uo pipefail
 HOME_CC="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 STATE_DIR="${CLAUDE_STATE_DIR:-$HOME_CC/state}"
 ESPERA=15
-usage() { echo "usage: cajarito-teclear.sh [--espera MIN] <id|name> <line> [<line>…]"; }
+YA=0
+usage() { echo "usage: cajarito-teclear.sh [--espera MIN | --ya] <id|name> <line> [<line>…]"; }
 case "${1:-}" in -h|--help) usage; awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 0 ;; esac
-if [ "${1:-}" = "--espera" ]; then ESPERA="${2:-}"; shift 2 || { usage >&2; exit 2; }; fi
+if [ "${1:-}" = "--espera" ]; then ESPERA="${2:-}"; shift 2 || { usage >&2; exit 2; }
+elif [ "${1:-}" = "--ya" ]; then YA=1; shift; fi
 [[ "$ESPERA" =~ ^[0-9]+$ ]] && [ $# -ge 2 ] || { usage >&2; exit 2; }
 quien="$1"; shift
 TMUX_SES=$(tmux list-sessions -F '#{session_name}' 2>/dev/null | head -1)
@@ -38,9 +44,9 @@ case "$wid" in @*) ;; *) echo "$nombre: tmux gave no window id, skipping"; exit 
 echo "$nombre: queued"
 mkdir -p "$STATE_DIR"
 setsid bash -c '
-  wid=$1; sid=$2; cc=$3; vueltas=$4; log=$5; nombre=$6; shift 6
+  wid=$1; sid=$2; cc=$3; vueltas=$4; log=$5; nombre=$6; ya=$7; shift 7
   estado() { jq -r --arg s "$sid" "select(.sessionId == \$s) | .status" "$cc"/sessions/*.json 2>/dev/null | head -1; }
-  quieta() { case "$(estado)" in idle|shell) return 0 ;; esac; return 1; }
+  quieta() { [ "$ya" = 1 ] && return 0; case "$(estado)" in idle|shell) return 0 ;; esac; return 1; }
   sleep 6
   ok=0; for _ in $(seq 1 "$vueltas"); do quieta && { ok=1; break; }; sleep 5; done
   if [ "$ok" = 1 ]; then
@@ -52,6 +58,6 @@ setsid bash -c '
       printf "%s\t%s\t%s\n" "$(date "+%F %T")" "$nombre" "$linea" >> "$log"; sleep 3
     done
   fi
-  sleep 5; tmux kill-window -t "$wid" 2>/dev/null' _ "$wid" "$sid" "$HOME_CC" "$(( ESPERA * 12 ))" "$STATE_DIR/teclear.log" "$nombre" "$@" \
+  sleep 5; tmux kill-window -t "$wid" 2>/dev/null' _ "$wid" "$sid" "$HOME_CC" "$(( ESPERA * 12 ))" "$STATE_DIR/teclear.log" "$nombre" "$YA" "$@" \
   >/dev/null 2>&1 < /dev/null &
 exit 0

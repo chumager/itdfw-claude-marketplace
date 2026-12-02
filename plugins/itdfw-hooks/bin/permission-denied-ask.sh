@@ -3,7 +3,7 @@
 # It always ends: the popup closes after 5 minutes. If the denied agent is a subagent, it all goes to its parent session
 # (subagents have no socket and no chat of their own; the approval frees the parent, which runs the action itself).
 #   "I approve it: type it in"  the approval is typed into the session's own chat, as the person's words, through
-#                               cajarito-teclear.sh (only while the session is at rest, waiting up to 30 min): a fixed
+#                               cajarito-teclear.sh --ya (at once, busy or not: the chat queues it): a fixed
 #                               text that carries the denied command verbatim, the same
 #                               text the popup showed. A message over the socket would not do:
 #                               a session must never take a peer's message as the person's approval. If it cannot be
@@ -34,7 +34,7 @@ case $? in
        "I approve it: type it in")
          # typed only when it was offered: the same words written as free text, for a command too long to show, are not it
          if [ ${#opts[@]} -gt 0 ]; then
-           "$(sessions_script cajarito-teclear.sh)" --espera 30 "$session" \
+           "$(sessions_script cajarito-teclear.sh)" --ya "$session" \
              "I approve the action the classifier denied you ($reason): $full. Retry it exactly as it was." >/dev/null 2>&1 && exit 0
            msg="$OWNER approved the denied action ($reason): $what, but it could not be typed into your chat. Ask them to approve it in /permissions (Recently denied → r), and carry on with whatever does not depend on it."
          else
