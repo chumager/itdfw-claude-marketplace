@@ -142,9 +142,9 @@ fallido, y devuelve `{expected, failed}`. No espera lo que ya falló.
 
 | Si un modelo… | Qué pasa |
 |---|---|
-| falla (su función lanza tras `init`, no compila o falla un plugin) | un `ERROR` en el log con su nombre y su causa; queda en `failedModels` y el arranque sigue sin él |
+| falla (su función lanza tras `init`, no compila, falla un plugin o el merge de sus extras) | un `ERROR` en el log con su nombre y su causa; queda en `failedModels` y el arranque sigue sin él |
 | no llega nunca | lo corta el tope de espera del worker (abajo) |
-| falla en `Schema.process()` mismo (un type roto, por ejemplo) | el worker registra `ERROR`, sale con código 1 y el maestro lo vuelve a levantar |
+| falla en `Schema.process()` mismo (un type roto, por ejemplo) | el worker registra `ERROR`, vacía el log (el correo de error sale) y termina con código 1. El maestro lo vuelve a levantar con espera creciente por site (1 s, 2 s, 4 s… hasta 60 s), que vuelve a 1 s cuando un worker sobrevive 30 s después de su `READY` |
 
 ### El anuncio del worker: la línea `READY`
 
