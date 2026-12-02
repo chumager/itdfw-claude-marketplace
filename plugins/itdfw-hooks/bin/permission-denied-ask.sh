@@ -23,12 +23,12 @@ session="$1"; who="$2"; reason="$3"; what="$4"; full="${5:-$4}"; tool="${6:-}"; 
 # (format, private-use, unassigned or control characters), which would make the person approve text they cannot see.
 opts=(); shown="$what"
 # fail closed: only an explicit "clean" from the check offers typing; no perl or any error is "not offered"
+# the physical path is what is checked, shown and run: a symlink cannot show one directory and run in another
+[ -n "$cwd" ] && cwd=$(readlink -f -- "$cwd" 2>/dev/null)
 veredicto=$(printf '%s%s' "$full" "$cwd" | perl -CS -e 'local $/; my $s = <STDIN> // ""; print(($s =~ /[\p{Cf}\p{Co}\p{Cn}\p{Cc}]/) ? "dirty" : "clean")' 2>/dev/null)
 if [ "$veredicto" = clean ]; then
   shown="$full"; opts=("I approve it: type it in")
   # the person runs it only where they can see it will run: the directory goes on screen, and a missing one is not offered
-  # the physical path is what is shown and what runs: a symlink cannot show one directory and run in another
-  [ -n "$cwd" ] && cwd=$(readlink -f -- "$cwd" 2>/dev/null)
   if [ "$tool" = Bash ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
     opts+=("I run it myself now"); shown="$full
 (it would run in $cwd)"
