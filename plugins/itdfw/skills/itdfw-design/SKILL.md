@@ -128,6 +128,9 @@ Cada vista se diseña con todos sus estados, no solo con el feliz:
   captura.
 - **Claro y oscuro** a la vez, nunca uno solo.
 - **Textos por traducción** (`t()`), con base en inglés.
+- **Una fecha se lee en el formato del país y se edita en ISO** (`yyyy-MM-dd`, con su placeholder). Leer y editar son
+  acciones distintas: casi todos solo miran, y quien escribe necesita un formato sin ambigüedad (01-12 no es 12-01).
+  Que la grilla y el selector se vean distintos no es incoherencia.
 - **Nada de memoria.** Qué soporta un navegador se coteja en caniuse o MDN. La API de una librería (Naive UI, Vue) se
   consulta con Context7 en la **versión instalada**, o en su código instalado. La afirmación va con su fuente; lo que no
   se pudo cotejar se dice "sin verificar" y no se vuelve requisito. Vale para el brief (§6) y para la revisión (§7): un
