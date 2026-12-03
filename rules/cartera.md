@@ -19,8 +19,8 @@ The owner sees, on the web board (one column per state, a modal per task, from a
 | State | When |
 |---|---|
 | `en-curso` (in progress) | you carry it and it does not depend on the owner, even if it takes hours. If it waits for the lab or another session, it goes with `--espera "<what>"` |
-| `pendiente --go` (pending, GO) | waits for the owner's go-ahead (he gets a GO button) |
-| `pendiente --pregunta "<q>"` (pending, question) | waits for an answer from the owner (he answers with a comment) |
+| `pendiente --go` (pending, GO) | waits for the owner's go-ahead **for something YOU will do** once he gives it (he gets a GO button). 🔴 If the action is his (editing a file only he touches, a key, a login), it is not a GO: it is a request, and goes as `--pregunta` with the exact action |
+| `pendiente --pregunta "<q>"` (pending, question) | waits for an answer from the owner, or for an action only he can take (he answers with a comment) |
 | `parqueada --espera "<condition>"` (parked) | it does not run and is not the owner's today: it is resumed on a condition ("the next release", "payment order", "11-nov") |
 | `terminado` (finished) | tested and ready for review |
 
