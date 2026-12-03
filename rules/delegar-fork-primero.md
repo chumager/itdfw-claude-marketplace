@@ -9,6 +9,12 @@
 | the task depends on what was discussed and does not fit in a brief | `fork` (inherits the thread and the parent's model), only under 75 % of context |
 | review with Opus's eyes | `base` with `model: "opus"` and `[fresh-eyes]` in the `description` |
 
+🔴 **A main session does not edit code in the monorepo** (`.js .jsx .mjs .cjs .ts .tsx .vue .css .scss`): code is
+written by a subagent or by the medio pollo; the session writes the TDD, rules, skills and config, and reviews the
+diff. The hook `code-edit-gate.sh` blocks it, and lets through subagents (their input carries `agent_id`) and the
+sessions named `medio pollo de …`. Scripts and files outside the monorepo stay free. Measured 27-nov to 3-dic: main
+sessions on Opus were 69 % of the week, subagents 26 %, medios pollos 4 %.
+
 🔴 **Whoever delegates watches it with a one-shot cron.** A subagent stuck on a script that never ends leaves its
 session busy with no idle notice, everyone staring at the ceiling until the owner asks. On launching a subagent, a
 background run or a medio pollo task, the session creates a `CronCreate` one-shot; when it fires, if the work has not
