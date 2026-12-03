@@ -18,6 +18,10 @@ Mode turns off Remote Control and Chrome and only runs in the foreground, which 
 | the medio pollo | does the task, may launch subagents or workflows of its own, commits nothing and answers its session |
 
 - It lives in its own window, named after its session, of the tmux session `½ pollo`. Only the script touches tmux for this.
+- 🔴 **`QA` never runs a suite from its own session**: every run (Playwright, `node --test`, `pnpm test`) and every spec
+  whose cases are already closed goes to its medio pollo. QA decides what is tested, reads the reds and looks at the
+  screenshots. The hook `medio-pollo-gate.sh` blocks it (the list of sessions is `MEDIO_POLLO_GATE`, default `QA`).
+  Measured 2-dic: QA ran suites itself, 2711 calls at ~380 k of context, 18 % of the week.
 - 🔴 **Only CLOSED, mechanical tasks**: a sweep, a suite that returns only the reds, a change with a closed brief and
   its cases. Measured (30-nov): an open implementation that needs reading and understanding costs the same in a
   medio pollo as in a subagent (50 vs 53), and in the medio pollo it also stays in the context. That goes to a subagent.
