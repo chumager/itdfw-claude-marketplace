@@ -88,7 +88,7 @@ script symlinked from `~/bin` loads the file too. A single script copied away wi
 
 | Script | What it does | Exit codes |
 |---|---|---|
-| `claude-session-msg.sh "<name>" <from> ["<text>"]` | Delivers a text to ONE live session, found by its exact name, as a cross-session message. Both names are required; without a text it reads stdin, like any filter (the way for texts over ~128 KB, the kernel's limit for one argument; a 200 KB text was delivered intact to a real session on 2026-11-13) | 0 delivered · 1 no live session with that name took it · 2 usage |
+| `claude-session-msg.sh "<name>" <from> ["<text>"]` | Delivers a text to ONE live session, found by its exact name, as a cross-session message. Both names are required; without a text it reads stdin, like any filter (the way for texts over ~128 KB, the kernel's limit for one argument; a 200 KB text was delivered intact to a real session on 2026-11-13). If nobody takes it, it wakes the session with `cajarito-despertar.sh` and retries for up to 20 s (`CLAUDE_SESSION_MSG_WAKE` empty turns it off), so a cron never loses its message because a daemon restart settled the session | 0 delivered · 1 nobody took it, not even after waking it · 2 usage |
 | `cajarito-despertar.sh <name>` | Wakes a dead background session with `claude --bg --resume <sessionId>` | 0 alive · 1 did not wake · 2 no such session or ambiguous |
 | `claude-broadcast.sh "<text>" [from]` | Sends a text to ALL live sessions except the one that runs it; prints `ok <name>` / `failed <name>` per session | 0 reached all · 1 at least one failed · 2 usage |
 | `claude-keepalive.sh` | From a system cron, queues a `ping` in every live session so the prompt cache (1 h TTL) stays warm | always 0 |
@@ -140,7 +140,7 @@ A cron or a script that needs the tools of a session (subagents, artifacts, noti
 to the owner session instead of launching a loose `claude -p`.
 
 ```sh
-claude-session-msg.sh "<session>" <label> "<text>"     # exit 0 delivered · 1 no live session with that name
+claude-session-msg.sh "<session>" <label> "<text>"     # exit 0 delivered · 1 no live session took it, not even after waking it
 claude-session-msg.sh "<session>" <label> < file       # the same, with the text from stdin (any size)
 ```
 
@@ -256,7 +256,7 @@ message in the person's name.
 ## How to verify
 
 ```sh
-cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 285 cases
+cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 288 cases
 claude plugin test .                                          # the cartera hooks module, 4 cases
 ```
 

@@ -1,6 +1,6 @@
 import {describe, it, beforeEach, afterEach} from "node:test"
 import assert from "node:assert/strict"
-import {writeFileSync, utimesSync, mkdirSync} from "node:fs"
+import {writeFileSync, utimesSync, mkdirSync, readdirSync, renameSync} from "node:fs"
 import {join} from "node:path"
 import {BIN, EXAMPLES, makeEnv, messageOf, parseReceived} from "./helpers.mjs"
 
@@ -10,6 +10,7 @@ afterEach(() => env.cleanup())
 
 describe("claude-session-msg.sh", () => {
   const SCRIPT = join(BIN, "claude-session-msg.sh")
+  const NOWAKE = {CLAUDE_SESSION_MSG_WAKE: ""}
 
   it("delivers auth + user message to the session with that exact name; exit 0", async () => {
     const a = await env.session({name: "alpha"})
@@ -31,7 +32,7 @@ describe("claude-session-msg.sh", () => {
 
   it("exit 1: no session with that name", async () => {
     await env.session({name: "alpha"})
-    assert.equal((await env.run(SCRIPT, ["nobody", "cron", "x"])).code, 1)
+    assert.equal((await env.run(SCRIPT, ["nobody", "cron", "x"], {extraEnv: NOWAKE})).code, 1)
   })
 
   it("exit 1 and nothing delivered: spare, dead pid, no socket, no key file", async () => {
@@ -40,7 +41,7 @@ describe("claude-session-msg.sh", () => {
       const e = makeEnv()
       try {
         const s = await e.session({name: "alpha", ...c})
-        const r = await e.run(SCRIPT, ["alpha", "cron", "x"])
+        const r = await e.run(SCRIPT, ["alpha", "cron", "x"], {extraEnv: NOWAKE})
         assert.equal(r.code, 1, JSON.stringify(c))
         assert.equal(s.received.length, 0, JSON.stringify(c))
       } finally { e.cleanup() }
@@ -82,6 +83,30 @@ describe("claude-session-msg.sh", () => {
     const big = "START\n" + "abcdefghij".repeat(20000) + "\nEND"
     assert.equal((await env.run(SCRIPT, ["alpha", "cron"], {stdin: big})).code, 0)
     assert.ok(messageOf(a).includes(big))
+  })
+
+  it("asleep: wakes the session by name and delivers once it is up", async () => {
+    const a = await env.session({name: "alpha"})
+    const meta = readdirSync(env.sessions).find(f => f.endsWith(".json"))
+    renameSync(join(env.sessions, meta), join(env.root, meta))
+    env.stub("wake", `echo "wake $1" >> "$FAKE_LOG"; mv -n "${join(env.root, meta)}" "${join(env.sessions, meta)}"`)
+    const r = await env.run(SCRIPT, ["alpha", "cron", "x"], {extraEnv: {CLAUDE_SESSION_MSG_WAKE: join(env.stubs, "wake")}})
+    assert.equal(r.code, 0)
+    assert.deepEqual(env.calls(), ["wake alpha"])
+    assert.equal(a.received.length, 2)
+  })
+
+  it("asleep and it does not wake: exit 1 at once, without retrying", async () => {
+    env.stub("wake", `echo "wake $1" >> "$FAKE_LOG"; exit 1`)
+    const r = await env.run(SCRIPT, ["nobody", "cron", "x"], {extraEnv: {CLAUDE_SESSION_MSG_WAKE: join(env.stubs, "wake")}})
+    assert.equal(r.code, 1)
+    assert.deepEqual(env.calls(), ["wake nobody"])
+  })
+
+  it("woke up but never takes it: exit 1 after the wait", async () => {
+    env.stub("wake", `echo "wake $1" >> "$FAKE_LOG"`)
+    const r = await env.run(SCRIPT, ["nobody", "cron", "x"], {extraEnv: {CLAUDE_SESSION_MSG_WAKE: join(env.stubs, "wake"), CLAUDE_SESSION_MSG_WAIT: "1"}})
+    assert.equal(r.code, 1)
   })
 
   it("exit 2 and a usage line on stderr when the session or the from-name is missing", async () => {

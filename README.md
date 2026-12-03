@@ -77,7 +77,7 @@ So the AST work in this repository is done by espree, esbuild, tree-sitter (insi
 ## Honest limits
 
 - `scripts/test-all.sh` runs every suite in one command. `inventory` has 17, `itdfw-graph` 13, `room` 45,
-  `agent-runner` 48, `secret-scan` 39, the session scripts 285 and the hooks 59 (506 in all, each runs by itself). The `cartera` hooks
+  `agent-runner` 48, `secret-scan` 39, the session scripts 288 and the hooks 59 (509 in all, each runs by itself). The `cartera` hooks
   module runs apart, with `claude plugin test` (4).
 - Each README lists its own open limits, with the line that shows each one. None is hidden.
 - The skills are written in a mix of English and Spanish and were written for an agent reader, not as a manual.
