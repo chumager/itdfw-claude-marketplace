@@ -40,6 +40,17 @@ describe("cajaritos-reposo.sh", () => {
     assert.equal(again.stdout, "")
   })
 
+  it("does not ask a session compacted in the last --reciente minutes, which is born near the threshold", async () => {
+    session("reborn", "idle", 40, 58)
+    session("older", "idle", 40, 58)
+    const hilo = join(env.state, "hilo"); mkdirSync(hilo, {recursive: true})
+    writeFileSync(join(hilo, "reborn.ultimos.md"), "x")
+    writeFileSync(join(hilo, "older.ultimos.md"), "x")
+    const t = new Date(Date.now() - 4 * 3600e3); utimesSync(join(hilo, "older.ultimos.md"), t, t)
+    assert.equal((await run()).stdout.trim(), "asked older (58%)")
+    assert.equal((await run(["--reciente", "0"])).stdout.trim(), "asked reborn (58%)")
+  })
+
   it("compacts a marked session at rest, trusting its own status, and deletes the mark", async () => {
     session("done", "shell", 3, 80); mark("done")
     const r = await run()

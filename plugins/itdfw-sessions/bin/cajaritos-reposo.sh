@@ -7,9 +7,12 @@
 #      (cajaritos-compactar.sh --solo, trusting its own status over the daemon's) and its mark is deleted;
 #   2. ask: a session at rest between --quieto and --frio minutes, at --umbral % or more, with no mark and not asked in
 #      the last --frio minutes, is asked for its thread (hilo-pedir.sh --solo). One already cold (at rest longer than
-#      --frio) is not woken: that costs a full cold re-read, and the daily close asks it anyway.
+#      --frio) is not woken: that costs a full cold re-read, and the daily close asks it anyway. Neither is one compacted
+#      in the last --reciente minutes (its hilo/<name>.ultimos.md, which every compaction writes, is that recent): the
+#      rules and the thread a compaction hands back leave a session near the threshold, so asking it again would compact
+#      it every round without freeing anything.
 #
-# Usage:   cajaritos-reposo.sh [--umbral 50] [--quieto 30] [--frio 55] [--listo 2] [--seco]
+# Usage:   cajaritos-reposo.sh [--umbral 50] [--quieto 30] [--frio 55] [--listo 2] [--reciente 180] [--seco]
 #          --seco  print what it would do, and do nothing
 # Reads:   <claude-home>/sessions/*.json (name, sessionId, status, statusUpdatedAt in ms); <state-dir>/ctx-<sid>.json
 #          (field `used`); <state-dir>/compactables/<name> (the marks)
@@ -23,20 +26,21 @@ set -uo pipefail
 HOME_CC="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 STATE_DIR="${CLAUDE_STATE_DIR:-$HOME_CC/state}"
 BIN="${CAJARITOS_BIN:-$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")}"
-UMBRAL=50; QUIETO=30; FRIO=55; LISTO=2; SECO=0
-usage() { echo "usage: cajaritos-reposo.sh [--umbral N] [--quieto MIN] [--frio MIN] [--listo MIN] [--seco]"; }
+UMBRAL=50; QUIETO=30; FRIO=55; LISTO=2; RECIENTE=180; SECO=0
+usage() { echo "usage: cajaritos-reposo.sh [--umbral N] [--quieto MIN] [--frio MIN] [--listo MIN] [--reciente MIN] [--seco]"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --umbral) UMBRAL="$2"; shift 2 ;;
     --quieto) QUIETO="$2"; shift 2 ;;
     --frio) FRIO="$2"; shift 2 ;;
     --listo) LISTO="$2"; shift 2 ;;
+    --reciente) RECIENTE="$2"; shift 2 ;;
     --seco) SECO=1; shift ;;
     -h|--help) usage; awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 0 ;;
     *) usage >&2; exit 2 ;;
   esac
 done
-for n in "$UMBRAL" "$QUIETO" "$FRIO" "$LISTO"; do [[ "$n" =~ ^[0-9]+$ ]] || { usage >&2; exit 2; }; done
+for n in "$UMBRAL" "$QUIETO" "$FRIO" "$LISTO" "$RECIENTE"; do [[ "$n" =~ ^[0-9]+$ ]] || { usage >&2; exit 2; }; done
 marks="$STATE_DIR/compactables"; asked="$STATE_DIR/reposo-pedido"
 mkdir -p "$asked"
 now_ms=$(date +%s%3N)
@@ -68,6 +72,7 @@ while IFS=$'\t' read -r name sid status mins; do
   used=$(jq -r '.used // empty' "$STATE_DIR/ctx-$sid.json" 2>/dev/null)
   [ -n "$used" ] && [ "$used" -ge "$UMBRAL" ] 2>/dev/null || continue
   [ -n "$(find "$asked/$name" -mmin -"$FRIO" 2>/dev/null)" ] && continue
+  [ -n "$(find "$STATE_DIR/hilo/$name.ultimos.md" -mmin -"$RECIENTE" 2>/dev/null)" ] && continue
   if [ "$SECO" = 1 ]; then echo "would ask $name (${used}%, at rest $mins min)"; continue; fi
   "$BIN/hilo-pedir.sh" --solo "$name" --umbral "$UMBRAL" --motivo "Llevas un rato en reposo" >/dev/null 2>&1 \
     && { touch "$asked/$name"; echo "asked $name (${used}%)"; }
