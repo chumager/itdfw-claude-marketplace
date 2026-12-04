@@ -1,5 +1,10 @@
 # When the daily close ends, the agents that are over 50 % are compacted, each with its thread written down
 
+> 🔴 **SUSPENDED since 4-dic-2026 (owner): nobody compacts anyone, and no session is asked for its thread.** The
+> harness compacts on its own; the rest timer, the compaction hooks (thread capture and return, compactor directive,
+> post-compact ritual) and `idleCompaction` are off while the plain harness is measured for 24 h from the 15:00 reset
+> (rule `optimizacion-recurrente-se-mide`). The close skips everything below.
+
 | Who | What they do |
 |---|---|
 | `cierre diario` (daily close) | when its close ends, tells the `CTO`: "cierre listo, compacta" (close done, compact) |
