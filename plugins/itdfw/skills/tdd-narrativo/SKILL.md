@@ -10,6 +10,7 @@ description: Use when WRITING, READING or IMPLEMENTING a TDD.md — any agent th
 | Referencia | Qué trae | Léela cuando |
 |---|---|---|
 | [why-and-examples.md](references/why-and-examples.md) | Porqués y ejemplos de las reglas: modos §0b, solo lo propio §0d, e2e que no pasa §0c, modelo invisible §2b, concurrencia §4, disciplina del código §5, rebanada 1, tres archivos | necesitas el porqué de una regla del contrato antes de defenderla o aplicarla |
+| [clausura.md](references/clausura.md) | §7: qué es Z (cobertura por prueba, huella normalizada, versiones), la sección `## Clausura`, el ciclo `close`/`check`, qué no cubre aún | cierras una fila en verde, o algo cambió y hay que saber qué filas volver a correr |
 | [conditional-sections.md](references/conditional-sections.md) | Secciones condicionales §2d (dominio = norma externa: leer la norma vigente), §2e (qué NO construir: adoptar→adaptar→implementar), §2f (módulo que ya opera: auditar corriendo), §2g (superficie de ataque) | el módulo implementa un protocolo/norma externa, ya opera en producción, o hay que decidir qué no construir y contra quién se defiende |
 | [design-ast.md](references/design-ast.md) | AST de diseño de componentes `Itd*` y puntas (tabla y árbol antes de codear), no solo de modelos | el TDD declara un componente o una punta y falta su forma |
 | [pipe.md](references/pipe.md) | El pipe §0: interrogatorio de propiedades al dueño, dummy primero, banco vivo, un eslabón a la vez, reescribir la narrativa al cambiar una propiedad | vas a convertir cada fila del TDD en verdad verificada y no en apariencia |
@@ -322,6 +323,13 @@ cuatro tienen valor**:
 
 Sin los cuatro, el estado es **"probado"**, no **"operando"**, y el documento NO pasa de `current/` a
 `architecture/` (skill `itdfw-documentation`).
+
+### 7 · 🔴 CLAUSURA — una fila probada no se vuelve a correr mientras no cambie lo que recorrió
+
+Cada fila en verde queda **cerrada**: qué contrato cumple, cuándo se probó y de qué depende (Z). Z no se declara: es lo
+que la prueba recorrió, medido por cobertura, con la huella de cada función y las versiones externas. Si cambia Y pero
+no Z, la fila sigue cerrada; si cambia Z, cae solo esa fila y se corre solo esa prueba. El TDD lleva la sección
+`## Clausura` y la escribe la herramienta (`clausura close|check`). Detalle: [references/clausura.md](references/clausura.md).
 
 ### 🔴 La REBANADA 1 — el stopper (rule `rebanada-1-stopper`)
 
