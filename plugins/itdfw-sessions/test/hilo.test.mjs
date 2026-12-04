@@ -55,6 +55,21 @@ describe("hilo-capturar.sh", () => {
     assert.ok(out.includes("## Asistente\nshort"))
   })
 
+  it("does not capture what a previous compaction handed back, so the thread does not nest round after round", async () => {
+    const tr = transcript([
+      {type: "user", isCompactSummary: true, message: {role: "user", content: "<marker/>\nThis session is being continued from a previous conversation. OLD SUMMARY"}},
+      user("<command-name>/compact</command-name> COMPACT CMD"),
+      user("<local-command-stdout>COMPACT OUT</local-command-stdout>"),
+      user("Another Claude session sent a message:\n<cross-session-message from=\"hook:hilo\">OLD THREAD</cross-session-message>"),
+      user("Another Claude session sent a message:\n<cross-session-message from=\"core\">a peer mentions hook:hilo</cross-session-message>"),
+      user("new question"),
+    ])
+    await env.run(SCRIPT, [], {stdin: line({session_id: "sid-x", transcript_path: tr})})
+    const out = readFileSync(join(env.state, "hilo", "sid-x.ultimos.md"), "utf8")
+    for (const s of ["OLD SUMMARY", "COMPACT CMD", "COMPACT OUT", "OLD THREAD"]) assert.ok(!out.includes(s), s)
+    for (const s of ["a peer mentions hook:hilo", "new question"]) assert.ok(out.includes(s), s)
+  })
+
   it("exit 0 and no file when the input has no readable transcript", async () => {
     const r = await env.run(SCRIPT, [], {stdin: line({session_id: "sid-x", transcript_path: "/nope"})})
     assert.equal(r.code, 0)

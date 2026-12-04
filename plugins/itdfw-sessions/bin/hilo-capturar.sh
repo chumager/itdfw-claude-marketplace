@@ -31,7 +31,12 @@ out="$state/hilo/${name:-$sid}.ultimos.md"
   jq -c --argjson max "${HILO_MAX_MENSAJE:-4000}" '
     def cut: if length > $max then .[0:$max] + "\n[… cortado: \(length - $max) caracteres más]" else . end;
     def text: (if type == "string" then . else (map(select(.type == "text") | .text) | join("\n")) end) | cut;
-    if .type == "user" and (.isMeta | not) and (.message.content | type) == "string" then "## Usuario\n" + (.message.content | cut)
+    # what a previous compaction already handed back is not captured again: the summary, the /compact command and its
+    # output, and the hook:hilo message with the old thread. Kept, each round re-injects the last one, nested, and the
+    # session is born over the threshold that compacts it again
+    def stale: .isCompactSummary == true or (.message.content | type) == "string" and (.message.content | test("This session is being continued from a previous conversation|<command-name>/compact<|<local-command-stdout>|from=\"hook:hilo\""));
+    if .type == "user" and stale then empty
+    elif .type == "user" and (.isMeta | not) and (.message.content | type) == "string" then "## Usuario\n" + (.message.content | cut)
     elif .type == "user" and (.message.content | type) == "string" and (.message.content | startswith("Another Claude session")) then "## Otra sesión\n" + (.message.content | cut)
     elif .type == "assistant" then (.message.content | text) as $t | if ($t | length) > 0 then "## Asistente\n" + $t else empty end
     else empty end' "$tr" 2>/dev/null | tail -n "${HILO_MENSAJES:-100}" | jq -r '. + "\n"'
