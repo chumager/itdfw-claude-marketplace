@@ -209,6 +209,23 @@ export default {
 Por qué el front se declara en el `.itdfw.js` y no en la config del back, y el front de moneda inline como ejemplo:
 [references/where-it-plugs.md](references/where-it-plugs.md). Los FWPlugins del core: [references/existing-plugins.md](references/existing-plugins.md).
 
+### 🔴 Nombre genérico → el plugin se entrega como factory, con defaults
+
+Un plugin que otro va a reusar con un nombre **genérico** (un modelo `Owner`, `Product`, `Showcase`; una punta
+`items`) choca con el de otra app u otro plugin. La salida no es copiarlo ni renombrarlo por dentro: la app le pasa
+los nombres en su `.itdfw.js` y recibe el plugin ya armado (`plugins: [Vitrina({model: "Plato"})]`).
+
+| Caso | Forma |
+|---|---|
+| un nombre que nadie más va a usar (`xq7/import-legacy`) | objeto o función, como hoy: un factory ahí es adorno |
+| un nombre genérico que se repetirá | **factory**: recibe los parámetros, todos con **default**, y devuelve el plugin (objeto, función bindeada o arreglo, lo que necesite; puede incluso decidir según su bindeo) |
+
+- 🔴 **Defaults siempre**: quien no choca no configura nada. Se llama `Vitrina()` y funciona.
+- 🔴 **El README del plugin es el contrato**: cada parámetro, su default, y **qué choca si no lo cambias**. Sin eso
+  nadie lo usa al implementar y vuelve a copiarlo.
+- Se configura **una vez** en el `.itdfw.js`; después no se reimplementa nada en la app.
+- No es una regla de forma: un plugin es como necesite ser. El corte es uno solo: *¿este nombre es genérico?*
+
 ### 🔴 Plugin de INFRAESTRUCTURA vs plugin de PRODUCTO: la regla del core vale para el primero
 
 | Plugin | Ejemplos | Front |
