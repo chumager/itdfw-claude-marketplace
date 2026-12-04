@@ -19,10 +19,10 @@ Z no lo declara nadie a mano: una lista escrita se queda corta y la clausura mie
 
 | Fila del contrato | Probado | Prueba | Huella |
 |---|---|---|---|
-| N1.2 — el número no se repite en serie | 2026-12-04 | `test/level1.test.js › N1.2` | `clausura/N1.2.json` |
+| N1.2 — el número no se repite en serie | 2026-12-04 | `test/level1.test.js › N1.2` | `clausura/level1/N1.2.json` |
 
 - La fila del contrato es la misma ID que lleva la prueba al inicio de su título (`N1.2 …`): así se cruzan.
-- La huella la escribe la herramienta, nunca una persona.
+- La huella la escribe la herramienta, nunca una persona, en `clausura/<archivo de prueba>/<fila>.json` (dos suites pueden repetir una ID).
 
 ## El ciclo
 
@@ -31,6 +31,7 @@ Z no lo declara nadie a mano: una lista escrita se queda corta y la clausura mie
 | la fila pasa a verde por primera vez | `clausura close <módulo> [<fila>]`: corre cada prueba sola con cobertura y guarda su Z | la fila queda **cerrada** con fecha |
 | cualquier cambio después | `clausura check <módulo>`: recalcula la huella de cada pieza de Z | lista de filas **vigentes** y **caídas**, con la pieza que cambió |
 | hay filas caídas | `clausura check <módulo> --run`: corre solo esas pruebas y, si pasan, las vuelve a cerrar | nada más corre |
+| la prueba le pega a un back por HTTP | `close`/`check --run` con `--server <inspector>`: el back corre con `--inspect` y la cobertura del servidor de esa prueba también entra en Z | el core del back cuenta igual que el local |
 
 - Una pieza de Z que ya no se encuentra (renombrada, borrada) cuenta como cambiada.
 - Una fila caída que vuelve a pasar se cierra con fecha nueva; si no pasa, es un rojo de verdad (rule `rojo-conocido-no-existe`).
