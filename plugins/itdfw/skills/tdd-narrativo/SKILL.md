@@ -59,7 +59,7 @@ PMO escribe → CTO → designer → documentador → QA → aprobación del due
 | Quién | Qué mira | Cómo participa |
 |---|---|---|
 | **CTO** | alto nivel: el contrato, la rebanada 1, la arquitectura; 🔴 y **cada sección contra el skill de su área** (§2c): los tipos de usuario contra `itdfw-models` `references/authenticatable.md` (un clon por tipo, perfil forzado, vínculo al padre inmutable), las puntas y quién puede qué contra `itdfw-api-system` | opina; no escribe el TDD. Un modelo que contradice su skill es rechazo, no comentario |
-| **designer** | la pantalla, si el módulo tiene front | escribe la sección **UI/UX** del TDD (pantallas, maquetas, cómo se entra y se sale de cada estado, en el celular); no define qué se prueba |
+| **designer** | la pantalla, si el módulo tiene front | escribe la sección **UI/UX** del TDD (pantallas, maquetas, cómo se entra y se sale de cada estado, en el celular); no define qué se prueba. 🔴 La sección parte por el **inventario de interfaces**, en lenguaje de necesidad y sin pintado: cada pantalla, modal o estado (la carta, la ficha del producto aunque sea un modal encima, los favoritos), qué muestra, qué permite y cómo se entra y se sale. Ese inventario es lo que recibe Stitch o quien diseñe: lo que no está ahí, cualquier diseño lo borra del mapa |
 | **documentador** | **correctitud** contra el código: que lo que el TDD afirma exista, que no se contradiga y que sus referencias resuelvan. No entra en completitud | devuelve hallazgos al dueño (con `archivo:línea`); no edita el TDD |
 | **QA** | solo el TDD y el problema, nunca el código | aprueba o rechaza el **set de pruebas**; si rechaza, el caso concreto que falta o sobra; no edita el TDD |
 
