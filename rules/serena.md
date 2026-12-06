@@ -2,7 +2,7 @@
 
 For any structural lookup (method, class, function, property, object-literal key, `$-keys`, props, config keys, what a file exports, who references something) Serena is used, not grep/rg/awk/sed. It is an LSP client: it understands the language's symbols, so it is immune to shell escaping, to false positives in comments and to name variants.
 
-- 🔴 **Startup, once per session or agent**: `initial_instructions` (gives you the `session`) → `activate_project("itdfw-monorepo", session)`. "No active project" does not mean Serena does not work: it is this step, and the same error brings the list of projects.
+- 🔴 **One shared instance**: Serena runs as the user service `serena-monorepo` (HTTP on `localhost:9121`, project `itdfw-monorepo` already active); every session connects to it as the MCP `serena`. The tools are `mcp__serena__*`. "No active project" → `activate_project("itdfw-monorepo")`.
 - `find_symbol(name, relative_path=...)` → one specific symbol.
 - `get_symbols_overview(relative_path=...)` → a file's structure.
 - `find_referencing_symbols(...)` → who uses it.
