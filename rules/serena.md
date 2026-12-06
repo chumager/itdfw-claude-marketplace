@@ -8,7 +8,7 @@ For any structural lookup (method, class, function, property, object-literal key
 - `find_referencing_symbols(...)` → who uses it.
 - `replace_symbol_body` / `insert_after_symbol` → edit by structure.
 
-🔴 **A global created at runtime has no declaration, and Serena does not see it.** For example, what the init creates from a string (`moment`, `t`, `rt`, `localImport`…). Its uses are searched with the **ast-grep** MCP (`find_code`, pattern `moment($$$A)` or `moment.$M($$$A)`): it understands the tree and brings no comments. The language has to be the file's (`javascript` for `.js`/`.jsx`; with `tsx` it returns empty). Before believing an empty result, test it against a use you know exists.
+🔴 **A global created at runtime has no declaration, and Serena does not see it.** For example, what the init creates from a string (`moment`, `t`, `rt`, `localImport`…). Its uses are searched with the **ast-grep** command (`ast-grep run -p 'moment($$$A)' -l js <dir>`, or `moment.$M($$$A)`): it understands the tree and brings no comments. The language has to be the file's (`javascript` for `.js`/`.jsx`; with `tsx` it returns empty). Before believing an empty result, test it against a use you know exists.
 
 grep/rg only for plain text: logs, comments, regex over content, counts.
 
