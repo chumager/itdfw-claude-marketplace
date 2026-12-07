@@ -11,4 +11,4 @@
 - 🔴 **A new site is brought up by ourselves with `sudo -n`** (nginx, `/etc/hosts`, `/etc/itdfw/*.yaml`); the owner is never asked for it. The brief of an agent that needs a site says so explicitly. A micro plugin may have its bench in its consumer's site.
 - Everything about the test lives in that site (fixtures, onDev models, `BASE_URL`, the `-H` of `tests/back`). Nobody builds or seeds in another concept's site.
 
-Complements `back-se-edita-con-permiso-de-todas-las-sesiones` (when) and `lab-compartido-el-que-modifica-prueba-primero`.
+Complements `back-se-edita-con-permiso-de-todas-las-sesiones` (when).

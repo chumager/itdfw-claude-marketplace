@@ -1,6 +1,6 @@
 # You fixed something in a package → BUMP its version in the same turn
 
-Every change in a publishable (`plugins/*`, `libs/*`, `back/itdfw`, `fronts/*`) carries its bump together with the change.
+Every change in a publishable (`plugins/*`, `libs/*`, `back/itdfw`, `fronts/*`) carries its bump.
 
 | What you did | Bump |
 |---|---|
@@ -10,14 +10,6 @@ Every change in a publishable (`plugins/*`, `libs/*`, `back/itdfw`, `fronts/*`) 
 
 🔴 **Current exception: ALWAYS MINOR until further notice**, even if it breaks, to keep the FW aligned. When a major is needed, everything goes up together.
 
-## 🔴 Against the registry, not against the previous diff
-The question is which version is published and what changed since that one:
-```
-~/bin/itdfw-deps.sh drift        # from the monorepo root; requires login and fails without it
-```
-A bump without the drift in view is guessing.
+Against the registry, not the previous diff: `~/bin/itdfw-deps.sh drift` (from the monorepo root; requires login).
 
-The commit is another decision (`commit-al-cerrar`). Release flow: `memory/reference_release-flow.md`.
-
-🔴 **Publishing is NOT a session's job.** The owning session bumps and commits; publishing is the release, which the owner and `itdfw` decide and the `CTO` executes. "Publish X" does not go in the portfolio (`cartera`): the bumped package is reported to the CTO, who adds it to his "Release" block (a single GO from the owner for everything that is ready).
-🔴 **A release is made out of operational need**: when an external machine has to test or deploy the new code, not because bumps have accumulated. In the meantime the CTO keeps it certified and ready, without asking for the GO.
+The commit is another decision (`commit-al-cerrar`). 🔴 Publishing is NOT a session's job: the owning session bumps and commits; the `CTO` adds the bumped package to his "Release" block (a single owner GO), and a release is made when an external machine has to test or deploy the new code, not because bumps accumulated. Release flow: `memory/reference_release-flow.md`.
