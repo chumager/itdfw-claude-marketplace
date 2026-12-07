@@ -13,7 +13,14 @@
 # Reads:   `ps -eo pid,pgid,etimes,args`. A tool shell is a process whose command line starts with
 #          `/bin/bash -c source <claude-home>/shell-snapshots/`, as Claude Code launches each Bash call. Each call is
 #          the leader of its own process group, so the whole group (the shell and what it started) is ended.
-# Writes:  <state-dir>/shell-tope.log, one line per group ended: time, pgid, seconds, the first 200 characters.
+# Writes:  <state-dir>/shell-tope.log, one line per group ended: time, pgid, seconds, session and the real command.
+#          <state-dir>/shells/cut/<pgid>-<epoch>.json per shell ended: {id, session_id, session, cwd, seconds, cut_at,
+#          command}; the session gets a message asking why (claude-session-msg.sh, sender script:shell-tope) and
+#          records the cause with `shells.sh reason <id> "<cause>"`.
+#          Both facts come from the process itself, with no hook: the session from CLAUDE_CODE_SESSION_ID in its
+#          environment, the command from the `eval '<command>'` the harness puts in its argv. (A PreToolUse hook that
+#          appended a close to every command was tried and dropped: auto mode denies the second Bash call of a
+#          response when a hook changed the first.)
 # Signals: TERM to the group, and KILL ten seconds later to what is still alive (through `env kill`, the binary,
 #          which takes a negative pgid).
 # Env:     CLAUDE_STATE_DIR (default <claude-home>/state, with <claude-home> = $CLAUDE_CONFIG_DIR or $HOME/.claude)
@@ -34,14 +41,31 @@ done
 [[ "$TOPE" =~ ^[0-9]+$ ]] || { echo "usage: --tope takes seconds" >&2; exit 2; }
 prefix="/bin/bash -c source $HOME_CC/shell-snapshots/"
 mkdir -p "$STATE_DIR"
+SHELLS="$STATE_DIR/shells"
+mkdir -p "$SHELLS/cut"
+MSG="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/claude-session-msg.sh"
 groups=()
 while read -r pid pgid secs args; do
   [ "$pid" = "$pgid" ] || continue
   [[ "$args" == "$prefix"* ]] || continue
-  [ "$secs" -gt "$TOPE" ] 2>/dev/null || continue
-  line="$(date '+%F %T') pgid=$pgid ${secs}s ${args:0:200}"
+  # etimes is sometimes reported near 2^32 for a fresh process: an impossible age is no reason to end anything
+  [ "$secs" -lt 864000 ] 2>/dev/null || continue
+  [ "$secs" -gt "$TOPE" ] || continue
+  # the real command: what follows the last `} && eval '` and precedes `' && pwd -P`, with '"'"' back to '
+  cmd="${args##*\} && eval \'}"; cmd="${cmd%\' < /dev/null && pwd -P*}"; cmd="${cmd%\' && pwd -P*}"; cmd="${cmd//\'\"\'\"\'/\'}"
+  sid=$(tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | sed -n 's/^CLAUDE_CODE_SESSION_ID=//p' | head -1)
+  who=""; [ -n "$sid" ] && who=$(jq -r --arg s "$sid" 'select(.sessionId == $s) | .name // empty' "$HOME_CC"/sessions/*.json 2>/dev/null | head -1)
+  cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null)
+  what=$(printf '%s' "$cmd" | tr '\n' ' ' | cut -c1-300)
+  line="$(date '+%F %T') pgid=$pgid ${secs}s session=${who:-?} $what"
   if [ "$SECO" = 1 ]; then echo "would end: $line"; continue; fi
-  env kill -TERM -- "-$pgid" 2>/dev/null && { echo "$line" >> "$STATE_DIR/shell-tope.log"; echo "ended: $line"; groups+=("$pgid"); }
+  env kill -TERM -- "-$pgid" 2>/dev/null || continue
+  echo "$line" >> "$STATE_DIR/shell-tope.log"; echo "ended: $line"; groups+=("$pgid")
+  id="$pgid-$(date +%s)"
+  jq -n --arg id "$id" --arg sid "$sid" --arg who "$who" --arg cwd "$cwd" --argjson s "$secs" --arg at "$(date '+%F %T')" --arg cmd "$cmd" \
+    '{id: $id, session_id: $sid, session: $who, cwd: $cwd, seconds: $s, cut_at: $at, command: $cmd}' >"$SHELLS/cut/$id.json"
+  [ -n "$who" ] && "$MSG" "$who" "script:shell-tope" "Shell cut by the cap: your command ran ${secs}s (over $TOPE) and was ended. Command: $what
+Find out why it did not end (a slow or badly built script, or something that never returns, such as a test back that was never brought down), fix it, and record the cause with: shells.sh reason $id \"<cause>\"" >/dev/null 2>&1
 done < <(ps -eo pid=,pgid=,etimes=,args=)
 if [ ${#groups[@]} -gt 0 ]; then
   sleep 10
