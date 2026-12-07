@@ -211,6 +211,8 @@ await Model.findOneAndUpdate(query, {$setOnInsert: {...}}, {upsert: true});
 
 🔴 **Efecto colateral**: con `save()`, los `pre`/`post` del **sub-schema** de un docArray corren sobre **todos los subdocumentos**, también cuando solo cambió un campo del root. **No cuelgues de un `post("save")` de sub-schema una acción con efecto externo** (evento, correo, API): va donde se sabe QUÉ cambió (la punta o el static que hizo el cambio). Las mediciones, el orden de los hooks y la sonda: [references/save-flow.md](references/save-flow.md).
 
+🔴 **Los `$locals` que manda el cliente son entrada no confiable.** El CRUD genérico (`FWcreate`/`FWupdate`) los aplica al documento con `setLocalsFromObj`. Es un canal de diseño, para que el front le pase datos de paso a los hooks, y no se recorta. Pero un `$local` del cliente vale lo mismo que un campo que manda: **ninguna decisión de seguridad se toma por él**. Una marca interna del back ("esto lo escribió el back") va por un canal que el cliente no alcanza, como un `Symbol` del módulo puesto en el documento. Canon: la marca del File sellado (`back/itdfw/TDD-file-sellado.md`).
+
 
 ## 4d. 🔴 Rechazos de regla desde el modelo: `HTTPError`, no `Error`
 
