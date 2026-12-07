@@ -4,7 +4,7 @@
 #   1. the real date and time of the system, with a hint that it beats the date frozen in the system prompt (a
 #      session lives for days; the date in its environment is the one of the day it started)
 #   2. [PRESENCIA]  whether the person is in front of the laptop (no tmux client attached = not), and what to do about it
-#   3. [CONTEXTO]   how much of the context window this session has used, and what to do from 75 % and from 90 %
+#   3. [CONTEXTO]   how much of the context window this session has used, and what to do from 90 %
 #   4. [MODELO]     the model and the effort of this session, as its last status line reported them
 # The tags keep the names they had before this script was published: other texts refer to them.
 #
@@ -37,9 +37,7 @@ ctx="${CLAUDE_STATE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/state}/ctx-$sid.jso
 used=$(jq -r '.used // empty' "$ctx" 2>/dev/null || true)
 if [ -n "$used" ]; then
   if [ "$used" -ge 90 ] 2>/dev/null; then
-    echo "[CONTEXTO] ${used}% — about to compact: leave written down the state of whatever is half done (TDD, run log, queue) and commit what is proven; delegate with a fresh subagent (fork is blocked)."
-  elif [ "$used" -ge 75 ] 2>/dev/null; then
-    echo "[CONTEXTO] ${used}% — a fork is blocked: delegate with a fresh subagent (self-contained brief) and close units of work before opening others."
+    echo "[CONTEXTO] ${used}% — about to compact: leave written down the state of whatever is half done (TDD, run log, queue) and commit what is proven."
   else
     echo "[CONTEXTO] ${used}%"
   fi

@@ -67,10 +67,9 @@ describe("prompt-context.sh: [CONTEXTO] thresholds", () => {
     return lines(r).find(x => x.startsWith("[CONTEXTO]"))
   }
 
-  it("below 75: only the percent", async () => assert.equal(await ctxLine(74), "[CONTEXTO] 74%"))
-  it("75 to 89: the fork is blocked, delegate", async () => {
-    assert.match(await ctxLine(75), /^\[CONTEXTO\] 75% — a fork is blocked: delegate with a fresh subagent/)
-    assert.match(await ctxLine(89), /^\[CONTEXTO\] 89% — a fork is blocked/)
+  it("below 90: only the percent", async () => {
+    assert.equal(await ctxLine(74), "[CONTEXTO] 74%")
+    assert.equal(await ctxLine(89), "[CONTEXTO] 89%")
   })
   it("90 and over: about to compact, write the state down", async () => {
     assert.match(await ctxLine(90), /^\[CONTEXTO\] 90% — about to compact: leave written down/)
