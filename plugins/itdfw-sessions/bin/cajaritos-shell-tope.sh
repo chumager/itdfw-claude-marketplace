@@ -14,9 +14,8 @@
 #          `/bin/bash -c source <claude-home>/shell-snapshots/`, as Claude Code launches each Bash call. Each call is
 #          the leader of its own process group, so the whole group (the shell and what it started) is ended.
 # Writes:  <state-dir>/shell-tope.log, one line per group ended: time, pgid, seconds, session and the real command.
-#          <state-dir>/shells/cut/<pgid>-<epoch>.json per shell ended: {id, session_id, session, cwd, seconds, cut_at,
-#          command}; the session gets a message asking why (claude-session-msg.sh, sender script:shell-tope) and
-#          records the cause with `shells.sh reason <id> "<cause>"`.
+#          one row per shell ended in <state-dir>/shells.db (shells.mjs add); the session gets a message asking why
+#          (claude-session-msg.sh, sender script:shell-tope) and records the cause with `shells.mjs reason <id> "<cause>"`.
 #          Both facts come from the process itself, with no hook: the session from CLAUDE_CODE_SESSION_ID in its
 #          environment, the command from the `eval '<command>'` the harness puts in its argv. (A PreToolUse hook that
 #          appended a close to every command was tried and dropped: auto mode denies the second Bash call of a
@@ -41,9 +40,8 @@ done
 [[ "$TOPE" =~ ^[0-9]+$ ]] || { echo "usage: --tope takes seconds" >&2; exit 2; }
 prefix="/bin/bash -c source $HOME_CC/shell-snapshots/"
 mkdir -p "$STATE_DIR"
-SHELLS="$STATE_DIR/shells"
-mkdir -p "$SHELLS/cut"
 MSG="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/claude-session-msg.sh"
+SHELLS_MJS="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/shells.mjs"
 groups=()
 while read -r pid pgid secs args; do
   [ "$pid" = "$pgid" ] || continue
@@ -62,10 +60,9 @@ while read -r pid pgid secs args; do
   env kill -TERM -- "-$pgid" 2>/dev/null || continue
   echo "$line" >> "$STATE_DIR/shell-tope.log"; echo "ended: $line"; groups+=("$pgid")
   id="$pgid-$(date +%s)"
-  jq -n --arg id "$id" --arg sid "$sid" --arg who "$who" --arg cwd "$cwd" --argjson s "$secs" --arg at "$(date '+%F %T')" --arg cmd "$cmd" \
-    '{id: $id, session_id: $sid, session: $who, cwd: $cwd, seconds: $s, cut_at: $at, command: $cmd}' >"$SHELLS/cut/$id.json"
+  "$SHELLS_MJS" add --id "$id" --session-id "$sid" --session "$who" --cwd "$cwd" --seconds "$secs" --command "$cmd" >/dev/null 2>&1
   [ -n "$who" ] && "$MSG" "$who" "script:shell-tope" "Shell cut by the cap: your command ran ${secs}s (over $TOPE) and was ended. Command: $what
-Find out why it did not end (a slow or badly built script, or something that never returns, such as a test back that was never brought down), fix it, and record the cause with: shells.sh reason $id \"<cause>\"" >/dev/null 2>&1
+Find out why it did not end (a slow or badly built script, or something that never returns, such as a test back that was never brought down), fix it, and record the cause with: shells.mjs reason $id \"<cause>\"" >/dev/null 2>&1
 done < <(ps -eo pid=,pgid=,etimes=,args=)
 if [ ${#groups[@]} -gt 0 ]; then
   sleep 10
