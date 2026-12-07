@@ -14,4 +14,4 @@ It is a guide, not a gate: the context % no longer measures what is left (the wi
 
 🔴 **A main session does not edit code in the monorepo** (`.js .jsx .mjs .cjs .ts .tsx .vue .css .scss`): a subagent or the medio pollo writes it; the session writes TDD, rules, skills and config, and reviews the diff. Hook `code-edit-gate.sh` blocks it, letting through subagents (`agent_id`) and sessions named `medio pollo de …`. Scripts and files outside the monorepo stay free.
 
-Subagents and background runs notify when they finish, and `cajaritos-shell-tope` kills any shell past 11 minutes. A watchdog one-shot cron is needed only for a long medio pollo task, which does not notify by itself.
+Subagents and background runs notify when they finish. A stuck shell is covered by `cajaritos-shell-tope`, which kills any tool shell past 11 minutes (main or subagent, background included). What it does not cover is a hang outside a shell (an MCP call that never returns) or a long medio pollo task, which does not notify by itself: for a long job, and only then, leave a watchdog one-shot `CronCreate`, deleted when the result arrives.
