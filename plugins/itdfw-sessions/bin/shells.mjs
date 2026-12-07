@@ -4,8 +4,9 @@
 // Usage:   shells.mjs add --id ID --session-id SID --session NAME --cwd DIR --seconds N --command CMD
 //                                      records a cut shell (cajaritos-shell-tope calls it; cut_at is set here)
 //          shells.mjs reason <id> "<text>"   a session writes why its shell got stuck (after it was cut)
-//          shells.mjs list [--open]    the cut shells, one line each, with their reason or "(no reason yet)";
-//                                      --open lists only the ones with no reason yet
+//          shells.mjs list [--open] [--since D]   the cut shells, one line each, with their reason or "(no reason yet)";
+//                                      --open: only the ones with no reason yet; --since: cut at or after D
+//                                      ("YYYY-MM-DD" or "YYYY-MM-DD HH:MM:SS", local time, as cut_at is stored)
 //          shells.mjs -h               this help
 // Reads:   <state-dir>/shells.db, table `cut` (id, session_id, session, cwd, seconds, cut_at, command, reason, reason_at)
 // Writes:  the same file (sqlite, WAL, busy_timeout 5 s: several processes write at once)
@@ -96,14 +97,17 @@ function reason(argv) {
 
 /**
  * Lists the cut shells, oldest first, one line each.
- * @param {string[]} argv `[--open]`
+ * @param {string[]} argv `[--open] [--since <YYYY-MM-DD[ HH:MM:SS]>]`
  * @returns {number} exit code
  */
 function list(argv) {
-  const {values: v} = parseArgs({args: argv, strict: false, options: {open: {type: "boolean"}}})
+  const {values: v} = parseArgs({args: argv, strict: false, options: {open: {type: "boolean"}, since: {type: "string"}}})
+  const where = [], params = []
+  if (v.open) where.push("reason IS NULL")
+  if (v.since) { where.push("cut_at >= ?"); params.push(v.since) }
   const db = openDb()
   try {
-    const rows = db.prepare(`SELECT * FROM cut ${v.open ? "WHERE reason IS NULL" : ""} ORDER BY cut_at, id`).all()
+    const rows = db.prepare(`SELECT * FROM cut ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY cut_at, id`).all(...params)
     for (const r of rows) console.log(`${r.cut_at}  ${r.session || r.session_id}  ${r.id}  ${r.seconds}s  ${r.reason ?? "(no reason yet)"}  ${r.command.replace(/\n/g, " ").slice(0, 80)}`)
   } finally { db.close() }
   return 0

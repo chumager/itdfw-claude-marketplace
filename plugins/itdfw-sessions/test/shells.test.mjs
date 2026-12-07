@@ -44,6 +44,12 @@ describe("shells.mjs", () => {
     assert.doesNotMatch(out, /b-1/)
   })
 
+  it("list --since keeps only the cuts at or after that moment", () => {
+    add("d-1")
+    assert.match(run("list", "--since", "2000-01-01").stdout, /d-1/)
+    assert.equal(run("list", "--since", "2999-01-01").stdout, "")
+  })
+
   it("no verb or -h prints the help", () => {
     assert.match(run().stdout, /Usage:/)
     assert.equal(run("-h").status, 0)
