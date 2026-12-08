@@ -29,7 +29,8 @@ The owner sees on the board what each session has in progress. **Everything not 
 - A task nobody touches for hours is a task nobody carries: republish it saying what you wait for, or `parqueada`.
 - 🔴 Every task waiting for the owner carries a description (`describir`): what it is in domain terms, why it matters, where the detail is (TDD, finding, artifact) and what he needs to decide.
 - 🔴 What is awaited is actionable: who unblocks it and when, or what is needed.
-- What the owner does on the board reaches you as a message from `cartera:jcmunoz` (his word): a **GO** (no text) → `tarea … en-curso` and get to work (that move closes the GO); a **comment** (also an answer) → act and reply with `comentar` (the chat turn ends with `[visto]`); you decide when the state changes.
+- 🔴 **A GO from the board goes to the `CTO`, never to the owning session.** He gathers GOs into closed blocks and dispatches one brief per owner, in sequence (`cto-despacha-bloques-cerrados`); a GO per session wakes everyone once per idea. The owner gets the GO inside the CTO's brief → `tarea … en-curso` and get to work.
+- A **comment** (also an answer) still reaches the owning session as a message from `cartera:jcmunoz` (his word) → act and reply with `comentar` (the chat turn ends with `[visto]`); you decide when the state changes.
 - 🔴 A GO can arrive twice: a GO for a task already `en-curso` because of it is ignored.
 - Block and task are the key: one line in domain terms, under 60 characters, same text on every change.
 - A task of an agent (fork, subagent) is published by the session that launched it. Nothing is deleted.
