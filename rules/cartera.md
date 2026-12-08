@@ -43,3 +43,5 @@ The owner sees on the board what each session has in progress. **Everything not 
 ```
 
 Every decision the CTO takes in his layer is recorded (`~/.claude/state/decisiones.jsonl`, append only); `itdfw` receives it and brings to the table what is irreversible or clashes with an objective. An unrecorded decision does not exist.
+
+🔴 **The CTO sets the priority of every task the moment it reaches him** (`cartera.sh prioridad`), by `produccion-vale-mas-que-dev`. It is a continuous task, not a cleanup: a task without a priority is a task he has not read. What has no way to reach a paying customer is parked.
