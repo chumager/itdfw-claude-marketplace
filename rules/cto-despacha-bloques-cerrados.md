@@ -1,4 +1,4 @@
-# The CTO dispatches CLOSED blocks, never each idea while the owner is still talking
+# The CTO dispatches CLOSED blocks and brings the owner ONE topic at a time
 
 While a topic is being discussed with the owner, every decision is collected, not sent. Work goes out once, when the topic closes, as one brief per owner with all of it.
 
@@ -10,5 +10,15 @@ While a topic is being discussed with the owner, every decision is collected, no
 - 🔴 A message per idea turns every "done" into a partial "done": each one wakes the implementer, the reviewers and QA again, and the star stops being a brake.
 - Exceptions, sent at once: what breaks live (production, a demo running) and a question only another session can answer for the discussion to go on.
 - The owner's "dale" on one point inside a topic is not the topic closing.
+
+## Toward the owner: one topic, from the ordered queue
+
+| Instead of | Do |
+|---|---|
+| a list of ten pending items | the next topic of the queue, alone; the rest wait in the portfolio, already ordered by `produccion-vale-mas-que-dev` |
+| a code (`C17`, `#325`, a commit) | what it is in domain words; the code goes after, if at all |
+| opening a new topic while one is open | close it first, or park it explicitly in one line |
+
+- He answers everything he is shown: whatever he is shown is what gets decided, so the order is the CTO's job, not his.
 
 Complements `organigrama` (the star), `produccion-vale-mas-que-dev` and `mensajes-entre-sesiones-no-se-reenvian`.
