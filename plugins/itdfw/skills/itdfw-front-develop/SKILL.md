@@ -94,6 +94,11 @@ Detalle de cada una: [core-rules-detail.md](references/core-rules-detail.md), sa
 - **Menú lateral**: `ItdNav` ya lo trae; otro menú extiende `ItdNav`. **Quitar partes del shell** por ruta con
   `meta.shell` (`false` = ninguna, arreglo = solo esas; site-vue-core ≥ 7.3.0); para todo un site, pisar el
   componente con `render() { return null; }`.
+- **Barras del shell = sinks** (`nav`, `drawer`, `side`, `bottom`, `fab`; TDD-nav-items): un sink se monta solo si
+  tiene un ítem cuyo `when` se cumple, y aparece o se va sin recargar; la hamburguesa, solo si el drawer tiene algo.
+  Un ítem se agrega con `commit("app/setNavItem", {key, component, sink, position, when})` y se ajusta con
+  `commit("app/updateNavItem", {key, ...patch})`: **las funciones del patch van bindeadas al ítem anterior** (`this`;
+  con flecha se pierde). La barra de abajo y el FAB flotan: el aire lo da `--itd-nav-bottom-space`.
 - 🔴🔴 **Un valor con type** (monto, fecha, porcentaje, HTML…) **pasa por la base de su type**: en una vista propia,
   `this.renderGI({name, key, type: "Currency", component: "ItdCurrency", currency: doc._currency}, valor, null,
   {viewType: "detail"})`. Nunca `Intl.NumberFormat` ni formateo a mano.
