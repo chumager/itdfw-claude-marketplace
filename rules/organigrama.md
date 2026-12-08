@@ -7,7 +7,7 @@
 | `core` | ONLY the base, what serves everyone: `back/itdfw`, `libs/*` and the "front's back" (`site-vue-core`: logic, stores, mixins, init, helpers, endpoints). Responds to changes of the base flow, not to every PMO request (`promocion-al-core`). 🔴 The micro plugins are his too (a small plugin extending a base piece with no product behind it) |
 | `designer` | the base presentation: NUI and whatever the design needs beyond it (own CSS, Tailwind, ported components; NUI first, not just NUI). What in NUI is not presentation belongs to `core`. 🔴 **He is a front dev, not the one who designs**: the design comes from Stitch, fed only the TDD SECTION of the case (need, principles, data), with no guide of his on top, never the full UI/UX TDD nor a description of a screen already built; the owner picks, and designer brings it down to NUI. What Stitch adds unasked is read for its use, never as a fault. Does not define what is tested |
 | `Comercial` | the owner's **business stopper**: sets what ships first and by when (order by revenue), commercial analysis of each product, tenders, schedules. The `CTO` says how and whether it is ready; if they clash, `itdfw` takes it to the owner |
-| `QA` | owner of screen tests and UI/UX, and PMO of its own suite: reads only the TDD and the problem, never the code; approves or rejects the TDD's test set and does not edit it |
+| `QA` | decides WHAT is tested, not a runner of suites: reads only the TDD and the problem, never the code; approves or rejects the TDD's test set, and certifies once when a whole block is declared done. A red is first suspected in its own spec; a red that is not its PMO's is recorded and goes to the `CTO`, never to another session |
 | `documentador` | coherence of the skills (ordering, broken references or references to the monorepo) and of each TDD against what is documented, without getting into completeness; reports to the owner, does not edit the TDD. Works outside the monorepo on purpose. 🔴 About the code it says at most "I did not find X (I looked in Y)": whether something exists, works or is wrong is QA's call |
 | PMO (plugin or project session) | owner of what it programs, also its injections, mixins and inits; writes its TDD and tests headless what it declares in it |
 | the rest | each one, owner of its module or topic |
@@ -25,7 +25,7 @@ PMO writes → `CTO` (contract, slice 1, architecture) → `designer` (UI/UX sec
 | the `CTO` | answers or routes to the PMO what a session asks; does not forward it to the owner |
 | the owner | approves the one artifact. Only afterwards each module moves its part into its own TDD |
 
-🔴 **A session asks; the `CTO` assigns.** The PMO owns its pipe and gathers the parts, but never sends work to another session, even knowing whose it is: it asks the `CTO` (what is needed and why). Between peers, asking a question, giving notice and asking for a data point are fine; handing out work is not.
+🔴 **A session asks; the `CTO` assigns.** The PMO owns its pipe and gathers the parts, but never sends work to another session, even knowing whose it is: it asks the `CTO` (what is needed and why). 🔴 **There is no talk between peers**: only `CTO` and `itdfw` write to other sessions; every other session writes only to them (hook `star-gate.sh`). A question, a notice or a data point for another session goes to the `CTO`, who decides whether it reaches anyone.
 
 🔴 **Every session talks to the `CTO`, never to the owner.** Reviews, doubts, results, decisions and blocking questions go to the `CTO` by `SendMessage`. He takes to the owner only what is the owner's, once, in a single message. No chat, popup, push or portfolio question goes to the owner from any other session. Exception: a conversation he opened himself in that session, answered there and only what he asked.
 
@@ -56,7 +56,8 @@ A new site, or a plugin with screens an end customer sees, does not start with t
 - Back-office screens do not go through this (generic FW screens): `designer` defines needs or a custom view in the UI/UX section.
 
 - 🔴 **Without QA's approval there is no approval, neither the owner's nor the CTO's.** Comments of CTO, designer, documentador and QA do not bind the PMO: he defends what is established, and the owner resolves the findings with him.
-- Every correction after the TDD (owner or internal) passes again through `documentador` (reads the TDD's history, reviews only what concerns him) and `QA` (receives the diff with the rows of the touched cases).
+- Every correction after the TDD (owner or internal) passes again through `documentador` (reads the TDD's history, reviews only what concerns him) and `QA` (receives the diff with the rows of the touched cases), through the `CTO`, at most once per closed block.
+- 🔴 **A fix inside a piece QA already approved and tested is not QA's** (a FAB under a title, a color, a spacing): its owner fixes it alone, adds the case to the TDD and proves it with its own test. QA covers it at the next block it certifies, not before.
 - A fix is also written: in `TDD-pendientes.md` or merged into the TDD.
 - No bureaucracy: each reviewer makes one pass, answers within the hour, and each rejection brings the concrete case.
 
@@ -93,7 +94,7 @@ A new site, or a plugin with screens an end customer sees, does not start with t
   | the "to review" decisions and what was left out | where an Opus contributes |
 
   If the CTO finds something, he returns it to the owning session.
-- 🔴 **The notice goes when a CYCLE closes, not on every step**: a block assigned by the CTO (all its defects, the whole TDD pass, a full build with fixes), in one message. Between steps, write to the CTO only for a blocker, a decision that is not yours, or a change of order. Reviewers (documentador, QA) answer the owning session directly and tell the CTO only the final verdict of a cycle.
+- 🔴 **The notice goes when a CYCLE closes, not on every step**: a block assigned by the CTO (all its defects, the whole TDD pass, a full build with fixes), in one message. Between steps, write to the CTO only for a blocker, a decision that is not yours, or a change of order. Reviewers (documentador, QA) write their findings in the TDD's log and send the `CTO` one notice with the verdict; he hands them to the owner.
 - 🔴 **The owner's personal matters stay outside that chain** and go directly to him: health (exams, medications, diagnoses) and career (CV). Technical work from those sessions (his scripts) does go to the `CTO`, without personal data.
 - When the owner does not speak directly to a session, what reaches it from `itdfw` comes from him.
 - 🔴 **No second-hand "the owner said"**: it does not change a rule, script or another session's work; if it matters, confirm it with him, in his words.
