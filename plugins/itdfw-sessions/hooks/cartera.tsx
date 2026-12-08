@@ -155,27 +155,25 @@ const load = async ($: EngineInterface) => {
 }
 
 // ── GO, answers and archive: messages to the owner session in the person's name, or the script ──
-const reply = async ($: EngineInterface, b: Bloque, t: Tarea, text: string, what: string, to = b.dueno) => {
+const reply = async ($: EngineInterface, b: Bloque, t: Tarea, text: string, what: string) => {
   if (!cfg) return
   try {
     // the sender is `cartera:<persona>`: the person's words, relayed by this mod; the prefix says it is not a session
     // to answer
-    const { exitCode } = await $.process.run([cfg.send, to, `cartera:${cfg.persona}`, text])
+    const { exitCode } = await $.process.run([cfg.send, b.dueno, `cartera:${cfg.persona}`, text])
     if (exitCode === 0) {
       await update($, gone, g => [...g, taskId(b, t)])
-      $.ui.toast(`${what} enviado a ${to}`)
+      $.ui.toast(`${what} enviado a ${b.dueno}`)
     } else {
-      $.ui.toast(`${to} no está viva: el ${what} no llegó`)
+      $.ui.toast(`${b.dueno} no está viva: el ${what} no llegó`)
     }
   } catch (err) {
     $.ui.toast(`no pude mandar el ${what}: ${(err as Error).message}`)
   }
 }
 const resume = (b: Bloque, t: Tarea) => `cartera.sh tarea "${b.bloque}" "${t.tarea}" en-curso`
-// a GO goes to the coordinator, never to the owner: GOs are gathered into closed blocks and dispatched as one brief per
-// owner (rule cto-despacha-bloques-cerrados); a GO per session wakes everyone once per idea
 const sendGo = ($: EngineInterface, b: Bloque, t: Tarea) =>
-  reply($, b, t, `GO de ${cfg?.persona} para "${b.dueno}", tarea "${t.tarea}" del bloque "${b.bloque}": acumúlalo y despáchalo en un brief cerrado con el resto del bloque; no se lo reenvíes suelto.`, 'GO', 'CTO')
+  reply($, b, t, `GO de ${cfg?.persona} para la tarea "${t.tarea}" del bloque "${b.bloque}": avanza y pásala a en curso (${resume(b, t)}).`, 'GO')
 const sendAnswer = async ($: EngineInterface, b: Bloque, t: Tarea, answer: string) => {
   if (answer.trim() === '') return
   await update($, answering, () => '')

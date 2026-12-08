@@ -77,9 +77,8 @@ test('/cartera turns it on: the board shows, and GO goes to the owner in the per
   await ui.press({ key: 'go:ops/Release/Publish' })
   await ui.unmount()
   const sent = seen.runs.find(x => (x[0] ?? '').endsWith('/claude-session-msg.sh'))
-  // a GO goes to the coordinator, who gathers it into a closed block; never straight to the owner
-  expect(sent?.slice(1, 3)).toEqual(['CTO', 'cartera:ana'])
-  expect(sent?.[3]).toMatch(/^GO de ana para "ops", tarea "Publish" del bloque "Release"/)
+  expect(sent?.slice(1, 3)).toEqual(['ops', 'cartera:ana'])
+  expect(sent?.[3]).toMatch(/^GO de ana para la tarea "Publish" del bloque "Release"/)
 })
 
 test('/cartera off turns it off: no band, and drawing reads nothing more', async ($, on) => {
