@@ -9,7 +9,7 @@ description: Use when configuring an ITDFW deploy or a site within it — adding
 
 | Referencia | Qué trae | Léela cuando |
 |---|---|---|
-| [fast-response.md](references/fast-response.md) | `fastResponse` (respuestas HTTP antes de la app, sobre el `req` crudo): Open Graph en una SPA, `req.db` disponible, getters del `req` para URLs absolutas | necesitas previews al compartir links (og:meta), respuestas de bajo nivel sin rutas, o armar URLs absolutas |
+| [fast-response.md](references/fast-response.md) | `fastResponse` (respuestas HTTP antes de la app, sobre el `req` crudo): Open Graph en una SPA, `req.db` disponible, getters del `req` para URLs absolutas | necesitas previews al compartir links (og:meta; para una punta con ruta de front, mejor el plugin `share`: atributo `share` en la punta + su middleware en `middlewares`), respuestas de bajo nivel sin rutas, o armar URLs absolutas |
 | [keys-catalog.md](references/keys-catalog.md) | Inventario de llaves que el FW lee del `.itdfw.js`, por área (servidor, BD, sesión, correo, licencia, operación), `Procs`, `bodyParser` y llaves obligatorias | buscas si existe una llave de config, qué hace, o cuáles son obligatorias |
 
 Un **deploy** de ITDFW es un proceso que sirve uno o más **sites**. Todo lo que ese proceso necesita
@@ -144,7 +144,7 @@ export default {
 
 | Va en el `.itdfw.js` (viaja con el site, igual en dev, QA y prod) | Va en `/etc/itdfw/<deploy>.yaml` (cambia por máquina) |
 |---|---|
-| `plugins`, `withDefault`, `fastResponse`, `genericPlaceholder`, `mongoosePlugins`, `alias` | `Hosts`, `devHost`, `devPort`, `Port`, `Protocol`, `fakeHTTPS`, `mongoURL`, `Procs`, credenciales |
+| `plugins`, `withDefault`, `fastResponse`, `middlewares` (back ≥ 7.13.0: `(req,res,next)` o `{name, handler, pos}`, ordenados con `pos` como los autenticadores, montados después de `/APP/` y antes del fallback de la SPA; un plugin los EXPORTA y el dev los enchufa acá, nunca el plugin), `genericPlaceholder`, `mongoosePlugins`, `alias` | `Hosts`, `devHost`, `devPort`, `Port`, `Protocol`, `fakeHTTPS`, `mongoURL`, `Procs`, credenciales |
 
 La prueba: *si hago `git pull` del site en otra máquina, ¿tengo que tocar esta llave?* Si la respuesta es sí, la
 llave es del ambiente y va en `/etc`. Un `devHost` en el `.itdfw.js` obliga a editar el site en cada máquina, y

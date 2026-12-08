@@ -319,6 +319,8 @@ publica). `key` es la clave con que quedó en `pool.API` (con el prefijo del arc
 no necesita que le repitan su nombre. Puede ser `async`; un error se loguea y no detiene a las demás. Regresión:
 la prueba de back `apiInitKey` (K1-K4; el del FWPlugin lo cubre el plugin `conversation`).
 
+> **Atributo `share`** (plugin `share`, raíz del descriptor como `cache`): en una punta con `route` de front, `share: {title, description, image, url}` o una función de `req`; el middleware del plugin (que el dev enchufa en `middlewares` del `.itdfw.js`) les responde a los bots de las redes las etiquetas `og:` si el AAA anónimo deja hacer GET a esa punta.
+
 ## 🔴 La política de cache se DECLARA en la punta: atributo `cache` (back ≥ 7.4.0)
 
 Nadie escribe `Cache-Control` a mano. El atributo `cache` va en la **raíz del descriptor** (`API[func].cache`, al lado de `isAnonymous`; 🔴 **nunca bajo un verbo**) o en las schema options de un modelo; acepta una **función `(req) => política`** (`req.params.ext` decide por punta; `undefined` cede al default del deploy, un mapa por ext en la config). **Sin declarar nada sale `private, max-age=0`** (se guarda pero se revalida con 304). `{noStore: true}` → `private, no-store`; `{maxAge: 0, swr: N, public: true}` → `public, max-age=0, stale-while-revalidate=N`. 🔴 Una punta **anónima legal** (`isAnonymous: true`) sale SIEMPRE `public`. 🔴 **`Vary` NO EXISTE en el FW**: nunca sale, `vary:` se ignora, y lo que cambia el contenido va en la URL (`?locale=`). Solo GET/HEAD reciben el header. `req.locale` = `x-locale` ?? config `Locale` ?? `es-CL`.
