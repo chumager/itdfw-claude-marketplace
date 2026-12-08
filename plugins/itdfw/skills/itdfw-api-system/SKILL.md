@@ -150,7 +150,7 @@ Declarado en `mongooseTypes/<Type>.js` → `options.API` (ejemplo canónico: `Pa
 
 - El back solo conoce las puntas `/APP/<func>.<ext>` y los estáticos de `html/`. **Cualquier otro path** es una ruta del router del front: se sirve `index.html` con **200** y un `Log.warn("404 …")` normal de SPA. Pedir una ruta por curl/MCP devuelve el HTML. Litmus: *¿tiene `/APP/` y extensión?* No → es ruta, se prueba en el browser (Playwright).
 - El menú se arma desde el back (`Profile.getFunctions` → `userData.functions[]`, cada función trae su `route`). **El `router.js` del site NO es el lugar de una pantalla que va al menú**: sirve solo para rutas que no deben salir en él. Dos caminos: **`schema.options.route`** (la ruta es de un modelo: `setRoute` arma View/Create/Update/Upload y hace deep merge; los `children` se mergean por `path`) o la **`route` completa en la punta libre** (`APP/` u `options.API`).
-- Flags: estar en el perfil ya la pone en el menú; `hidden: true` existe pero **no sale** en el menú; `inNav: true` agrega además un link directo en la barra superior; `noProfile: true` no es asignable a perfiles.
+- Flags: estar en el perfil ya la pone en el menú; `hidden: true` existe pero **no sale** en el menú; `inNav: true` agrega además un link directo en la barra superior; `inBottom: true` la pone además en la barra inferior del celular (solo bajo 600 px; sin funciones marcadas no hay barra; a diferencia de `inNav`, llega también sin sesión); `noProfile: true` no es asignable a perfiles.
 
 Ejemplos, lo que recibe el front al autenticarse y las funciones del que llama: [references/front-routes.md](references/front-routes.md).
 
