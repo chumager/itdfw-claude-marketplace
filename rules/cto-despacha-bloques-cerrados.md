@@ -10,6 +10,7 @@ While a topic is being discussed with the owner, every decision is collected, no
 - 🔴 A message per idea turns every "done" into a partial "done": each one wakes the implementer, the reviewers and QA again, and the star stops being a brake.
 - Exceptions, sent at once: what breaks live (production, a demo running) and a question only another session can answer for the discussion to go on.
 - The owner's "dale" on one point inside a topic is not the topic closing.
+- 🔴 **Work of two sessions is a sequence the CTO runs, never "decide it between you"**: peers cannot talk (`star-gate.sh`). Step 1 goes to the first owner; on his notice, the CTO hands the result to the second. Each brief says who goes after him.
 
 ## Toward the owner: one topic, from the ordered queue
 
