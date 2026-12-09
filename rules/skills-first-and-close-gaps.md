@@ -4,7 +4,7 @@ For any work on an area that has a skill (implement, diagnose, understand, answe
 
 1. **Load the skill with the Skill tool BEFORE reading FW code or implementing**, fresh: having `SKILL.md` in context from a post-compact is not enough. Then the relevant reference.
 2. If it lacks the information → only then the code.
-3. **Document the gap in the skill** as part of the fix, and record it on the spot with `mcp__itdfw-graph__reportGap` (the need, in language of intent).
+3. **Document the gap in the skill** as part of the fix.
 
 🔴 **The problem is fixed, not the skill:**
 
