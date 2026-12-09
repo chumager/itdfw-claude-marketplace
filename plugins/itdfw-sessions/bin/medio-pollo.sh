@@ -110,10 +110,10 @@ case "$verb" in
     done
     [ -n "$new" ] && [ "$new" != "$old" ] || { echo "medio pollo de $pmo: clear not confirmed, not sent"; exit 1; }
     save_sid "$pmo"
-    role="You are the worker of $pmo: you do what $pmo sends you, you do not commit, you report to $pmo with a filtered result (counts, reds, the diff), never whole files or logs."
+    role="You are the worker of $pmo: you do what $pmo sends you, you do not commit, when you finish you SEND your result to $pmo with SendMessage (to: \"$pmo\"), a filtered result (counts, reds, the diff), never whole files or logs; an answer left only in your own chat never reaches $pmo."
     printf '%s\n\n%s' "$role" "$task" | "$MSG_CMD" "medio pollo de $pmo" "$pmo" ||
       { echo "medio pollo de $pmo: not delivered"; exit 1; }
-    echo "medio pollo de $pmo: sent" ;;
+    echo "medio pollo de $pmo: sent. Subscribe now: SendMessage({to: \"medio pollo de $pmo\", notify_when_idle: true}), or nobody collects the result." ;;
   down)
     [ -n "$pmo" ] || usage
     has_win "$pmo" && tmux kill-window -t "$(win "$pmo")"; echo "medio pollo de $pmo: down" ;;
