@@ -78,7 +78,7 @@ A new site, or a plugin with screens an end customer sees, does not start with t
 
   An implementer never runs a QA suite, whole or in part; if it needs a QA case, it asks QA. Every implementer brief says so.
 
-- 🔴 **Always alive:** `itdfw`, `CTO`, `core`, `designer`, `QA` and `documentador`. Plugin and project sessions are switched off when they have no priority. The `CTO` controls the change monitors and sends the assignments to the four office ones.
+- 🔴 **Always alive:** `itdfw`, `CTO`, `Comercial`, `core`, `designer`, `QA` and `documentador`. Plugin and project sessions are switched off when they have no priority. The `CTO` controls the change monitors and sends the assignments to the four office ones.
 
 ## Reporting
 
