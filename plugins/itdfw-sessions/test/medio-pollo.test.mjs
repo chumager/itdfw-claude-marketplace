@@ -7,7 +7,7 @@ import {BIN, makeEnv} from "./helpers.mjs"
 let env
 const SCRIPT = join(BIN, "medio-pollo.sh")
 const NAME = "medio pollo de alpha"
-const ROLE = "You are the worker of alpha: you do what alpha sends you, you do not commit, you report to alpha with a filtered result (counts, reds, the diff), never whole files or logs."
+const ROLE = 'You are the worker of alpha: you do what alpha sends you, you do not commit, when you finish you SEND your result to alpha with SendMessage (to: "alpha"), a filtered result (counts, reds, the diff), never whole files or logs; an answer left only in your own chat never reaches alpha.'
 const sent = () => join(env.root, "sent.txt")
 const keys = () => env.calls().filter(c => c.startsWith("tmux send-keys"))
 
