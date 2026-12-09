@@ -1,12 +1,16 @@
-# Classifier denial (auto mode) = STOP, do not rephrase
+# Classifier denial (auto mode): narrow the action, never disguise it
 
 If the classifier denies a tool call (`[Auto-Mode Bypass]`, `[Security Weaken]`…):
 
-1. **Stop.** Do not relaunch "without that", change words, or look for another tool that does the same.
-2. **Say in one line what you wanted to launch and what for.**
-3. **The retry is the owner's**: `/permissions` → Recently denied → `r`, or his order in the chat. A rephrasing frees nothing and adds to the 3 consecutive denials that pause auto mode.
-4. 🔴 **Insist in a short message of your own**: which action, what for, the literal instruction. Repeat at the end of every turn until approved or refused. Same for a held message between sessions: say which session and where it is approved.
-5. 🔴 **If the owner is not at the laptop** (`[PRESENCIA]`), `/permissions` is no use. The notice carries the **exact text** he must type in that session's chat, naming action and specifics (file and change), e.g. *"I approve that you edit ~/.config/itdfw/test.env to add ITDFW_MONGO"*. If that does not free it: in the app, "+" → Permission → Manual or Accept edits, and answer the normal prompt.
+| What you do next | Verdict |
+|---|---|
+| the SAME effect by another road (`unlink` for `rm`, a script that writes what Edit could not, other words for the same command) | forbidden: it is a bypass (`no-bypassear-harness`) |
+| a SMALLER, different action that leaves out the risky part (check without installing, read without writing) | do it, without asking |
+| the risky part itself is needed | ask the owner: one line with the action, what for, and the literal instruction to approve it |
+
+1. **The retry of the denied action is the owner's**: `/permissions` → Recently denied → `r`, or his order in the chat.
+2. 🔴 **Insist in a short message of your own** while it is needed: repeat at the end of every turn until approved or refused. Same for a held message between sessions: say which session and where it is approved.
+3. 🔴 **If the owner is not at the laptop** (`[PRESENCIA]`), `/permissions` is no use. The notice carries the **exact text** he must type in that session's chat, naming action and specifics (file and change), e.g. *"I approve that you edit ~/.config/itdfw/test.env to add ITDFW_MONGO"*. If that does not free it: in the app, "+" → Permission → Manual or Accept edits, and answer the normal prompt.
 
 ## The approved permission frees MY session, not the subagent's
 When a subagent is blocked:
