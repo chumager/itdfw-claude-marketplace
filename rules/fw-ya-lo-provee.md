@@ -3,7 +3,7 @@
 The piece almost always exists. Before writing a line, assume it EXISTS and look for it.
 
 ## Where to look, in order
-0. 🔴 **`mcp__itdfw-graph__find`, always first**, with TECHNICAL TERMS, never prose (synonyms in English and Spanish, all thrown in together if you do not know the term): `"mutex lock semáforo exclusión mutua distribuida"` → `Mutex.waitLock()/semaphore()`.
+0. Serena or `rg` over the code (the graph is suspended, `graphify-busqueda`).
 1. The lib/module code (`libs/*`, `back/itdfw/src/`). NOT `claude-context/` (legacy).
 2. What is injected in the `req`: user, config, `db` (which IS `db.models`), `hub`.
 3. The model's options and the FWPlugins.
