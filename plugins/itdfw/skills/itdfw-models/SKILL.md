@@ -241,6 +241,12 @@ DocDefinition en `ItdFile`), para no gastar procesamiento del servidor en lo que
 de generar un Excel/PDF y guardar sus bytes en GridFS: ¿el archivo es evidencia que hay que conservar (sí: bytes) o
 una vista de datos que se puede regenerar (archivo-función)?
 
+🔴 **Todo lo de un archivo lo maneja `File`**: ponerle dueño (`metadata.ownerModel`/`ownerId`, siempre el documento raíz),
+marcarlo, reemplazarlo y borrarlo. Tu modelo solo guarda la referencia: no borres a mano el archivo anterior. Al
+reemplazarlo, o al borrar el documento con borrado suave, se va cuando el guardado quedó confirmado, solo si es de ese
+documento y ya no lo usa en ningún campo. Una copia que comparte el archivo no se lo quita al dueño, pero lo pierde si el
+dueño lo reemplaza. Con borrado `hard`, o al sacarlo de una lista, el archivo queda.
+
 Subida: el front manda multipart con el path del campo como `fieldname` y el JSON en `__data`; la punta custom
 declara `hasFiles`; `file.originalname` llega en UTF-8 desde back 7.3.6 (`itdfw-api-system` §Archivos).
 
