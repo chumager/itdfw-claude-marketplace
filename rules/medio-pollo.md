@@ -12,7 +12,7 @@ A session (CTO, itdfw, core, designer, QA, a PMO…) stays as it is (background,
 
 | Who | What they do |
 |---|---|
-| the session | hands every task with `send` (never a bare `SendMessage`) and learns it finished with `notify_when_idle`. It reviews and commits the result |
+| the session | hands every task with `send` (never a bare `SendMessage`) and learns it finished with `notify_when_idle`; 🔴 every `send` is followed by that subscription, or the result stays in the medio pollo's pane and nobody collects it. It reviews and commits the result |
 | the medio pollo | does the task, may launch subagents or workflows of its own, commits nothing and answers its session |
 
 - Lives in its own window, named after its session, of the tmux session `½ pollo`. Only the script touches tmux for this.
