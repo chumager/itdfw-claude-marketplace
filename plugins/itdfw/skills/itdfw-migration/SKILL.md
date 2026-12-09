@@ -96,7 +96,7 @@ Antes de traducir un área, verificar si la plataforma ya la tiene. Suelen caers
 entrada: tickets (6 tablas), plantillas y envíos de correo (3), tokens de recuperación y verificación
 (2), comentarios, archivos, y los catálogos (`parametros` → modelo `Config`).
 
-⟹ Consultar `mcp__itdfw-graph__find` **antes** de modelar cada área. Con términos técnicos.
+⟹ Antes de modelar cada área, buscar si el FW ya lo trae (Serena o `rg` sobre el código).
 
 ## 6. Separar el sistema REAL de lo que se le montó encima
 
