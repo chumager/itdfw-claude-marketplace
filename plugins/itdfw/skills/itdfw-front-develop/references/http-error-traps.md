@@ -27,10 +27,10 @@ No se vuelve al comportamiento viejo con un interruptor global: el contrato es e
 | **401** | No autenticado | Abre el modal de auth (`auth/showAuth`), espera `auth:correct` y **reintenta** el request original. Idempotente entre requests paralelos. El login va sobre la misma URL con el `modelAuth` de la vista: una vista no navega a `/auth` ni guarda un "siguiente" (`itdfw-api-system`, `model-auth-register.md`). Quien pinta el modal es el front (`onShowAuth` de su `App`). | `config.noAuth` |
 | **400** | El consumer mandó input inválido | `Alert/error` con el mensaje parseado + `reject`. Por DEFAULT lo muestra (el front decide alert/modal). | **`config.noError`** |
 | **403** | CSRF o no autorizado | Si es `EBADCSRFTOKEN` → pide token y reintenta. Si no → alerta "no autorizado". | `config.noAuth` |
-| **423** | Machine lock | Alerta de bloqueo (con anti-spam: una sola vez). | — |
+| **423** | Machine lock | Alerta de bloqueo (con anti-spam: una sola vez). | `config.noError` |
 | **404** | No encontrado | `loading/notFound`. | — |
-| **429** | Rate limited | Reintenta con backoff progresivo (`retry-after` × intento, hasta `maxRetries`). Agotado → warning. | — |
-| **500** | Error interno del FW | Si `response.data.action` → ejecuta `window.actions[action]`; si no → `Alert/error`. `throw`. | — |
+| **429** | Rate limited | Reintenta con backoff progresivo (`retry-after` × intento, hasta `maxRetries`). Agotado → warning. | `config.noError` |
+| **500** | Error interno del FW | Si `response.data.action` → ejecuta `window.actions[action]`; si no → `Alert/error`. `throw`. | `config.noError` (solo la alerta; la acción corre igual) |
 | `fallBack` | Error de red / timeout (sin respuesta HTTP) | Texto inglés hardcoded, o **override** del front/site (ver abajo). | — |
 
 ## El opt-out `noError` (patrón del 400)
@@ -42,7 +42,7 @@ $http.get(url, {noBlock: true, noError: true})
 ```
 
 🔴 `noError` es config de los TRAPS del core, no de smart-fetch: smart-fetch solo la
-transporta. La respetan los traps de los 4xx de contenido (400, 404, 423, 429; 401/403 son de sesión y siguen su
+transporta. La respetan los traps de los 4xx de contenido (400, 404, 423, 429) y el 500 (401/403 son de sesión y siguen su
 camino): sin alerta, y la respuesta completa queda en el `error` de la Query (`result` en su default). Quien quiera
 un texto ante el error lo pone mirando `error` (p. ej. `simpleName`: "Value not found").
 
