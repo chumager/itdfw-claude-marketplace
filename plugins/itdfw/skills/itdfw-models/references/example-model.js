@@ -32,7 +32,7 @@ function Schema() {
       // types del catálogo del FW: cast + validación + component GRATIS (MCP listTypes los muestra)
       contactEmail: {type: "Email", name: "Contact Email"},
       // referencia a otro modelo: el front rinde Select con options dinámicas, todo derivado
-      owner: {type: "ObjectId", ref: "User", name: "Owner", filter: true}
+      owner: {type: "Uuid", ref: "User", name: "Owner", filter: true}
     },
     {
       // ===== OPTIONS del modelo =====

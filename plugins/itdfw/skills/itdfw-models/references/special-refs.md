@@ -8,15 +8,15 @@ valores**. Cuatro formas, de la más simple a la más potente (la 4, un ref con 
 ```js
 owner: { type: "User", name: "Dueño" }   // type "User" ⟹ ref:"User" (el FW lo deriva del type)
 // o explícito:
-owner: { type: "ObjectId", ref: "User", name: "Dueño" }
+owner: { type: "Uuid", ref: "User", name: "Dueño" }
 ```
 El front rinde `ItdSelect` con options del modelo referenciado. El nombre del valor seleccionado se
-resuelve por `getSimpleName` (`model="User"`, `id=<ObjectId>` → `findById` → `doc.name`).
+resuelve por `getSimpleName` (`model="User"`, `id=<_id>` → `findById` → `doc.name`).
 
 ## 2. `refPath` — el modelo del ref viene de OTRO campo (polimórfico)
 
 ```js
-creationUser:      { type: "ObjectId", refPath: "creationUserModel" },
+creationUser:      { type: "Uuid", refPath: "creationUserModel" },
 creationUserModel: { type: String, enum: ["User", "Member"] }
 ```
 El modelo NO es fijo: lo dice el campo hermano (`creationUserModel`). Un `creationUser` puede apuntar

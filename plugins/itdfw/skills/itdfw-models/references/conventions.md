@@ -106,7 +106,7 @@ query: async req => {
 ```
 
 - **Discriminar quién mira**: `req.model` (modelo del autenticado, sesión o JWT), `req.isAuth`,
-  `req.getUser()` (doc del autenticado, **cacheado por req**), `req.actualUser` (ObjectId de sesión,
+  `req.getUser()` (doc del autenticado, **cacheado por req**), `req.actualUser` (el `_id` de la sesión,
   con delegación). Ver server.js.
 - **Hermano del `hidden` como función** (itdfw-mongoose-types → toinput-pipeline §2): `hidden` decide
   si el CAMPO se muestra/se puede guardar; `query` decide qué DOCUMENTOS existen para ese usuario.

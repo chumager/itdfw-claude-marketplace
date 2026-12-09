@@ -74,7 +74,8 @@ hasFiles]` → **`name`, `title` y `description` son lo que el MENÚ y el admini
 | `userData` | SOLO autenticables: campos que viajan en la sesión al front |
 | `tableForm` / `tableSpecs` / `tableFieldsFilter` | Config de las puntas de grilla (tableForm se enchufa post-grilla y opera sobre la selección — ver `_selectable`) |
 | `formSpecs` | `objeto \| función` — specs del form |
-| `sort` / `cacheFilter` / `uploadNew` / `view` | Ajustes de operación de grilla/vista |
+| `sort` | Orden de la grilla cuando el cliente no pide uno: objeto, o `(req) => objeto`. Sin la option no hay sort (orden natural). Si la llave puede repetirse, termina en `_id` (`{creationDate: -1, _id: -1}`); si no, al paginar se repiten o se pierden filas |
+| `cacheFilter` / `uploadNew` / `view` | Ajustes de operación de grilla/vista |
 | **Nativas Mongoose** (passthrough) | `toJSON` / `toObject` / `autoIndex` — el FW setea defaults sanos si no las declaras |
 
 ## 6. Transitivos de operación — NO son API del modelador

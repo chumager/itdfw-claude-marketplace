@@ -50,7 +50,7 @@ El middleware `auth` (`AAA.js`, primero de la ruta `/APP/`) corre en este orden:
 `pool.API`; **(2)** `runAuthenticators`: recorre `pool.authenticators` (primero la sesión, luego el JWT del FW, luego los
 de los FWPlugins por su key `auth`; `pos` `"^"`/`"$"`/número los reordena, y un `"^"` de plugin queda **antes** de la
 sesión). Cada uno decide con `claims(req)`, síncrono y barato; si reclama, `User.auth(req, authenticate)` resuelve al
-usuario (por `_id` si es hex de 24, si no por `username`; un usuario `blocked` no resuelve) y **es el único que escribe
+usuario (por `_id` si es un uuid o 24 hex, si no por `username`; un usuario `blocked` no resuelve) y **es el único que escribe
 `req.auth`**: el primero que lo deja corta, uno que lanza corta la petición con su error, y si ninguno resuelve la
 petición sigue como anónima; **(3)** `User.installIdentity` instala `req.isAuth`, `req.model`, `req.getUser()`
 (memoizado por petición) y `req.actualUser` (sale de la sesión); **(4)** `hasAccess`: sin permiso responde **403 si
