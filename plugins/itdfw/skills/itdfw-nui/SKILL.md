@@ -147,6 +147,13 @@ Reglas que blinda el contrato: el store es reactivo (una mutación o un cambio d
 que revienta no tumba la barra (el ítem se omite y se loguea en `onDev`); los slots `preMenu/postMenu` (alrededor de
 `first`) y `preRight/postRight` (alrededor de `last`) siguen.
 
+🔴 **La barra de abajo (`bottom`): core da la ESTRUCTURA, la forma es pintura del proyecto.** Core decide qué va
+(las funciones del perfil marcadas `inBottom`, más los ítems que un site o plugin inyecta con `sink: "bottom"`) y
+cuándo se monta (`when`; un sink vacío no se monta). Plana o flotante, el tamaño de la píldora, la sombra: eso no es
+contrato de la base, lo elige `designer` para cada proyecto, y el site lo pisa. Es acceso rápido: lo que el usuario
+toca seguido (cartas, favoritos) va abajo, no arriba. Por omisión un front tiene UN tema (claro); el oscuro se diseña
+y se mide solo si el site declara `darkMode`.
+
 El ejemplo completo, la tabla del store, las celdas, la base del drawer y las opciones con descripción:
 [references/nav-store.md](references/nav-store.md).
 
