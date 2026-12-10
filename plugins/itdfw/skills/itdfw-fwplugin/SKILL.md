@@ -55,7 +55,9 @@ negocio entero puede ser UN FWPlugin: las apps lo **importan y heredan todo** y 
 
 Exporta un **objeto** (simple: `Currency.js`, `PDF.js`) o una **función que retorna un objeto** (necesita runtime:
 `Config.js`, Finance; `this` = instancia Schema → `db`, `pool`, `init`, ver `schema-engine.md` en `itdfw-models`). Los
-dos se escriben con el molde de §scope de abajo.
+dos se escriben con el molde de §scope de abajo. 🔴 **La función vale solo en la rama `inBack`**: al front se le exporta
+siempre el objeto. Una función suelta (`export default function () {…}`) carga en el back y el front la descarta **sin
+avisar**: el type existe, su componente no, y el campo pinta «Error cargando componente».
 
 ### 🔴 Estructura de carpetas — un FWP ESPEJA el back + el front, con `lib/` común
 
