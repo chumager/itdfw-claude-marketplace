@@ -26,7 +26,7 @@ No se vuelve al comportamiento viejo con un interruptor global: el contrato es e
 |---|---|---|---|
 | **401** | No autenticado | Abre el modal de auth (`auth/showAuth`), espera `auth:correct` y **reintenta** el request original. Idempotente entre requests paralelos. El login va sobre la misma URL con el `modelAuth` de la vista: una vista no navega a `/auth` ni guarda un "siguiente" (`itdfw-api-system`, `model-auth-register.md`). Quien pinta el modal es el front (`onShowAuth` de su `App`). | `config.noAuth` |
 | **400** | El consumer mandó input inválido | `Alert/error` con el mensaje parseado + `reject`. Por DEFAULT lo muestra (el front decide alert/modal). | **`config.noError`** |
-| **403** | CSRF o no autorizado | Si es `EBADCSRFTOKEN` → pide token y reintenta. Si no → alerta "no autorizado". | `config.noAuth` |
+| **403** | CSRF o no autorizado | Si es `EBADCSRFTOKEN` → pide token y reintenta **una vez**; si vuelve a fallar, alerta (salvo `noError`) y rechaza. Si no → alerta "no autorizado". | `config.noAuth` |
 | **423** | Machine lock | Alerta de bloqueo (con anti-spam: una sola vez). | `config.noError` |
 | **404** | No encontrado | `loading/notFound`. | — |
 | **429** | Rate limited | Reintenta con backoff progresivo (`retry-after` × intento, hasta `maxRetries`). Agotado → warning. | `config.noError` |
