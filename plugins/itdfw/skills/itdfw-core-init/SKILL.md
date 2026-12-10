@@ -88,6 +88,30 @@ Full patterns + examples: [writing-loaders.md](references/writing-loaders.md)
 - Lo que necesita las dos cosas hace `await` de la promesa para arrancar y escucha el evento para los cambios.
 - Red flag: un `created` que se suscribe a un evento «para estar puesto antes de que dispare». Eso es una carrera; usa la promesa.
 
+## 🔴 Lo que el montaje espera: `vars.bootWaits`, nunca un `await` de red en un bloque
+
+Los bloques corren uno tras otro: un `await` de red dentro de uno deja en fila todo lo que sigue, también el primer
+checkLogin. Lo que la app necesita **antes de montar**, pero ningún bloque posterior lee, se entrega como promesa:
+
+```js
+function mySetting() {
+  this.bootWaits.push(
+    this.askUntilAnswered({attempt: ({signal}) => askMine(signal)}).catch(() => null).then(v => this.store.dispatch("app/setMine", v))
+  );
+}
+```
+
+| Pieza | Qué hace |
+|---|---|
+| `this.bootWaits` | promesas que el montaje espera junto al primer checkLogin. Cada una termina y degrada sola; la que rechaza se registra y no frena el montaje |
+| `this.askUntilAnswered({attempt, isNoAnswer})` | corta el intento colgado (10, 20 y después 30 s) y lo repite sin tope hasta que el back **responda**. `isNoAnswer(error)` dice qué falla es «no respondió» (red, 502/503/504); cualquier otra es una respuesta y termina. Sin `isNoAnswer`, todo error termina |
+| `this.forceHeaders(number)` | headers del intento `number` para un `fetch` directo: desde el segundo, si un service worker controla la página, lo obliga a pedir de nuevo en vez de juntarlo al pedido colgado. `attempt` recibe `{signal, number}` |
+| el aviso de tardanza | lo pone el core a los 10 s sin montar y lo saca al montar. No se pinta otro |
+
+- `addValidator` se puede llamar en cualquier momento del pack: se guarda y se aplica sobre la tabla del back al llegar.
+- El primer checkLogin se **pide** apenas existe `$http`, pero se **aplica** después del pack (rutas, eventos y Config).
+- No cubre lo que cuelga antes del bundle: `/env.js` y el script de entrada.
+
 ## Common Mistakes
 
 | WRONG | RIGHT | Why |
@@ -96,6 +120,7 @@ Full patterns + examples: [writing-loaders.md](references/writing-loaders.md)
 | Modify pack after applyPack | Modify in init.js | the pack is only handed to init.js |
 | `import` with loaders needed | `localImport` | Direct import bypasses $BVP etc |
 | Assume vars.X in same block | Use `post` or later block | Parallel — no order within block |
+| `await` a request inside a block | push its promise to `this.bootWaits` | it queues every later block and the first checkLogin |
 
 ---
 
