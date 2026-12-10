@@ -16,6 +16,13 @@ Generated in `itdfw-vite-plugin/index.js` as virtual module `virtual:itdfw-custo
 | `customImportArray(comp, base)` | All found | core → ... → @ (reversed) | Mixins, init.js, store plugins |
 | `customImportMerge(comp, base)` | Merged object | core → ... → @ (reversed) | Config objects |
 
+### 🔴 A piece that exists and fails is an error, not a miss
+
+The search goes on to the next name or level only when the piece is **not there**. If a level has it and it does not
+download, or throws while evaluating, the import rejects with that error; `customImportArray` and `customImportMerge` too.
+Components, routes and the boot ask again on their own and, if it never comes, show an error notice. Before, the next
+level's piece was painted silently: an override that throws at load used to look like "my override is ignored".
+
 ### localImport = customImport + processComponent
 
 ```
