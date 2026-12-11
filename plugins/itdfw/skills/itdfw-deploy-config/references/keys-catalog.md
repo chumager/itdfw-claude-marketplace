@@ -25,6 +25,13 @@ para su propio skill.)
 Con valor por omisión aunque no los declares: `documentRoot` (`/var/www/itdfw`), `logs` (`/var/log/itdfw`),
 `logLevel` (`WARN`), `defaultPage` (`index.html`), `user` (`root`), `packageManager` (`pnpm`).
 
+**`csrf`** — `true` lo enciende; `{domain: "<host>"}` lo enciende y fija el `Domain` de la cookie `XSRF-TOKEN`. Sin
+`csrf.domain` se usa `session.domain`, y sin ninguno la cookie es solo del host que la pidió. Un host fuera del dominio
+declarado (`localhost`) siempre la recibe solo para él.
+- 🔴 Un site con **app empaquetada** (la app vive en `app.<host>` y llama a `<host>`) tiene que declarar
+  `csrf: {domain: "<host>"}` en su bloque: sin eso la app no puede leer la cookie y toda escritura da 403.
+- No se declara en un site cuyos subdominios tienen sesiones propias: compartirían una cookie y se pisarían.
+
 **`bodyParser`** — tamaño máximo del cuerpo, por deploy o por site (desde back 7.3.5 hay UN parser por tipo, al
 inicio de la cadena; antes había dos y mandaba el primero con 100 kb → **413** en cualquier form gordo):
 
