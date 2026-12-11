@@ -55,19 +55,20 @@ directas bindeadas al `this` del componente** evitan todo eso.
 | `configValue` | (generalController) el value de Config cambia de COMPONENTE según la definición del name elegido |
 | `getEndpointValue` | Trae el valor desde una punta |
 
-## 🔴 Dentro de una fila de un docArray (NUI) no hay form
+## Dentro de una fila de un docArray (NUI), cada fila es su form
 
-`ItdArrayForm` NUI es un wrapper de `ItdGrid`: cada celda es un `renderGI(field, valor, cb, {row, viewType…})`.
+`ItdArrayForm` NUI es un wrapper de `ItdGrid`: cada celda es un `renderGI(field, valor, cb, {row, viewType…})`. Desde
+NUI 7.15.0 cada fila tiene su propio form, como `SubdocRow` del core, y la grilla pinta las celdas de la fila bajo él
+(prop `rowScope(row)` de `ItdGrid`).
 
 | | En una celda |
 |---|---|
-| GF por fila | no hay; el único es el `RowValidator` oculto, que va cambiando de value |
-| `generalController` | no corre por fila: lo corre un GF sobre sus propios inputs |
-| `controller` | corre en el `created` de la celda |
-| `formBus` / `readContext(campo)` | leen el root del form, no la fila |
-| un campo de la misma fila | `this.row?.campo` (en el `RowValidator` no hay `row`: `this.formBus.getValue(campo)`) |
+| un campo de la raíz con el mismo nombre | no llega a la celda, y lo escrito en la celda no llega a la raíz ni a otra fila |
+| `controller` y `refPath` | leen su fila (antes de 7.15.0, la raíz) |
+| un campo de la misma fila | `this.row?.campo` |
+| `cellUpdate` de `ItdGrid` | recibe la fila como cuarto argumento: en la página 2 o más, el índice solo apunta a otra fila |
 
-⟹ Si lo que cambia según otra columna es la forma del campo, va en un componente propio de esa columna.
+Una tabla dentro de una fila de otra tabla guarda lo que se escribe en ella, igual que el primer nivel.
 
 ## Red flags
 
