@@ -5,4 +5,6 @@ A function, getter, static, export or public endpoint that is born or modified i
 - Internal comments keep following the pruning (black magic only); JSDoc is not pruned.
 - It applies to every agent: the `implementer`'s brief requires it and it is reviewed in its diff.
 
+- Whoever writes the code writes its JSDoc; that none is missing is answered for by `documentador` (rule `organigrama`).
+
 JSDoc is the source of the back's HTML documentation.
