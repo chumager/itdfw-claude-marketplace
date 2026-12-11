@@ -87,6 +87,10 @@ pnpm itdfw build -C <deploy>       # la extensión la resuelve el config-loader
 | `-C` · `ITDFW_CONFIG_FILE` | el **archivo** de config |
 | `--host` (solo dev) | **qué site** — NO es una interfaz de red |
 
+**`build` no bota el site**: compila en `.html-next`, al lado de `html/`, y publica solo si terminó bien; si falla o se
+interrumpe, lo publicado queda igual. Un segundo build del mismo site se niega mientras el primero corre (`.html-next.lock`).
+Con `--outDir <carpeta>` escribe directo ahí, sin publicar.
+
 🔴 **Los flags se traducen a env, y no es capricho**: vite **se come** los flags que no conoce, y la
 función del `vite.config` solo recibe `{command, mode, isSsrBuild, isPreview}` — la CLI no le llega.
 Lo único que cruza esa frontera es el entorno.

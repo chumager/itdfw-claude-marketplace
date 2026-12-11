@@ -58,6 +58,8 @@ Detects framework from vite plugins: `vite:vue2`, `vite:vue`, `vite:react`, etc.
 ```js
 outDir: path.resolve(process.cwd(), "../html")  — always absolute
 ```
+`itdfw build` passes its own `--outDir` (`../.html-next`) and moves the finished build into `../html`; `index.html` goes last.
+A plugin that needs the output folder reads `config.build.outDir`, never `../html`.
 
 ## Customizing Front Config
 

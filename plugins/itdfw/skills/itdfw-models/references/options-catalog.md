@@ -75,7 +75,8 @@ hasFiles]` → **`name`, `title` y `description` son lo que el MENÚ y el admini
 | `tableForm` / `tableSpecs` / `tableFieldsFilter` | Config de las puntas de grilla (tableForm se enchufa post-grilla y opera sobre la selección — ver `_selectable`) |
 | `formSpecs` | `objeto \| función` — specs del form |
 | `sort` | Orden de la grilla cuando el cliente no pide uno: objeto, o `(req) => objeto`. Sin la option no hay sort (orden natural). Si la llave puede repetirse, termina en `_id` (`{creationDate: -1, _id: -1}`); si no, al paginar se repiten o se pierden filas |
-| `cacheFilter` / `uploadNew` / `view` | Ajustes de operación de grilla/vista |
+| `cacheFilter` / `view` | Ajustes de operación de grilla/vista |
+| `uploadNew` | La carga por planilla puede crear documentos; sin ella solo actualiza los que existen. El static `transform(req, row)` convierte cada fila, y 🔴 rechaza una con `throw new HTTPError("motivo", 400)`: la persona la ve en la lista como `ERROR` con ese motivo y el log queda en aviso. Un `Error` pelado o un defecto sale `FATAL` y como error. El motivo se lee en pantalla y en el log: sin datos que haya que esconder |
 | **Nativas Mongoose** (passthrough) | `toJSON` / `toObject` / `autoIndex` — el FW setea defaults sanos si no las declaras |
 
 ## 6. Transitivos de operación — NO son API del modelador
