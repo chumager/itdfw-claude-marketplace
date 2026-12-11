@@ -10,7 +10,7 @@ Components with a single instance, in a project → candidates to move down to c
 
 | When… | Tool |
 |---|---|
-| I do not know which piece solves this | graphify (`find`) |
+| I do not know which piece solves this | `rg` over the code, then Serena (the graph is suspended, `graphify-busqueda`) |
 | I know the component, I will touch it | inventory |
 | I know the file, I want a symbol | Serena → `Read` |
 
