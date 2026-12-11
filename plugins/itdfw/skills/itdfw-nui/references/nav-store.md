@@ -34,7 +34,9 @@ duro, y `setZone({sink, position, class?, style?})` mezcla solo lo que declaras.
 **Base del drawer:** celdas iguales que bajan solas (`repeat(auto-fill, minmax(7rem, 1fr))`; `last` en 5rem para que
 Home, la bandera y el modo oscuro quepan en una fila), con el contenido centrado. `menu` e `inNav` declaran
 `grid-column: 1 / -1; justify-items: stretch` fuera de la barra de arriba, y los atajos se ponen `block` y de tamaño
-normal fuera de ella. Un ítem con `component: "_sep"` pinta `ItdNavSep` (vertical en la barra, horizontal en el drawer y
+normal fuera de ella; ahí un nombre largo se parte en líneas dentro de su botón. En la barra de arriba, los atajos que no
+caben enteros van, en orden, a un desplegable "More" al final de los que sí (mide la fila real: sigue a la ventana, al idioma
+y a los ítems de los plugins). Un ítem con `component: "_sep"` pinta `ItdNavSep` (vertical en la barra, horizontal en el drawer y
 el lateral).
 
 **Otro sink u otro aspecto de uno:** un componente propio por cascada con la misma prop. `App` pinta cada sink
@@ -50,15 +52,16 @@ el lateral).
 | `navItems` | la base: `hamburger` · `logo` · `menu` · `inNav` (`first`), `register` · `auth` · `home` · `user` · `flags` · `dark` (`last`) |
 | `menu` · `setMenu` | `{options, ref, inNav, optionsTranslation, minMatchingChars}`: el select del menú (un `ref` le gana a `options`), las coordenadas con que se traducen sus opciones y desde cuántas letras pregunta un `ref`, y los atajos de las funciones `inNav` que `checkLogin` llena siempre (crudos; `ItdNavShortcuts` los traduce con `interfaceTranslation`). Una fuente nueva viaja con su `optionsTranslation` y su `minMatchingChars`: sin ellos se pinta cruda. Auth limpia `options` e `inNav` |
 | `zones` · `setZone` | el wrapper (`class`, `style`) de cada zona `first`/`center`/`last` de cada sink `nav`/`drawer`/`side`; string, objeto o función del contexto |
-| `drawerOpen` · `setDrawer` | el drawer (`ItdDrawer`): lo abre la hamburguesa; se cierra solo al navegar |
+| `drawerOpen` · `setDrawer` | el drawer (`ItdDrawer`): lo abre la hamburguesa; se cierra solo al navegar, y también al elegir la página en que ya estás |
 
 Los componentes de la base (`ItdNavHamburger`, `ItdNavLogo`, `ItdNavRegister`, `ItdNavAuth`, `ItdNavHome`,
 `ItdNavUser`, `ItdLangFlags`, `ItdDarkSwitch`) se pisan por cascada o se cambian en el ítem.
 
 ## El menú
 
-`ItdMenu` es un receptor puro: un select con filtro que lee `app.menu` (`ref` si hay uno, si no `options`), navega a la
-ruta elegida y se vacía. `checkLogin` enchufa las funciones del usuario en `options` solo si nadie enchufó `options` ni
+`ItdMenu` es un receptor puro: un select que lee `app.menu` (`ref` si hay uno, si no `options`), navega a la
+ruta elegida y se vacía. Con 6 opciones o más, o con `ref`, se puede escribir para filtrar; con menos no, y su texto dice
+"Go to…" en vez de "Search". `checkLogin` enchufa las funciones del usuario en `options` solo si nadie enchufó `options` ni
 `ref` antes. Las coordenadas de traducción de una interfaz: `{context: "Interface", text: "name-{{value}}",
 description: "description-{{value}}"}`. Tiene una sola presentación: otra (un ícono que abre un modal, un atajo de
 teclado) es un componente propio en el ítem `menu`.
