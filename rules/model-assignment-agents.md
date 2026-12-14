@@ -8,7 +8,7 @@ When launching any subagent, pass `model` explicitly: omitting it inherits the m
 | the other leads and reviewers (`core`, `designer`, `documentador`) | Opus 5.5 · medium (core may go up to high per session) |
 | PMOs (plugin or project sessions that own what they program) | Opus 5.5 · medium (the owner converses with them; Sonnet is for sending off to do things, not for discussing) |
 | module and service sessions, and every subagent that operates (implement, scout, search, synthesize, edit) | `"sonnet"` · medium (`high` per call, table below) |
-| 🔴 a design proposal: layout, visual design, a Stitch prompt, a screen critique | `"opus"` (Sonnet is not measured for design: it does not appear in design benchmarks) |
+| 🔴 a design proposal from a brief: layout, visual design, a Stitch prompt, a screen critique | `"opus"` (Opus 5.5 leads Design Arena; Sonnet 5.5 has no measure there). Implementing an already chosen design (a Stitch mockup, a reference image) may go to Sonnet: it is #2 on Image-to-WebDev, close to Opus |
 | trivial/mechanical (lookup, count, format) | `"haiku"` (short window: never long tasks) |
 | **Fable** | **never** |
 
