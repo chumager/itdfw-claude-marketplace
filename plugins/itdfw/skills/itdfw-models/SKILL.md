@@ -296,7 +296,7 @@ Las dos vías de asignación con su detalle y la trampa del 404: [references/aft
 - 🔴 Colgar un efecto externo (emitir, mandar correo, llamar API) de un `post("save")` de **sub-schema** → corre para todos los subdocumentos, y hasta cuando nadie los tocó (§4c).
 - Dudar del modelo / tocar código porque "no aparece" **sin haberlo asignado a un perfil** primero.
 - Implementar login/password/hash/recovery a mano → es clon de User (references/authenticatable.md).
-- Enum en español o snake_case → inglés camelCase, sin excepción.
+- Enum en español o snake_case → inglés camelCase, sin excepción. La única excepción es lo que llega de una API externa: se guarda tal cual viene (es un sink de información), con sus nombres de origen, sin transformarlo para calzar con camel.
 - `String` para teléfono/dirección/email → catálogo de types (`listTypes`).
 - `state`/`status` de negocio como campo editable → bitácora de hechos (references/state-flows.md).
 - Type local (Rut/Cuit) declarado EN el modelo → plugin de tenant (references/conventions.md).
