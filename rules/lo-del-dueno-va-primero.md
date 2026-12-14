@@ -12,6 +12,8 @@ can do: signatures, validations with a provider, accounts, contracts, a TDD he m
 
 - 🔴 The date of a product comes from outside (the customer, the sale), never from the list of what is missing: the
   list is prioritized to fit the date, not the date stretched to fit the list.
+- 🔴 The owner's tasks are the **critical path** of the pipe, with their priority set like any task. A request
+  to a provider left a day or two can expire silently and has to be redone from zero.
 - 🔴 An extension of the date is for fixing what fails in real use, never for adding something new.
 
 Complements `cartera`, `rebanada-1-stopper` and `produccion-vale-mas-que-dev`.
