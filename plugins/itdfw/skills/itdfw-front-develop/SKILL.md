@@ -19,7 +19,7 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 | [data-props.md](references/data-props.md) | `data()` del GI, `localTag`/`localLazy`, `localImport` | Configuras un GI o depuras su tag/evento |
 | [deadlock-initval.md](references/deadlock-initval.md) | `initVal` que depende del hijo muere en silencio | Un componente renderiza y nunca emite |
 | [embedded-and-filter.md](references/embedded-and-filter.md) | `ItdEmbedded`, contexto Filter, `ItdFilter` | Sub-formularios o filtros |
-| [examples.md](references/examples.md) | Código completo por nivel | Necesitas un modelo de nivel 1 a 5 |
+| [examples.md](references/examples.md) | Código por nivel | Necesitas un ejemplo |
 | [front-pattern.md](references/front-pattern.md) | Overrides del front, `defaultX` | Escribes el componente front de un type |
 | [front-pure-receiver.md](references/front-pure-receiver.md) | El shape es del back | Vas a cambiar `component`/`filter` en el front |
 | [gf-direct-extension.md](references/gf-direct-extension.md) | Nivel 5: extender GF, `innerForm` | El valor es un objeto |
