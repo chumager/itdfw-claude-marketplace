@@ -55,3 +55,11 @@ el `post` ya viene vacío para todos).
 ⟹ **No cuelgues de un `post("save")` de sub-schema una acción con efecto externo** (emitir un evento,
 mandar un correo, llamar una API): se dispara para todos los subdocumentos y hasta cuando nadie los tocó.
 Esa acción va donde se sabe QUÉ cambió — la punta o el static que hizo el cambio.
+
+## El `_id` nuevo y los inserts directos
+
+🔴 **Todo `_id` nuevo es un uuid v4 guardado como texto** (raíz, fila de un docArray y embedded; `_id: false` sigue sin id, y un `_id` que declaras tú se respeta). Lo pone el modelo al crear. Un insert directo (`insertOne`/`insertMany` desde una semilla, un script o mongosh) no pasa por ahí y recibe un ObjectId, que se adivina: lleva `_id: crypto.randomUUID()`. Los registros anteriores conservan su ObjectId, así que las dos formas conviven: una referencia se declara con type `Uuid` (nunca `ObjectId`), dos ids se comparan como texto (`String(a) === String(b)`, no `.equals`), y el `_id` no dice fecha ni orden. Para "el último", `sort({creationDate: -1})`.
+
+## Los `$locals` que manda el cliente
+
+🔴 **Los `$locals` que manda el cliente son entrada no confiable.** El CRUD genérico (`FWcreate`/`FWupdate`) los aplica al documento con `setLocalsFromObj`. Es un canal de diseño, para que el front le pase datos de paso a los hooks, y no se recorta. Pero un `$local` del cliente vale lo mismo que un campo que manda: **ninguna decisión de seguridad se toma por él**. Una marca interna del back ("esto lo escribió el back") va por un canal que el cliente no alcanza, como un `Symbol` del módulo puesto en el documento.

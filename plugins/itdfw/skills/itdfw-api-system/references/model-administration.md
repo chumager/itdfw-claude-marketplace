@@ -2,6 +2,19 @@
 
 Contrato declarativo back↔front para administrar entidades (CRUD + listado paginado + form de detalle). Documenta las puntas del contrato, qué espera el front, cómo extenderlo o emularlo. **El front no sabe ni le importa cómo el back honra las puntas** — solo que el shape se respete.
 
+## Qué sección leer
+
+| Necesitas… | Sección del reference |
+|---|---|
+| saber qué puntas pide cada componente (`tableFields`, `formFilter`, `tableData`, `form<Type>`, `formData`…) | §Las puntas del contrato |
+| filtrar `tableData` (🔴 `filter[campo]=valor`; un `?campo=` pelado se ignora y responde TODO) | §Las puntas del contrato |
+| entender por qué el Form manda POST o PUT, o de dónde sale el `id` | §setRoute |
+| declarar espejos GET con `req.changeMethod` | §req.changeMethod |
+| que un valor no viaje al front, o por qué "guardé y no pasó nada" | §Filtro de emisión (`send` vs `hidden`) |
+| honrar el contrato sin Mongoose o sin modelo (DB externa, `myProfile`) | §3 modos · §Patrón model-virtual |
+| extender View/Form, o devolver un ref desde un method | §Extender View y Form · §Patrón `toRef` |
+| la lista de pasos para un modelo administrable nuevo | §Checklist |
+
 ## Vista vs Form — contrato cerrado vs abierto
 
 | Componente | Tipo | Contrato |

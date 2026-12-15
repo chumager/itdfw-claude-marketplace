@@ -14,14 +14,14 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 | [cascade-inheritance.md](references/cascade-inheritance.md) | Extender con `localImport`, named-export-setup | Un componente extiende otro que se puede pisar |
 | [checklist.md](references/checklist.md) | Pasos para un input nuevo | Construyes un componente desde cero |
 | [content-wrapper.md](references/content-wrapper.md) | Shell: título, ayuda (`getHelp`), `$route.meta` | Tocas el shell |
-| [controllers.md](references/controllers.md) | `controller` vs `generalController` | Cross-field o cambiar un input sin componente custom |
+| [controllers.md](references/controllers.md) | `controller`, `generalController`, `runsControllers` | Cross-field, filas de una tabla, o un form que solo valida |
 | [core-rules-detail.md](references/core-rules-detail.md) | Las reglas core completas | Una regla necesita su detalle |
 | [data-props.md](references/data-props.md) | `data()` del GI, `localTag`/`localLazy`, `localImport` | Configuras un GI o depuras su tag/evento |
 | [deadlock-initval.md](references/deadlock-initval.md) | `initVal` que depende del hijo muere en silencio | Un componente renderiza y nunca emite |
 | [embedded-and-filter.md](references/embedded-and-filter.md) | `ItdEmbedded`, contexto Filter, `ItdFilter` | Sub-formularios o filtros |
 | [examples.md](references/examples.md) | Código completo por nivel | Necesitas un modelo de nivel 1 a 5 |
 | [front-pattern.md](references/front-pattern.md) | Overrides del front, `defaultX` | Escribes el componente front de un type |
-| [front-pure-receiver.md](references/front-pure-receiver.md) | El front no transforma el shape del back | Vas a cambiar `component`/`filter` en el front |
+| [front-pure-receiver.md](references/front-pure-receiver.md) | El shape es del back | Vas a cambiar `component`/`filter` en el front |
 | [gf-direct-extension.md](references/gf-direct-extension.md) | Nivel 5: extender GF, `innerForm` | El valor es un objeto |
 | [http-error-traps.md](references/http-error-traps.md) | Traps de status del `$http`, `noError`, body del 400 | Depuras un error HTTP |
 | [itd-file.md](references/itd-file.md) | `ItdFile`: modos, preview, modal NUI | Antes de construir archivos/preview/descarga |
@@ -29,27 +29,27 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 | [layout-columns.md](references/layout-columns.md) | `colWidth`, `cols`, `fit` | Ajustas anchos o spans |
 | [lazy-formatters.md](references/lazy-formatters.md) | `lazy` en formateadores, cómo probarlos | Escribes un formateador o el cursor salta |
 | [loaders.md](references/loaders.md) | `addLoader`, cuándo crear uno | Creas o depuras un loader |
-| [local-pascal-pattern.md](references/local-pascal-pattern.md) | Patrón `localX` | Transformas una prop |
+| [local-pascal-pattern.md](references/local-pascal-pattern.md) | `localX` | Transformas una prop |
 | [migration-workflow.md](references/migration-workflow.md) | Migrar `.vue` a JSX | Migras un componente |
 | [mixins-model-context.md](references/mixins-model-context.md) | `modelTransitivity`/`contextTypeTransitivity`, `hasFormBus` | `model`/`contextType` llegan inyectados |
 | [nested-wrappers.md](references/nested-wrappers.md) | Collapse/drawer por `nested`, `parentName` | Campos embedded/docArray/ref-en-filter |
 | [over-render.md](references/over-render.md) | Flujo lineal del render | Pisas `renderInput` o ves renders en cascada |
 | [override-chain.md](references/override-chain.md) | No romper la herencia al override | Antes de pisar un método heredable |
 | [render-methods.md](references/render-methods.md) | `renderInput/View/Detail…`, `rootTag`, celda de grilla, `copy`/`copyInput` | Personalizas cómo se pinta por viewType |
-| [setup-lazy-async.md](references/setup-lazy-async.md) | `setup` vs Options, sin dato-on-create, `formBus.getValue` | Escribes setup/created o lees otros campos |
+| [setup-lazy-async.md](references/setup-lazy-async.md) | `setup` vs Options, `formBus.getValue` | Escribes setup/created o lees otros campos |
 | [slot-or-render.md](references/slot-or-render.md) | Mixin `slotOrRender` | Expones o consumes slots |
 | [tag-subcomponent.md](references/tag-subcomponent.md) | Nivel 6: subcomponente como `this.tag` | Un widget custom |
 | [timeframe-postmortem.md](references/timeframe-postmortem.md) | Errores al armar un composite | Antes de uno nuevo |
 | [translation-front.md](references/translation-front.md) | `rt`/`t`/`useTranslation`, coordenadas, cómo probar | Traduces textos u opciones |
 | [validate-self.md](references/validate-self.md) | validateSelf, `addCast`, carriles, `validate:false` | Agregas o depuras una validación |
-| [value-pipeline.md](references/value-pipeline.md) | Flujo de valores sellado, carriles, `renderGI` | Tocas valor, formato o emisión |
+| [value-pipeline.md](references/value-pipeline.md) | Flujo de valores, `renderGI` | Tocas valor, formato o emisión |
 | [viewtype-contract.md](references/viewtype-contract.md) | `data.viewTypes` y `support(cap, silent)` | Condicionas por viewType |
-| [vo-gi-contract.md](references/vo-gi-contract.md) | Contrato VO-GI, pseudoDoc, wrapper del VO | Enchufas un Value Object a un GI |
+| [vo-gi-contract.md](references/vo-gi-contract.md) | pseudoDoc, wrapper del VO | Enchufas un Value Object a un GI |
 
 Este archivo es el **índice**: cada regla en corto con su link.
 
 > **Autenticación de modelos** (`modelAuth`/`modelOption` del store, `meta.redirect`): vive en el back → skill
-> **`itdfw-api-system`**, "Autenticación de un modelo nuevo". 🔴 **Red flag**: una vista que hace `push("/auth")`,
+> **`itdfw-api-system`**, "Autenticación y registro". 🔴 **Red flag**: una vista que hace `push("/auth")`,
 > arma un `?redirect=` o guarda un "siguiente" en `sessionStorage` → **PARA**. La vista declara su modelo
 > (`auth/setAuthMode`) y llama a sus puntas: el 401 abre el login sobre la misma URL y reintenta. Las puertas de
 > `AuthRoutes` son entradas deliberadas, no esto.

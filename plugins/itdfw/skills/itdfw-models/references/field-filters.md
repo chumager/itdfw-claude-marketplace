@@ -30,3 +30,7 @@ es `"between"`.
 A nivel de **options del schema** (2 más, raras): `cacheFilter:true` cachea el form de filtro
 (modelos con filtro pesado y estable); `tableFieldsFilter: (req, inputs)=>inputs` post-filtra los
 campos de la grilla por request. Todo esto lo consume el static `formFilter`.
+
+## Resumen de la familia
+
+**Familia `filterXXX` — overrides del campo SOLO en contexto filtro**: `filterType`, `filterComponent`, `filterDefault` (valor o `(req)=>val`), `filterName`, `filterTag` y `betweenType` (con `filter:"between"`, el operador del rango). 🔴 Un `ref` en el filtro se expande al FORM del modelo referenciado (Embedded en un drawer) salvo **`onlyRef: true`**, que lo deja como select typeahead sobre `getRef`. 🔴 **La multiselección del filtro se DERIVA, no se declara** (referencias y arreglos llevan `multiple: true`); el único valor de `filter` que altera la forma del input es `"between"`. Opciones de schema, raras: `cacheFilter`, `tableFieldsFilter`. Tabla completa y casos: [references/field-filters.md](field-filters.md).

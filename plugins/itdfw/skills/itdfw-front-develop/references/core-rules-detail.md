@@ -86,7 +86,7 @@
 
 ## `contextType`, `hasFormBus` y los buses
 
-- **🔴 `contextType` + `hasFormBus`** (buses SOLO dentro de un form) — usa el computed SSoT `hasFormBus` (doble trap viewType + localContextType) para CUALQUIER condicional de bus, nunca `mode === "input"`. 🔴 **Los 3 buses (`root`/`parent`/`form`) son TRANSITIVOS por provide**: un GF los recastea (pasa los que tiene; si no los pisa, los hereda) y el GI recibe el provide generado → **si hay `formBus`, SIEMPRE hay `rootBus`/`parentBus`**. ⟹ un dato que vive en el ROOT (ej. `_currency`) se lee del **`rootBus`**, NUNCA del `formBus`: en un **embedded** (que es un GF con formBus PROPIO) el `formBus` local no tiene ese dato. (arrayForm no-GF "funcionaba" de casualidad: su formBus ES el del root.) Aplica al suscribir/usar formBus/rootBus. [mixins-model-context.md](references/mixins-model-context.md).
+- **🔴 `contextType` + `hasFormBus`** (buses SOLO dentro de un form) — usa el computed SSoT `hasFormBus` (doble trap viewType + localContextType) para CUALQUIER condicional de bus, nunca `mode === "input"`. 🔴 **Los 3 buses (`root`/`parent`/`form`) son TRANSITIVOS por provide**: un GF los recastea (pasa los que tiene; si no los pisa, los hereda) y el GI recibe el provide generado → **si hay `formBus`, SIEMPRE hay `rootBus`/`parentBus`**. ⟹ un dato que vive en el ROOT (ej. `_currency`) se lee del **`rootBus`**, NUNCA del `formBus`: en un **embedded** (que es un GF con formBus PROPIO) el `formBus` local no tiene ese dato. (arrayForm no-GF "funcionaba" de casualidad: su formBus ES el del root.) Aplica al suscribir/usar formBus/rootBus. [mixins-model-context.md](mixins-model-context.md).
 
 ## Quien extiende una base de `lib/` la carga con `applyLoaders`
 
@@ -124,15 +124,15 @@ Canon: `localCurrency`, `ItdQuotes`.
 
 ## `contextType`, `hasFormBus` (texto del índice)
 
-**🔴 `contextType` + `hasFormBus`** (buses SOLO dentro de un form): usa el computed `hasFormBus` para CUALQUIER condicional de bus, nunca `mode === "input"`. Los 3 buses (`root`/`parent`/`form`) son **transitivos**: si hay `formBus` siempre hay `rootBus`/`parentBus`; un dato del ROOT (ej. `_currency`) se lee del **`rootBus`**, nunca del `formBus` (en un embedded, que es un GF con formBus PROPIO, el local no lo tiene). [mixins-model-context.md](references/mixins-model-context.md); detalle: [references/core-rules-detail.md](references/core-rules-detail.md) §buses.
+**🔴 `contextType` + `hasFormBus`** (buses SOLO dentro de un form): usa el computed `hasFormBus` para CUALQUIER condicional de bus, nunca `mode === "input"`. Los 3 buses (`root`/`parent`/`form`) son **transitivos**: si hay `formBus` siempre hay `rootBus`/`parentBus`; un dato del ROOT (ej. `_currency`) se lee del **`rootBus`**, nunca del `formBus` (en un embedded, que es un GF con formBus PROPIO, el local no lo tiene). [mixins-model-context.md](mixins-model-context.md); detalle: [references/core-rules-detail.md](core-rules-detail.md) §buses.
 
 ## Contrato VO↔GI (texto del índice)
 
-**🔴 Contrato VO↔GI** — si el campo tiene un Value Object, se ENCHUFA (`data.VO` + pseudoDoc `this.doc`) y el GI delega los hooks espejo 1:1 con fallback nativo + warn onDev. 🔴 Hooks de clase SOLO SIN externalidades (los valores deben existir REALMENTE en doc y GI — `_currency` sí; `locale`/`mask` JAMÁS: son del USUARIO, nunca se parchan al pseudoDoc); externalidades → **WRAPPER del VO** en el componente (`class extends VO` + `setLocale(vm.staticLocale)` — snapshot PLANO, nunca el getter reactivo: getter-tubo). SSoT del flujo = VSR (nada de revertir display). La herencia por similitud MUERE cuando el VO suple la implementación. [vo-gi-contract.md](references/vo-gi-contract.md).
+**🔴 Contrato VO↔GI** — si el campo tiene un Value Object, se ENCHUFA (`data.VO` + pseudoDoc `this.doc`) y el GI delega los hooks espejo 1:1 con fallback nativo + warn onDev. 🔴 Hooks de clase SOLO SIN externalidades (los valores deben existir REALMENTE en doc y GI — `_currency` sí; `locale`/`mask` JAMÁS: son del USUARIO, nunca se parchan al pseudoDoc); externalidades → **WRAPPER del VO** en el componente (`class extends VO` + `setLocale(vm.staticLocale)` — snapshot PLANO, nunca el getter reactivo: getter-tubo). SSoT del flujo = VSR (nada de revertir display). La herencia por similitud MUERE cuando el VO suple la implementación. [vo-gi-contract.md](vo-gi-contract.md).
 
 ## Contrato de capacidades por viewType (texto del índice)
 
-**🔴 Contrato de capacidades por viewType (`support`)** — la tabla `data.viewTypes` (keys homologadas 1:1 a la punta: validateSelf/assignVSR/formBus) es la SSoT de qué puede hacer cada modo. LA PUNTA discierne (`support(cap, silent?)`: forma rota EXPLOTA siempre; capability false → false + weeo default); el CONSUMER llama PELADO — NUNCA `if (viewType === ...)` en un componente (whitelist ad-hoc = invariante replicado). [viewtype-contract.md](references/viewtype-contract.md).
+**🔴 Contrato de capacidades por viewType (`support`)** — la tabla `data.viewTypes` (keys homologadas 1:1 a la punta: validateSelf/assignVSR/formBus) es la SSoT de qué puede hacer cada modo. LA PUNTA discierne (`support(cap, silent?)`: forma rota EXPLOTA siempre; capability false → false + weeo default); el CONSUMER llama PELADO — NUNCA `if (viewType === ...)` en un componente (whitelist ad-hoc = invariante replicado). [viewtype-contract.md](viewtype-contract.md).
 
 ## En el front, la ubicación es la declaración
 

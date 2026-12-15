@@ -25,7 +25,7 @@ sino EN LA SALIDA — `defaultEmitter(v) { return this.formatter(v) }` — el da
 La composición con la cadena reactiva completa produce la UX perfecta SOLA: (1) tipeas libre (display
 raw, lazy no formatea el VSV); (2) el emitter sube el canónico (espacios trailing → trim → MISMO valor
 canónico); (3) la re-bajada es el ECO de mi propia emisión → el corte de eco del watcher EV
-(`isEqual(this.emitter(val), this.validateSelfRaw)` — [value-pipeline.md](references/value-pipeline.md))
+(`isEqual(this.emitter(val), this.validateSelfRaw)` — [value-pipeline.md](value-pipeline.md))
 la corta ANTES de tocar VSV → tu display intacto y CERO over-render; (4) solo cuando el canónico CAMBIA el watcher pisa y el display
 converge al formato. Resultado: **display "eventualmente canónico"** — data SIEMPRE consistente,
 cambios de display solo cuando es necesario, cursor sano. Aplica igual en componente puro (formatter

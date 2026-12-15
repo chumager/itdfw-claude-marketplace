@@ -7,14 +7,14 @@ description: Use when configuring an ITDFW deploy or a site within it — adding
 
 ## Referencias
 
-| Referencia | Qué trae | Léela cuando |
-|---|---|---|
-| [fast-response.md](references/fast-response.md) | `fastResponse` (respuestas HTTP antes de la app, sobre el `req` crudo): Open Graph en una SPA, `req.db` disponible, getters del `req` para URLs absolutas | necesitas previews al compartir links (og:meta; para una punta con ruta de front, mejor el plugin `share`: atributo `share` en la punta + su middleware en `middlewares`), respuestas de bajo nivel sin rutas, o armar URLs absolutas |
-| [keys-catalog.md](references/keys-catalog.md) | Inventario de llaves que el FW lee del `.itdfw.js`, por área (servidor, BD, sesión, correo, licencia, operación), `Procs`, `bodyParser` y llaves obligatorias | buscas si existe una llave de config, qué hace, o cuáles son obligatorias |
+| Referencia | Léela cuando |
+|---|---|
+| [keys-catalog.md](references/keys-catalog.md) | buscas si existe una llave de config, qué hace, o cuáles son obligatorias |
+| [fast-response.md](references/fast-response.md) | necesitas una respuesta HTTP antes de la app, el `og:` de un link compartido, o armar URLs absolutas |
+| [levels-and-isolation.md](references/levels-and-isolation.md) | dudas por qué algo va en un nivel o en un archivo, por qué un plugin se importa y no se nombra, o cómo aislar tenants |
 
-Un **deploy** de ITDFW es un proceso que sirve uno o más **sites**. Todo lo que ese proceso necesita
-para arrancar sale de un archivo de configuración; lo que cada site necesita para diferenciarse sale de
-su propia carpeta. Este skill cubre eso.
+Un **deploy** es un proceso que sirve uno o más **sites**. Lo que el proceso necesita para arrancar sale de un archivo de
+configuración; lo que diferencia a cada site sale de su propia carpeta.
 
 ## 1. 🔴 Los DOS niveles, y el criterio para elegir
 
@@ -30,32 +30,15 @@ Hay dos lugares donde vive configuración, y **la pregunta que decide no es de c
 | Alcance | por deploy / por site | por zona (multitenant), con `level` de permiso |
 | Se aplica | al arrancar el proceso | **en caliente** (PubSub invalida `pool.Config`) |
 
-**Los dos ejemplos que fijan el criterio:**
+- **`Zones` va en el archivo**: es estructural, define cómo se filtran todas las queries. 🔴 Apagarlo en un deploy mono-zona es
+  `Zones: {zoneOptions: false}`, **no** `Zones: false` (queda con los valores por omisión).
+- **`Currency` va en el nivel 2**: el deploy arranca sin saber su moneda. Un plugin que necesita config del usuario registra su
+  `configDefinition`.
+- 🔴 **Una Config CRÍTICA se registra con `level` bajo (≤ 100)**: `setConfigDefinition(name, schema, {level: 0})`. Crítica: api keys,
+  credenciales, cuentas bancarias, secretos de firma. Sin `level` queda en 10000 y la ve cualquiera con lectura sobre Config; `send: false`
+  **no** la protege. Se prueba con dos usuarios: el de level 0 la ve y la edita; al de level 100 no le aparece ni la puede modificar.
 
-- **`Zones`** → va en el **archivo**. Es un plugin **estructural**: define cómo se filtran las queries de
-  todo el sistema. Si no está desde el arranque, no tiene cómo polutar el sistema de queries — llega tarde.
-  🔴 **Apagarlo en un deploy mono-zona NO es `Zones: false`**: el motor hace `pluginOptions[name] || undefined`,
-  así que `false` se vuelve "sin options" y el plugin (GLOBAL) corre con defaults. La perilla está adentro del
-  plugin: `Zones: {zoneOptions: false}` → `zones.js` retorna antes de tocar el schema.
-- **`Currency`** → va en el **nivel 2**. Un deploy arranca perfectamente sin saber su moneda; la necesita
-  recién cuando alguien opera plata. Por eso un deploy que opera plata tiene su configuración de moneda **y no está en
-  el yaml**: subió a nivel 2, con su `configDefinition`.
-
-🔴 **El nivel 2 no es "el otro lugar donde poner cosas"**: es parte del flujo de operación del sistema —
-cómo cada pieza declara sus propias necesidades. Un plugin que necesita config del usuario registra su
-`configDefinition` y listo; no ensucia el archivo de arranque de nadie.
-
-🔴 **Una Config CRÍTICA se registra con `level` bajo, de preferencia <= 100**: `setConfigDefinition(name, schema,
-{level: 0})`. Crítica es todo lo que permitiría mal uso de la plataforma a un admin: api keys, credenciales de validadores
-externos, cuentas bancarias o de pago, secretos de firma. Un admin no es el dueño: darle eso es darle al cajero acceso
-a las cámaras del local. El `level` decide quién la ve y quién la edita; `send: false` dentro de la definición **no**
-la protege. Sin `level` queda en 10000 y la ve cualquiera con lectura sobre Config. El documento copia el `level` (y
-`private`) de la definición en cada guardado: cambiar la definición se aplica en el próximo guardado del documento.
-Quién ve una config son tres capas que se cruzan (AAA del perfil, `level` y `canOverride`): tabla en `itdfw-models`
-→ [config-driven.md](../itdfw-models/references/config-driven.md). Se prueba en dos tiempos: con el
-usuario en level 0 se ve y se edita; con level 100 no aparece en `tableData` ni se puede modificar.
-
-⟹ Si te ves agregando al archivo algo que el servicio no necesita para levantarse, va en nivel 2.
+Detalle: [references/levels-and-isolation.md](references/levels-and-isolation.md).
 
 ## 2. El archivo de configuración — cuál se usa
 
@@ -123,22 +106,9 @@ el admin pueda configurar un site desde `/etc`, no para autorizarlo.
 
 ### Por qué `.itdfw.js` es JS (y por qué eso importa)
 
-**Primero: porque ahí va CÓDIGO.** No es un archivo de valores con otra sintaxis — permite calcular,
-condicionar y declarar funciones (ver `fastResponse` más abajo). Puede exportar un objeto o una función
-(async incluida, si necesita resolver algo antes de entregar la config).
-
-**Segundo: por la RESOLUCIÓN de los plugins.** Se declaran como **módulos importados**, no como nombres:
-
-```js
-// <documentRoot>/DEFAULT/.itdfw.js
-import Config from "@chumager/itdfw-plugin-config";
-import Chile from "@chumager/itdfw-plugin-chile";
-import Financial from "@chumager/itdfw-plugin-financial";
-
-export default {
-  plugins: [Config, Financial, Chile()]   // Chile() = plugin parametrizable
-};
-```
+Porque ahí va CÓDIGO (exporta un objeto o una función, async incluida), y porque los plugins se declaran como **módulos importados, no
+como nombres**: `import Chile from "@chumager/itdfw-plugin-chile"` y `plugins: [Chile()]`. 🔴 Un nombre en texto no se puede resolver: al
+consumidor le llega el merge ya hecho, sin saber de qué carpeta vino. Por eso los plugins no van en el yaml de `/etc`.
 
 ### 🔴 Qué va en `.itdfw.js` y qué va en `/etc`: lo INHERENTE al site vs lo del AMBIENTE
 
@@ -151,23 +121,8 @@ llave es del ambiente y va en `/etc`. Un `devHost` en el `.itdfw.js` obliga a ed
 además **le gana** al yaml (el `.itdfw.js` del site manda), así que el admin no lo puede corregir desde `/etc`. Se
 puede escribir ahí, pero está mal.
 
-🔴 **Un secreto que es la IDENTIDAD del site** (el par VAPID del push, la llave de firma de sus tokens) es igual en
-toda máquina donde corra el site: por la prueba de arriba no es del ambiente. Dónde va lo decide **cada deployer**:
-en el `.itdfw.js` viaja con el site (menos configuración de máquinas, pero lo ve todo el que tenga el git o el tar);
-en `/etc` no queda en el repo (pero hay que copiarlo a cada máquina). El plugin lo lee con `configGet` y anda en los
-dos lugares; no se le impone uno.
-
-🔴 **Un nombre en texto no se puede resolver, y no es un problema de sintaxis.** Al consumidor le llega el
-**merge ya hecho** — perdió de qué archivo vino cada entrada. Entonces `"mi-plugin"` ¿contra qué
-`node_modules` se resuelve? Ni el `DEFAULT/` ni la carpeta del site están en el scope de importación de
-quien recibe la config. La referencia queda huérfana.
-
-Con un import, **la resolución ocurre donde se declara**: el `.itdfw.js` de DEFAULT resuelve contra su
-propio contexto, el del site contra el suyo, y al merge llega un objeto ya resuelto. El import se lleva su
-contexto consigo; el string lo pierde justo en el merge.
-
-⟹ Y peor con el yaml de `/etc`: está **fuera del `documentRoot`**, así que desde ahí no hay contexto de
-resolución posible. Por eso los plugins se declaran en el `.itdfw.js`, no en el archivo central.
+🔴 **Un secreto que es la IDENTIDAD del site** (el par VAPID, la llave de firma de sus tokens) es igual en toda máquina. Dónde va lo decide
+**cada deployer**: en el `.itdfw.js` lo ve quien tenga el git; en `/etc` hay que copiarlo a cada máquina. El plugin lo lee con `configGet`.
 
 ### Dos perillas de corte
 
@@ -231,16 +186,15 @@ Hoy esa llave solo la leen el aviso del back y esos dos controles: no abre ni ci
 ### 🔴 Back office y front de cliente: dos sites, siempre
 
 Un producto con front de cliente se arma con **dos sites**: el front de cliente y el back office. Comparten la misma
-base (la configuración estándar de BD), los mismos modelos y DEFAULT. El front se configura con su vista; el back
-office queda con la vista por omisión del FW. Si alguna vez hay que separar los logins, se enchufan por ruta directa
+base (la configuración estándar de BD), los mismos modelos y DEFAULT. Si alguna vez hay que separar los logins, se enchufan por ruta directa
 en el `router.js` del site.
 
 - Nunca la oficina del dueño dentro del site del cliente: la pintura base es distinta (el front tiene identidad, el
   back office es el FW) y se decide por site.
 - La llave `kind` del site lo declara (`"backoffice"` por omisión, `"customer"` para el front de cliente) y de ella
-  sale, por ejemplo, el default de `darkMode`. Detalle: `libs/itdfw-site-vue-core/TDD-dark-opt-in.md`.
+  sale, por ejemplo, el default de `darkMode`. Skill `itdfw-nui`.
 
-## 6. Agregar un site a un deploy existente
+## 7. Agregar un site a un deploy existente
 
 ### 🔴 El nombre de la carpeta ES el hostname
 
@@ -284,14 +238,11 @@ propia no es opcional.
 
 ⚠️ El usuario de la base tiene que tener permiso sobre la BD nueva; eso se resuelve en el motor, no acá.
 
-🔴 **Así se aíslan los tenants de un SaaS: una BD por tenant, no zones**. Misma réplica, una
-base por tenant, cada una con **su propio usuario de Mongo**, con permiso solo sobre su base. Un usuario administrador
-del cluster crea esos usuarios, y ningún site usa el usuario de poder total. Así nadie ve ni entra a otra base, y lo
-que un tenant haga en la suya solo alcanza sus datos. Zones (varios tenants en una misma BD) es para el servicio que
-necesita una vista sobre todos los tenants a la vez; se decide por servicio y va apagado por omisión (`Zones:
-{zoneOptions: false}`, arriba). Superficie de ataque completa: skill `tdd-narrativo` §2g.
+🔴 **Así se aíslan los tenants de un SaaS: una BD por tenant, no zones**, cada una con **su propio usuario de Mongo** y permiso solo
+sobre su base. Zones (varios tenants en una BD) es para el servicio que necesita ver todos los tenants a la vez. Detalle:
+[references/levels-and-isolation.md](references/levels-and-isolation.md).
 
-## 7. 🔴 Dónde termina este skill
+## 8. 🔴 Dónde termina este skill
 
 El FW provee `Hosts`, `Port` y `Protocol`. **Ahí termina su responsabilidad.**
 
@@ -320,4 +271,3 @@ tenga esa pega, no se inventa acá.
 | **`itdfw-fwplugin`** | qué es un plugin de los que van en `plugins` |
 | **`itdfw-front-app`** | el CLI del front (`-c`/`-C`, `devHost`) y la cascada del front |
 | **`itdfw-models`** | dónde vive un modelo según `documentRoot` (DEFAULT vs site) |
-

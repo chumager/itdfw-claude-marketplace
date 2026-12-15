@@ -89,3 +89,11 @@ route: {component: "baseModel", props: {model: "PlanExercise"}, children: [
   {path: "Update/:id/:mode?", component: "Form", meta: {method: "PUT",  type: "Update"}}
 ]}
 ```
+
+## 🔴 Premisa: puntas dinámicas con ORIGEN en el back
+
+El front es **receptor puro** de las puntas dinámicas. "**Qué pido**" lo determina `contextType` (Create/Update/Register/Profile/View); "**cómo lo pido/envío**" lo determina `method` (POST/PUT). AMBOS viajan del back al front vía la ruta (`setRoute` → `route.props.{contextType, method}`). El front NUNCA deriva ni decide esto — es la hermana de "front pure receiver" (que aplica al *shape* de inputs) pero para las *puntas*.
+
+**🔴 Red flag** ("enanito del bosque"): si un componente front **mapea o deriva** el verbo o el tipo — ej. `methodMap = {Create:"post", Update:"put"}` indexado por `contextType` — es un **parche que usurpa la decisión del back**. Fix: borrar el mapeo, leer de la ruta (`route.props.method`). Caso real 2026-05-30: methodMap en `views/Form.jsx` (combinado con firma posicional de `setForm`) → submit mandaba siempre POST, sin datos → CRUD roto.
+
+**Único contrato INVERSO** (front→back): el front puede pedir **SWR sobre una mutación** (cache GET respetando permisos del verbo real). El back provee **puntas GET espejo** (ver `req.changeMethod` en "Administración de Modelos") y el front se compromete a mandar **TODO por QS, nunca body** (body en GET rompe el contrato HTTP W3C).

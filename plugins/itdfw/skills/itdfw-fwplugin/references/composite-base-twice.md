@@ -5,7 +5,7 @@
 | Con dos hijos de la misma base, la base entra DOS veces | Qué pasa |
 |---|---|
 | back | **no deduplica**: todo lo que la base registra se registra dos veces, y lo que no tolera la repetición tumba el arranque |
-| `setConfigDefinition(name, schema, level, canOverride)` | lanza `redefining X is not allowed` si la primera fue sin `canOverride` ⟹ **la base registra su Config con `canOverride: true`** |
+| `setConfigDefinition(name, schema, {level, canOverride})` | lanza `redefining X is not allowed` si la primera fue sin `canOverride` ⟹ **la base registra su Config con `canOverride: true`** |
 | `libs`, `API`, un NAMED reaplicado | sobreviven la repetición |
 | front | sí deduplica: la carpeta de framework de la base entra con el mismo nombre y una inyección suya se pinta una vez |
 
