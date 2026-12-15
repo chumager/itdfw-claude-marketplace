@@ -52,6 +52,7 @@ directas bindeadas al `this` del componente** evitan todo eso.
 | `changeOptions` | Overlay por VALOR de este input sobre otros campos (hidden/required/options...) — cache+overlay, revalida post-inputUpdate |
 | `setDisabled` | Azúcar sobre changeOptions: `{CLP: ["porcentaje"]}` → disabled condicionado por valor |
 | `calc` | Valores calculados cross-field |
+| `Percentage` | Agrega un input de porcentaje antes del campo y lo mantiene como esa parte de otro (`from`). En la fila de una tabla el porcentaje no tiene columna, pero el campo sigue a su base |
 | `configValue` | (generalController) el value de Config cambia de COMPONENTE según la definición del name elegido |
 | `getEndpointValue` | Trae el valor desde una punta |
 
@@ -69,6 +70,12 @@ NUI 7.15.0 cada fila tiene su propio form, como `SubdocRow` del core, y la grill
 | `cellUpdate` de `ItdGrid` | recibe la fila como cuarto argumento: en la página 2 o más, el índice solo apunta a otra fila |
 
 Una tabla dentro de una fila de otra tabla guarda lo que se escribe en ella, igual que el primer nivel.
+
+- **Un form que solo valida** declara `runsControllers: false` en su `data()`: ni sus inputs ni los de sus subforms cablean
+  controllers. Sin eso, un form oculto con los mismos campos corre cada controller otra vez.
+- **Un guardado rechazado por errores** se anuncia como `saveRefused`, con el árbol de errores, en el bus del form. Un
+  campo con filas que pueden no estar a la vista lo oye con `this.rootBusOn("saveRefused", …)`; así `ItdArrayForm` se
+  va a la página de la primera fila con error.
 
 ## Red flags
 

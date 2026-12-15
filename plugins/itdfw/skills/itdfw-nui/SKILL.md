@@ -156,6 +156,10 @@ toca seguido (cartas, favoritos) va abajo, no arriba. El oscuro lo decide el sit
 gana; sin él, un site `kind: "customer"` queda en claro (sin selector) y uno sin `kind` cuenta como back office (con
 oscuro y selector). Un front de cliente declara `kind: "customer"`, y el oscuro se diseña y se mide solo donde existe.
 
+La pieza que pinta cada botón de esa barra es `ItdBottomTab`. `show`: `"both"` (omisión), `"icon"` (el nombre queda en
+`aria-label`; sin ícono muestra el nombre) o `"text"`. `busy`: un spinner en lugar del ícono mientras se hace lo que el
+toque pidió; lo prende el padre, que tiene que dejar pintar un cuadro antes de partir el trabajo pesado.
+
 El ejemplo completo, la tabla del store, las celdas, la base del drawer y las opciones con descripción:
 [references/nav-store.md](references/nav-store.md).
 
