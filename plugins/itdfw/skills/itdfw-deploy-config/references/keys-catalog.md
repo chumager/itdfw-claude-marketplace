@@ -35,7 +35,7 @@ declarado (`localhost`) siempre la recibe solo para él.
 
 **`head`** — `{title, description, image}`: el título y la tarjeta del link de la portada (`/`). El build los escribe en el
 `index.html`: `<title>`, `description` y las etiquetas `og:` y `twitter:`. `image` puede ser relativa (`/card.jpg`, en
-`public/`): sale absoluta con el origen público del site (`Protocol`, host y puerto con que se compila). Sin un campo,
+`public/`): sale absoluta con el origen público del site (`VUE_APP_PROTOCOL`, `VUE_APP_HOST` y `VUE_APP_PORT`; sin ellas, el protocolo, `devHost` y el puerto de dev). Sin un campo,
 faltan solo sus etiquetas; sin la clave, el `index.html` sale igual. Las demás páginas van con el plugin `share`.
 
 **`manifest`** — el manifest de la app instalable (PWA) del site; `lang` sale de `Locale` si no lo trae.
