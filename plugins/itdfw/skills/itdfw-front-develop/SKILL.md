@@ -7,47 +7,46 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 
 ## Referencias
 
-| Referencia | Qué trae | Léela cuando |
+| Referencia | Trae | Léela cuando |
 |---|---|---|
-| [anti-patterns.md](references/anti-patterns.md) | Tabla WRONG/RIGHT de errores típicos | Antes de escribir o revisar un componente |
+| [anti-patterns.md](references/anti-patterns.md) | Errores típicos | Antes de escribir o revisar uno |
 | [back-end.md](references/back-end.md) | Defaults por type del back y `toInput.js` hasta el front | Un atributo no llega al front |
-| [cascade-inheritance.md](references/cascade-inheritance.md) | Extender otro componente con `localImport`, named-export-setup | Un componente extiende otro que se puede pisar |
-| [checklist.md](references/checklist.md) | Pasos para un input nuevo: type, back, core, front, validator | Construyes un componente desde cero |
-| [content-wrapper.md](references/content-wrapper.md) | Shell: título, descripción, ayuda (`getHelp`), `$route.meta` | Tocas el shell, el título o la ayuda por ruta |
+| [cascade-inheritance.md](references/cascade-inheritance.md) | Extender con `localImport`, named-export-setup | Un componente extiende otro que se puede pisar |
+| [checklist.md](references/checklist.md) | Pasos para un input nuevo | Construyes un componente desde cero |
+| [content-wrapper.md](references/content-wrapper.md) | Shell: título, ayuda (`getHelp`), `$route.meta` | Tocas el shell |
 | [controllers.md](references/controllers.md) | `controller` vs `generalController` | Cross-field o cambiar un input sin componente custom |
-| [core-rules-detail.md](references/core-rules-detail.md) | Prosa completa de las reglas core | Una regla core necesita su detalle |
-| [data-props.md](references/data-props.md) | Props de `data()` del GI, `localTag`/`localLazy`, `localImport` | Configuras un GI o depuras su tag/evento |
+| [core-rules-detail.md](references/core-rules-detail.md) | Las reglas core completas | Una regla necesita su detalle |
+| [data-props.md](references/data-props.md) | `data()` del GI, `localTag`/`localLazy`, `localImport` | Configuras un GI o depuras su tag/evento |
 | [deadlock-initval.md](references/deadlock-initval.md) | `initVal` que depende del hijo muere en silencio | Un componente renderiza y nunca emite |
 | [embedded-and-filter.md](references/embedded-and-filter.md) | `ItdEmbedded`, contexto Filter, `ItdFilter` | Sub-formularios o filtros |
-| [examples.md](references/examples.md) | Código completo por nivel (ItdString, ItdEmail, ItdBoolean, ItdTimeFrame) | Necesitas un modelo de nivel 1 a 5 |
-| [front-pattern.md](references/front-pattern.md) | Overrides del front, `defaultX`, formatter controlled/uncontrolled | Escribes el componente front de un type |
+| [examples.md](references/examples.md) | Código completo por nivel | Necesitas un modelo de nivel 1 a 5 |
+| [front-pattern.md](references/front-pattern.md) | Overrides del front, `defaultX` | Escribes el componente front de un type |
 | [front-pure-receiver.md](references/front-pure-receiver.md) | El front no transforma el shape del back | Vas a cambiar `component`/`filter` en el front |
 | [gf-direct-extension.md](references/gf-direct-extension.md) | Nivel 5: extender GF, `innerForm` | El valor es un objeto |
 | [http-error-traps.md](references/http-error-traps.md) | Traps de status del `$http`, `noError`, body del 400 | Depuras un error HTTP |
 | [itd-file.md](references/itd-file.md) | `ItdFile`: modos, preview, modal NUI | Antes de construir archivos/preview/descarga |
-| [itd-prefix-resolve-tag.md](references/itd-prefix-resolve-tag.md) | Prefijo `Itd`, `resolveTags`/`resolveComp`/`resolveTag` | Nombras un componente o resuelves tags |
-| [layout-columns.md](references/layout-columns.md) | Columnas por container: `colWidth`, `cols`, `fit` | Ajustas anchos o spans |
-| [lazy-formatters.md](references/lazy-formatters.md) | `lazy` en formateadores, desplazamiento de formato, cómo probarlos | Escribes un formateador o el cursor salta |
+| [itd-prefix-resolve-tag.md](references/itd-prefix-resolve-tag.md) | Prefijo `Itd`, `resolveTags`/`resolveComp` | Nombras un componente o resuelves tags |
+| [layout-columns.md](references/layout-columns.md) | `colWidth`, `cols`, `fit` | Ajustas anchos o spans |
+| [lazy-formatters.md](references/lazy-formatters.md) | `lazy` en formateadores, cómo probarlos | Escribes un formateador o el cursor salta |
 | [loaders.md](references/loaders.md) | `addLoader`, cuándo crear uno | Creas o depuras un loader |
 | [local-pascal-pattern.md](references/local-pascal-pattern.md) | Patrón `localX` | Transformas una prop |
 | [migration-workflow.md](references/migration-workflow.md) | Migrar `.vue` a JSX | Migras un componente |
 | [mixins-model-context.md](references/mixins-model-context.md) | `modelTransitivity`/`contextTypeTransitivity`, `hasFormBus` | `model`/`contextType` llegan inyectados |
 | [nested-wrappers.md](references/nested-wrappers.md) | Collapse/drawer por `nested`, `parentName` | Campos embedded/docArray/ref-en-filter |
-| [over-render.md](references/over-render.md) | Flujo lineal del render, value desde `initVal` | Pisas `renderInput` o ves renders en cascada |
+| [over-render.md](references/over-render.md) | Flujo lineal del render | Pisas `renderInput` o ves renders en cascada |
 | [override-chain.md](references/override-chain.md) | No romper la herencia al override | Antes de pisar un método heredable |
 | [render-methods.md](references/render-methods.md) | `renderInput/View/Detail…`, `rootTag`, celda de grilla, `copy`/`copyInput` | Personalizas cómo se pinta por viewType |
 | [setup-lazy-async.md](references/setup-lazy-async.md) | `setup` vs Options, sin dato-on-create, `formBus.getValue` | Escribes setup/created o lees otros campos |
 | [slot-or-render.md](references/slot-or-render.md) | Mixin `slotOrRender` | Expones o consumes slots |
 | [tag-subcomponent.md](references/tag-subcomponent.md) | Nivel 6: subcomponente como `this.tag` | Un widget custom |
-| [timeframe-postmortem.md](references/timeframe-postmortem.md) | Errores al armar un composite desde cero | Antes de un composite nuevo |
+| [timeframe-postmortem.md](references/timeframe-postmortem.md) | Errores al armar un composite | Antes de uno nuevo |
 | [translation-front.md](references/translation-front.md) | `rt`/`t`/`useTranslation`, coordenadas, cómo probar | Traduces textos u opciones |
-| [validate-self.md](references/validate-self.md) | validateSelf, `addCast`, carriles, `validate:false` | Agregas validación o depuras cuándo valida |
+| [validate-self.md](references/validate-self.md) | validateSelf, `addCast`, carriles, `validate:false` | Agregas o depuras una validación |
 | [value-pipeline.md](references/value-pipeline.md) | Flujo de valores sellado, carriles, `renderGI` | Tocas valor, formato o emisión |
 | [viewtype-contract.md](references/viewtype-contract.md) | `data.viewTypes` y `support(cap, silent)` | Condicionas por viewType |
 | [vo-gi-contract.md](references/vo-gi-contract.md) | Contrato VO-GI, pseudoDoc, wrapper del VO | Enchufas un Value Object a un GI |
 
-Este SKILL.md es el **índice**: cada regla en corto (qué es y cuándo aplica) con su link; el detalle vive en
-`references/`. Lee solo el que necesitas.
+Este archivo es el **índice**: cada regla en corto con su link.
 
 > **Autenticación de modelos** (`modelAuth`/`modelOption` del store, `meta.redirect`): vive en el back → skill
 > **`itdfw-api-system`**, "Autenticación de un modelo nuevo". 🔴 **Red flag**: una vista que hace `push("/auth")`,
@@ -57,7 +56,7 @@ Este SKILL.md es el **índice**: cada regla en corto (qué es y cuándo aplica) 
 
 > **Un botón o link que lleva a una pantalla sale del perfil, nunca se pone a mano.** Cada pantalla es una función
 > del back con su `route`, asignada en el perfil de quien la usa: eso ya la pone en el menú, y `inNav: true` le
-> agrega un atajo en la barra (skill **`itdfw-api-system`**, §Rutas del front). 🔴 **Red flag**: un componente que
+> agrega un atajo en la barra (skill **`itdfw-api-system`**, §Una RUTA no es una PUNTA). 🔴 **Red flag**: un componente que
 > arma botones de navegación según `modelAuth`, el tipo de cuenta o un campo del perfil → **PARA**: reimplementa el
 > perfil en el front y decide en el cliente lo que decide el AAA (`lo-que-corre-en-el-cliente`).
 >
@@ -75,12 +74,10 @@ Detalle de cada una: [core-rules-detail.md](references/core-rules-detail.md), sa
 - 🔴 **Traducción con los globales `t` y `rt`** (core ≥ 7.1.0), no `$t` ni `<itd-wc-t>`. `t(context, subcontext,
   text, {data})` declara una Query y devuelve un ref (`.value`): se llama en `created`/`setup`, **nunca en el
   render** (smart-fetch corta "a Query cannot be declared inside render()"). `rt(...)` devuelve el VNode de `ItdT`
-  para JSX. **Los datos no se traducen**, salvo `name`/`description` de una función del perfil (coordenada
-  `Interface` · `name-<path>`). `text` acepta string, arreglo o descriptor anidable. Ver también
+  para JSX. **Los datos no se traducen**, salvo `name`/`description` de una función del perfil. `text` acepta string, arreglo o descriptor anidable. Ver también
   [translation-front.md](references/translation-front.md).
 - 🔴🔴 **Clone guards**: todo dato que cruza una frontera viaja clonado con **`GI.clone(v)`** (Blob/File por
-  referencia, el resto `cloneDeep`). Nunca `cloneDeep` pelado en una frontera (rompe File). Ante un bug raro de
-  reactividad, prueba identidad compartida primero.
+  referencia, el resto `cloneDeep`). Nunca `cloneDeep` pelado en una frontera (rompe File). Ante un bug raro, prueba identidad compartida primero.
 - 🔴 **No romper la cadena al override**: se sobrecarga el `defaultX`, no el wrapper `X`
   ([override-chain.md](references/override-chain.md)).
 - 🔴 **Un `watch` no se pisa con `extends`: Vue lo mergea** (también los hooks). Para reemplazarlo, se extiende una
@@ -107,7 +104,7 @@ Detalle de cada una: [core-rules-detail.md](references/core-rules-detail.md), sa
 - 🔴 **Flujo de valores sellado**: los gates raw→VSV→VSR→emisión no se tocan sin un motivo muy fuerte
   ([value-pipeline.md](references/value-pipeline.md)).
 - 🔴 **Contrato VO↔GI**: el VO se enchufa (`data.VO` + pseudoDoc `this.doc`) y el GI delega los hooks espejo.
-  Hooks de clase solo sin externalidades: `locale`/`mask` son del usuario y **nunca** van al pseudoDoc; eso va en
+  Hooks de clase sin externalidades: `locale`/`mask` **nunca** van al pseudoDoc; eso va en
   un **wrapper del VO** (`class extends VO` + `setLocale(vm.staticLocale)`, snapshot plano)
   ([vo-gi-contract.md](references/vo-gi-contract.md)).
 - 🔴 **Capacidades por viewType**: `data.viewTypes` es la fuente; la punta discierne con `support(cap, silent?)` y
@@ -149,7 +146,7 @@ props; override = pasar el prop. `props.model === undefined` no es bug
 
 | Síntoma | Dónde |
 |---|---|
-| "mi pantalla no aparece en el menú" | no es del front: `itdfw-api-system` §Rutas del front |
+| "mi pantalla no aparece en el menú" | no es del front: `itdfw-api-system` §Una RUTA no es una PUNTA |
 | "voy a construir archivos / preview / descarga" | **ya existe `ItdFile`**: [itd-file.md](references/itd-file.md) |
 | "¿le muestro el 401/403 al usuario?" | no: son flujo (`itdfw-api-system` §AAA) |
 | "el value no llega / llega tarde" | [value-pipeline.md](references/value-pipeline.md) |
@@ -199,7 +196,7 @@ de nesting + edición de un dígito intermedio**. Detalle: [lazy-formatters.md](
 | `type` | `"text"` | `"email"`, `"checkbox"` |
 | `valueProp` / `targetValue` | `"value"` | `"checked"` (checkbox) |
 | `iconProp` | `"name"` | front: `"icon"` (BIcon) |
-| `inputDefaults` | none | merge en localInput on created |
+| `inputDefaults` | none | merge en localInput on created; cada llave reemplaza a la del campo, salvo `validate`: se combinan las reglas y, en la misma regla, gana la del campo (`validate: false` sigue apagado) |
 
 ## Override (methods)
 
@@ -230,6 +227,5 @@ contenedor (regla arriba). Transient: `External → initVal → VSV (display) �
 
 ## 🔴 Antes de dar por terminado → `itdfw-completeness`
 
-No declares "listo" sin la puerta de salida del FW: tests **green + red**, **memleak** si tocaste algo con
-retención, completitud (*¿qué más toqué que no probé?*), logs con niveles y validación **externa**. Skill
-**`itdfw-completeness`**.
+Nada está "listo" sin pasar por esa skill: pruebas en verde y en rojo, memleak si algo retiene, qué más se tocó, logs con
+niveles y validación **externa**.
