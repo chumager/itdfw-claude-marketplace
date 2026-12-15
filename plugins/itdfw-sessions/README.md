@@ -105,6 +105,7 @@ script symlinked from `~/bin` loads the file too. A single script copied away wi
 | `claude-usage-watch.sh [--loop s]` | Reads the Claude Code `/usage` without an open session; one line, plus a log | 0 · 1 no answer from `claude -p` |
 | `cartera.sh` | A work board: each session publishes its blocks and tasks in a JSON file that a panel can merge. `cartera.sh panel` prints, as JSON, what the `cartera` hooks module needs (folders, the session that draws the board, the person's name) | 0 · 1 unknown session or block · 2 usage |
 | `master-cron.sh` | The dispatcher of the service crons: runs every executable `claude-cron-*.sh` of `CLAUDE_CRON_DIR` (default `~/bin`), each with a header. Each cron script decides with `cron-owner-guard.sh` whether the session running it is its owner | 0 |
+| `claude-usage-pace.mjs [--notify session]` | How fast the weekly quota goes, from the log of `claude-usage-watch.sh`: the last 1 %, the last 15, 30 and 120 minutes, the projection to the day's close, and who spent it. With `--notify` it messages one session on every new point | 0 · 1 no readings, or not delivered · 2 bad usage |
 | `claude-usage-by-session.py [since]` | Splits the usage since an instant by session and model, from the transcripts: share, turns, output, cache reads and writes. It is how a day's quota is explained | 0 |
 | `owner-present.sh` | Is the person at the keyboard? Looks for an attached `tmux` client and prints its tty | 0 present · 1 away |
 | `ask-owner.sh "<title>" "<option>"…` | Asks the person on their screen: a modal `tmux` popup with `fzf`, the options plus "Say what to do…" for free text. Run in the background: it blocks the person, never the session. Questions from several sessions queue on a `flock` | 0 the answer on stdout · 2 `no está` (away) · 3 `sin respuesta` (closed after the timeout) · 4 `cola llena` · 64 usage |
@@ -256,7 +257,7 @@ message in the person's name.
 ## How to verify
 
 ```sh
-cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 288 cases
+cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 310 cases
 claude plugin test .                                          # the cartera hooks module, 4 cases
 ```
 
@@ -273,6 +274,7 @@ files, a fake unix socket (`node:net`) that records what a session would receive
 | `test/hilo.test.mjs` | the four `hilo-*` scripts: what the capture keeps and drops, the last-N and per-message cut, the hand-back message and its 24 h summary rule, the ready mark, who is asked and who is not woken |
 | `test/vuelta.test.mjs` | the ledger (`vuelta.sh`): a request opens a debt, the answer closes it and arrives as a reply, no endless ping-pong between two sessions, two askers tracked apart, a recipient given by name, by `[ref]` or by socket address, the reminder count and the give-up, `list`, bad usage. The hooks module itself (the added line, the external senders, the reminder prompt) runs only inside Claude Code and is not exercised here |
 | `test/owner.test.mjs` | `owner-present.sh` (one client, several, none, `tmux` failing) and `ask-owner.sh` against fake `tmux`, `fzf` and a real `flock`: the chosen option, free text, an empty Enter back to the menu, away before and while queued, the popup closed and closed by the timeout, the full queue, the lock path and the usage error |
+| `test/usage-pace.test.mjs` | `claude-usage-pace.mjs`: the speed and projection, fast and over the mark, a late lower reading, a new week, one message per point and the retry of one not delivered |
 | `test/cron-usage.test.mjs` | `master-cron.sh` (runs each cron in order, skips what is not executable, together with `cron-owner-guard.sh`) and `claude-usage-by-session.py` (shares and columns from fake transcripts, the instant, an empty home, records with no tokens) |
 | `test/errores.test.mjs` | `errores-a-cajarito.sh --once` on a fixture log with ANSI, two sites, a repeated error, a WARN with its stack and a long stack, against stub delivery and wake commands: per-owner grouping, site-prefix mapping, the CTO fallback, WARN/INFO ignored, counts, the 15-line cap, the window text, wake and retry once, the undelivered log, usage errors. The follow mode (`tail -F`) was checked by hand once, not by the suite |
 | `test/medio-pollo.test.mjs` | `medio-pollo.sh send` against a stub `tmux` and a stub delivery command: a busy one gets no keys and no message; at rest (`idle`, `shell`) it is cleared and then gets one message with the role line first; the task from stdin with `-`; a clear that never changes the sessionId, a failed delivery, bad usage. The other verbs (`up`, `clear`, `down`, `list`) are not covered, and nothing runs against a real Claude Code |

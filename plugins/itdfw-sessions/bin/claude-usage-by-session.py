@@ -26,6 +26,7 @@ import glob
 import json
 import os
 import sys
+import time
 
 DEFAULT_SINCE = "2026-11-15T15:00:00"
 WEIGHTS = {"fable": 2.5, "opus": 1.0, "sonnet": 0.6, "haiku": 0.2}
@@ -70,7 +71,11 @@ def collect(home, since, names):
     projects = os.path.join(home, "projects")
     files = glob.glob(os.path.join(projects, "*", "*.jsonl")) + glob.glob(os.path.join(projects, "*", "*", "subagents", "*.jsonl"))
     for f in files:
-        if not os.path.exists(f):
+        # a transcript is append-only: one last written before the instant holds nothing after it
+        try:
+            if time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(os.path.getmtime(f))) < since:
+                continue
+        except OSError:
             continue
         # a subagent transcript belongs to the session whose folder holds it
         sid = os.path.basename(f)[:-6] if "/subagents/" not in f else f.split("/")[-3]
