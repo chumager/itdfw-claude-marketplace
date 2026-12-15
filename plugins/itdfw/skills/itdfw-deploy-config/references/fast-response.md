@@ -12,7 +12,8 @@ bajo nivel **sin rutas ni métodos**: se evalúa antes que la app, contra el `re
 **1. Open Graph en una SPA.** Al compartir un link, el crawler de WhatsApp/Facebook/X pide el HTML y lee
 los `<meta property="og:…">`. Una SPA sirve **un solo `index.html`**, así que todos los links muestran la
 misma preview — y templetear el index para arreglarlo es caro. Con `fastResponse` se inyectan los tags
-correctos según la URL o el User-Agent del crawler, sin tocar el build. **Para eso existe `type: "tag"`.**
+correctos según la URL o el User-Agent del crawler, sin tocar el build. **Para eso existe `type: "tag"`.** Si lo único que falta es la tarjeta fija de la portada,
+basta la clave `head` (`keys-catalog.md`).
 
 **2. Healthcheck de un balanceador (ALB/ELB).** El balanceador pega a `/` **sin cabecera `Host`**, y un FW
 multi-site no tiene cómo saber qué servir → 404 → el target queda `unhealthy` aunque el servicio esté

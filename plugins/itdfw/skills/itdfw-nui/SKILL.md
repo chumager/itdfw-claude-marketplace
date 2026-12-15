@@ -126,10 +126,10 @@ hamburguesa, login, avatar, modo oscuro, menú): el core trae una base y el site
 | un ítem | `app/setNavItem` con `{key, component, props?, sink, position, pos?, when?, class?, style?}`: `sink` uno o un arreglo (default `"nav"`), `position` `first`\|`center`\|`last`, `pos` `^`/`$` (sin él, orden de llegada), `when` reactivo, `class`/`style` van a la CELDA del ítem |
 | reemplazar / sacar un ítem | la misma `key` **reemplaza en su lugar**; `app/removeNavItem(key)` la saca |
 | el wrapper de una zona (gap, padding, flex del drawer) | `app/setZone({sink, position, class?, style?})`: mezcla solo lo que declaras |
-| el alto, el fondo o la clase de una barra ENTERA | `app/setSink({sink, height?, class?, style?})`: valor o función del contexto, mezcla solo lo que declaras; `height` solo en `nav` |
+| el alto, el fondo o la clase de una barra ENTERA | `app/setSink({sink, height?, class?, style?})`: valor o función del contexto, mezcla solo lo que declaras; `height` solo en `nav`; `class` y `style` en `nav`, `side` y `drawer` |
 | un bloque sobre o bajo la grilla de un modelo | `app/setViewBlock({key, component, position: "above" \| "below", props?})` y `removeViewBlock(key)`; la vista lo pinta con sus `props` y el `filter` vigente |
 | la fuente del menú | `app/setMenu({ref})` o `{options: [{value, text, description, icon}]}`, crudo; si sus opciones se traducen, con `optionsTranslation` (y `minMatchingChars` para un `ref`): sin ellos se pinta crudo. `checkLogin` enchufa las funciones del usuario solo si nadie enchufó antes |
-| otros breakpoints / qué sinks existen por tramo | `setBreakpoints` (anchos mínimos en **px CSS**: `xs` 0 · `s` 360 · `m` 600 · `l` 900 · `xl` 1280 · `2xl` 1600 · `3xl` 1920 · `4xl` 2560 · `5xl` 3840) / `setDisplay` (mobile-first; base `{xs: ["nav", "drawer"], xl: ["nav"]}`) |
+| otros breakpoints / qué sinks existen por tramo | `setBreakpoints` (anchos mínimos en **px CSS**: `xs` 0 · `s` 360 · `m` 600 · `l` 900 · `xl` 1280 · `2xl` 1600 · `3xl` 1920 · `4xl` 2560 · `5xl` 3840) / `setDisplay` (mobile-first; base `{xs: ["nav", "drawer", "bottom", "fab"], m: ["nav", "drawer", "fab"], xl: ["nav", "fab"]}`) |
 
 🔴 **`sink`, `position`, `pos`, `when`, `class` y `style` pueden ser funciones, con UNA sola firma**:
 `({breakpoint, touch, store, route, atLeast, sink})` — `sink` es el que está pintando el ítem; **sin `this`

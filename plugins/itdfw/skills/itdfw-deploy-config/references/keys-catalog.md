@@ -12,6 +12,7 @@
 | Correo | `emailTransport` `masterEmail` `recoveryEmail` `errorRecipients` `recaptcha` |
 | Licencia | `instanceId` `machineLockedMessage` |
 | Operación | `logLevel` `logs` `Locale` `withDefault` `plugins` `test` (ver §«El modo test») |
+| Build del front | `head` `manifest` (las lee el build, no el server: un cambio pide compilar de nuevo) |
 | Formularios | `genericPlaceholder` (back ≥ 7.4.0) — objeto por **type** (`{generic: "Ingrese un valor", Email: "correo@dominio.cl"}`), leído con `configMerge` (el site pisa por llave); `toInput` lo pone en todo input que no declare `placeholder` ni lo traiga su type, y sin la llave usa `"Enter data"`. Fijo por site → `.itdfw.js`; por deploy → el yaml. El front lo traduce como cualquier texto |
 
 🔴 **`Procs` multiplica por SITE, y el peso son los modelos.** Cada carpeta del `documentRoot` es un host (el FW no
@@ -31,6 +32,13 @@ declarado (`localhost`) siempre la recibe solo para él.
 - 🔴 Un site con **app empaquetada** (la app vive en `app.<host>` y llama a `<host>`) tiene que declarar
   `csrf: {domain: "<host>"}` en su bloque: sin eso la app no puede leer la cookie y toda escritura da 403.
 - No se declara en un site cuyos subdominios tienen sesiones propias: compartirían una cookie y se pisarían.
+
+**`head`** — `{title, description, image}`: el título y la tarjeta del link de la portada (`/`). El build los escribe en el
+`index.html`: `<title>`, `description` y las etiquetas `og:` y `twitter:`. `image` puede ser relativa (`/card.jpg`, en
+`public/`): sale absoluta con el origen público del site (`Protocol`, host y puerto con que se compila). Sin un campo,
+faltan solo sus etiquetas; sin la clave, el `index.html` sale igual. Las demás páginas van con el plugin `share`.
+
+**`manifest`** — el manifest de la app instalable (PWA) del site; `lang` sale de `Locale` si no lo trae.
 
 **`bodyParser`** — tamaño máximo del cuerpo, por deploy o por site (desde back 7.3.5 hay UN parser por tipo, al
 inicio de la cadena; antes había dos y mandaba el primero con 100 kb → **413** en cualquier form gordo):
