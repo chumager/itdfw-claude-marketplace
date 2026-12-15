@@ -24,14 +24,14 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 | [front-pure-receiver.md](references/front-pure-receiver.md) | El shape es del back | Vas a cambiar `component`/`filter` en el front |
 | [gf-direct-extension.md](references/gf-direct-extension.md) | Nivel 5: extender GF, `innerForm` | El valor es un objeto |
 | [http-error-traps.md](references/http-error-traps.md) | Traps de status del `$http`, `noError`, body del 400 | Depuras un error HTTP |
-| [itd-file.md](references/itd-file.md) | `ItdFile`: modos, preview, modal NUI | Antes de construir archivos/preview/descarga |
+| [itd-file.md](references/itd-file.md) | `ItdFile`: modos, preview | Antes de construir preview o descarga |
 | [itd-prefix-resolve-tag.md](references/itd-prefix-resolve-tag.md) | Prefijo `Itd`, `resolveTags`/`resolveComp` | Nombras un componente o resuelves tags |
 | [layout-columns.md](references/layout-columns.md) | `colWidth`, `cols`, `fit` | Ajustas anchos o spans |
 | [lazy-formatters.md](references/lazy-formatters.md) | `lazy` en formateadores, cómo probarlos | Escribes un formateador o el cursor salta |
 | [loaders.md](references/loaders.md) | `addLoader`, cuándo crear uno | Creas o depuras un loader |
 | [local-pascal-pattern.md](references/local-pascal-pattern.md) | `localX` | Transformas una prop |
 | [migration-workflow.md](references/migration-workflow.md) | Migrar `.vue` a JSX | Migras un componente |
-| [mixins-model-context.md](references/mixins-model-context.md) | `modelTransitivity`/`contextTypeTransitivity`, `hasFormBus` | `model`/`contextType` llegan inyectados |
+| [mixins-model-context.md](references/mixins-model-context.md) | `modelTransitivity`, `hasFormBus` | `model`/`contextType` llegan inyectados |
 | [nested-wrappers.md](references/nested-wrappers.md) | Collapse/drawer por `nested`, `parentName` | Campos embedded/docArray/ref-en-filter |
 | [over-render.md](references/over-render.md) | Flujo lineal del render | Pisas `renderInput` o ves renders en cascada |
 | [override-chain.md](references/override-chain.md) | No romper la herencia al override | Antes de pisar un método heredable |
