@@ -12,5 +12,6 @@
 |---|---|
 | morning | the owner and the CTO review what was done and close the topics; then the CTO hands out the work and it runs during the day |
 | an emergency | everything else stops, so the quota goes to it |
-| 18:00 | the CTO tells the owner how the quota stands against the mark, and they decide: stop, or give more work |
-| night | 🔴 nobody works, unless the owner said so at the 18:00 close because there is quota to spare: at night he cannot stop anything, and what an emergency may need is gone |
+| 18:00 | the CTO tells the owner how the quota stands against the mark. 🔴 It is a reading, not a stop: under the mark, the defined work goes on |
+| until 23:37 | work goes on while the CTO's hourly usage check runs (08:37 to 23:37): it is there to cut whatever spends too much |
+| night (from 23:37, with no check running) | 🔴 nobody works, unless the owner said so at the 18:00 close because there is quota to spare: at night he cannot stop anything, and what an emergency may need is gone |
