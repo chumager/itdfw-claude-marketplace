@@ -9,13 +9,13 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 
 | Referencia | Trae | Léela cuando |
 |---|---|---|
-| [anti-patterns.md](references/anti-patterns.md) | Errores típicos | Antes de escribir o revisar uno |
+| [anti-patterns.md](references/anti-patterns.md) | Errores típicos | Antes de escribir o revisar |
 | [back-end.md](references/back-end.md) | Defaults por type del back y `toInput.js` hasta el front | Un atributo no llega al front |
 | [cascade-inheritance.md](references/cascade-inheritance.md) | Extender con `localImport`, named-export-setup | Un componente extiende otro que se puede pisar |
 | [checklist.md](references/checklist.md) | Pasos para un input nuevo | Construyes un componente desde cero |
 | [content-wrapper.md](references/content-wrapper.md) | Shell: título, ayuda (`getHelp`), `$route.meta` | Tocas el shell |
 | [controllers.md](references/controllers.md) | `controller`, `generalController`, `runsControllers` | Cross-field, filas de una tabla, o un form que solo valida |
-| [core-rules-detail.md](references/core-rules-detail.md) | Las reglas core completas | Una regla necesita su detalle |
+| [core-rules-detail.md](references/core-rules-detail.md) | Las reglas core completas | Una pide su detalle |
 | [data-props.md](references/data-props.md) | `data()` del GI, `localTag`/`localLazy`, `localImport` | Configuras un GI o depuras su tag/evento |
 | [deadlock-initval.md](references/deadlock-initval.md) | `initVal` que depende del hijo muere en silencio | Un componente renderiza y nunca emite |
 | [embedded-and-filter.md](references/embedded-and-filter.md) | `ItdEmbedded`, contexto Filter, `ItdFilter` | Sub-formularios o filtros |
