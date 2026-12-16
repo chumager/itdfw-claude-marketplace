@@ -29,9 +29,11 @@ opts=(); shown="$what"
 veredicto=$(printf '%s%s' "${full//[$'\n\t']/}" "$cwd" | perl -CS -e 'local $/; my $s = <STDIN> // ""; print(($s =~ /[\p{Cf}\p{Co}\p{Cn}\p{Cc}]/) ? "dirty" : "clean")' 2>/dev/null)
 if [ "$veredicto" = clean ]; then
   shown="$full"; opts=("I approve it: type it in")
+  # several lines: each one is marked, so none passes for the popup's own text, and tabs take their real width, which is what ask-owner.sh measures
+  [[ "$full" == *[$'\n\t']* ]] && shown=$(printf '%s\n' "$full" | expand | sed 's/^/│ /')
   # the person runs it only where they can see it will run: the directory goes on screen, and a missing one is not offered
   if [ "$tool" = Bash ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    opts+=("I run it myself now"); shown="$full
+    opts+=("I run it myself now"); shown="$shown
 (it would run in $cwd)"
   fi
 fi
