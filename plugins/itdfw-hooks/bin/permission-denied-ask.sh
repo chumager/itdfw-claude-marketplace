@@ -25,7 +25,8 @@ opts=(); shown="$what"
 # fail closed: only an explicit "clean" from the check offers typing; no perl or any error is "not offered"
 # the physical path is what is checked, shown and run: a symlink cannot show one directory and run in another
 [ -n "$cwd" ] && cwd=$(readlink -f -- "$cwd" 2>/dev/null)
-veredicto=$(printf '%s%s' "$full" "$cwd" | perl -CS -e 'local $/; my $s = <STDIN> // ""; print(($s =~ /[\p{Cf}\p{Co}\p{Cn}\p{Cc}]/) ? "dirty" : "clean")' 2>/dev/null)
+# the command's own newlines and tabs are visible text (the popup shows them, typing turns them into spaces); the directory's are not
+veredicto=$(printf '%s%s' "${full//[$'\n\t']/}" "$cwd" | perl -CS -e 'local $/; my $s = <STDIN> // ""; print(($s =~ /[\p{Cf}\p{Co}\p{Cn}\p{Cc}]/) ? "dirty" : "clean")' 2>/dev/null)
 if [ "$veredicto" = clean ]; then
   shown="$full"; opts=("I approve it: type it in")
   # the person runs it only where they can see it will run: the directory goes on screen, and a missing one is not offered

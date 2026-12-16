@@ -153,6 +153,12 @@ describe("permission-denied-ask.sh", () => {
       assert.equal(env.calls().some(c => c.startsWith("type ")), false)
     })
 
+    it("a command of several lines reaches the run with its lines: a heredoc is still one", async () => {
+      const command = "cat > x.txt <<'EOF'\n\tone\ntwo\nEOF\nwc -l x.txt"
+      await env.run(HOOK, [], {stdin: payload({cwd: env.root, tool_input: {command}}), extraEnv: {FAKE_ANSWER: "I run it myself now"}})
+      assert.ok(await env.waitFor(() => existsSync(`${env.log}.run`) && readFileSync(`${env.log}.run`, "utf8") === `${env.root}|${command}`))
+    })
+
     it("a popup closed before the command ended tells the session it did not run", async () => {
       await askBash({FAKE_ANSWER: "I run it myself now", FAKE_RUN_OUT: "no corrió", FAKE_RUN_RC: "3"})
       assert.match(sent(), /^user chose to run the denied command themselves \(destructive command\): rm -rf build, but it did not run \(no corrió\)/)
