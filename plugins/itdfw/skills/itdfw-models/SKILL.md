@@ -204,7 +204,8 @@ multitenant, cast de types y validación, **y no avisan**.
   que escribe con `save()` se dispara a sí mismo). Lo que no vale es saltárselo **sin saberlo**.
 - 🔴 **Todo `_id` nuevo es un uuid v4 en texto**, y lo pone el modelo. Un insert directo (semilla, script, mongosh) lleva
   `_id: crypto.randomUUID()`. Conviven con los ObjectId anteriores: la referencia es type `Uuid`, dos ids se comparan con
-  `String(a) === String(b)`, y "el último" es `sort({creationDate: -1})`.
+  `String(a) === String(b)`, y "el último" es `sort({creationDate: -1})`. Un `_id` declarado a mano en las filas de un
+  docArray tiene que ser `Uuid` u `ObjectId`: con otro type, agregar una fila en NUI lanza.
 - 🔴 Los hooks del **sub-schema** de un docArray corren sobre **todos** los subdocumentos en cada `save()`: no cuelgues de ellos un
   efecto externo (evento, correo, API).
 - 🔴 **Los `$locals` del cliente son entrada no confiable**: ninguna decisión de seguridad se toma por ellos. Una marca interna va por un

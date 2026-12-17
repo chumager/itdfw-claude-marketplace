@@ -77,7 +77,7 @@ El front NUI es un FWPlugin que trae el tema consigo; absorbió al viejo
 |---|---|
 | modelo `ThemeNui` | los **102 tokens de `common`** de Naive, en `light` y `dark`, con `default` = el valor real del tema de Naive. Editables con `ItdColor`/`ItdCSS` |
 | `db.setConfigDefinition("NUITheme", {ref: "ThemeNui"})` | cada deploy elige su tema por config |
-| punta `/APP/theme.json` | anónima (`isAnonymous`, `noProfile`), devuelve `{name, light, dark}` |
+| punta `/APP/theme.json` | anónima (`isAnonymous`, `noProfile`), devuelve `{name, hasDark, bottomBar, light, dark}` |
 | `src/injections/App.js` | pide el tema en `created` y lo mergea en `themeOverrides.common` del `n-config-provider` |
 
 ⟹ **Un admin edita los 102 tokens y todo Naive se re-tematiza solo.** Si escribes a mano un color que el tema
@@ -92,6 +92,8 @@ Por eso los estados se expresan en **semántica**, que es lo que `type`/`status`
 | `info` | en curso · en revisión |
 | `warning` | pendiente · por vencer |
 | `error` | observada · vencida · rechazada |
+
+**Alinear las etiquetas de varios campos**: el contenedor fija `--itd-field-label-width`, el ancho mínimo de sus etiquetas.
 
 ## 4 · Cuando necesitas un token de color (y no hay `type` que sirva)
 
@@ -174,6 +176,7 @@ Si escribes en el router mientras puede haber un overlay abierto, pasa la escrit
 mismo archivo: corre después de los pasos de historia que el overlay debe, y su rechazo lo manejas tú.
 
 **Sin «¿Olvidaste tu contraseña?»**: un site que no envía correo extiende `ItdAuth` y devuelve `null` en `renderRecovery()`.
+Dentro de una modal, `ItdAuth` va con `titled={false}`: sin título y sin centrarse en vertical.
 
 El ejemplo completo, la tabla del store, las celdas, la base del drawer y las opciones con descripción:
 [references/nav-store.md](references/nav-store.md).

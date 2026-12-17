@@ -127,7 +127,7 @@ Declarado en `mongooseTypes/<Type>.js` → `options.API` (ejemplo canónico: `Pa
 | `/APP/AAA/User.tableFields` | `API["AAA/User"].GET.tableFields` — handler nombrado `tableFields` |
 | `/APP/AAA/User.formSpecs` | `API["AAA/User"].GET.formSpecs` — handler nombrado `formSpecs` |
 | `/APP/AAA/User.json?type=update` | `API["AAA/User"].PUT.json` — handler nombrado `json` (legacy switch internal) |
-| `/APP/utils/getIcon.json` | `API["utils/getIcon"]` — Level 4: la declara el type `Icon` con esa clave |
+| `/APP/utils/getIcon.svg?name=fa/solid/truck` | `API["utils/getIcon"].GET.svg` — Level 4: la declara el type `Icon` con esa clave; un ícono que no existe responde 204 |
 | `/APP/AAA/setVersion.json` | `API["AAA/setVersion"].GET.json` — Level 1, handler ext `json` declarado via `GET: {any: handler}` (cascade fallback) |
 | `/APP/AAA/myProfile.json` | `API["AAA/myProfile"].PUT.json` — Level 3 |
 | `/APP/AAA/recovery.json` | `API["AAA/recovery"].GET.json` — Level 3 anonymous |

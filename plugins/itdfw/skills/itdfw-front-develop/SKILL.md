@@ -217,6 +217,8 @@ contenedor (regla arriba). Transient: `External → initVal → VSV (display) �
 - **Columnas** por container, no por viewport: `N = floor(containerWidth / colWidth)` (default 280), `fit`, span
   `cols` ([layout-columns.md](references/layout-columns.md)).
 - **DoubleCheck**: instancia independiente vía `resolveComp(inputDC.component ?? inputDC.type)`, sin estado compartido.
+  En NUI lleva su etiqueta, «Confirm» más la del campo, traducible (`Generics` · `label-doubleCheck`).
+- **`buttonsBlock`** (prop de `GenericForm` del core): los botones ocupan todo el ancho. La versión NUI no la lee.
 - **Validación**: `addValidator("type", "type", fn)`; el compuesto itera `$refs.inputs`
   ([validate-self.md](references/validate-self.md)).
 - **Front**: extiende el core y pisa tags/classes en `data()` (`{inputTag: "BFormInput", iconProp: "icon"}`), sin

@@ -39,7 +39,7 @@ function Schema() {
       name: "Vehicle Administration", // título del administrador del modelo
       modelName: "Vehicles", // plural / colección
       description: "Fleet vehicles of the deployment.",
-      icon: "truck",
+      icon: "fa/solid/truck", // <módulo>/<ruta>; sin módulo no se dibuja
       defaultMethods: ["GET", "POST", "PUT", "DELETE"] // qué CRUD existe
     }
   );

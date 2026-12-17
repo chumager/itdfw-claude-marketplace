@@ -113,6 +113,8 @@ function mySetting() {
 
 - `addValidator` se puede llamar en cualquier momento del pack: se guarda y se aplica sobre la tabla del back al llegar.
 - El primer checkLogin se **pide** apenas existe `$http`, pero se **aplica** después del pack (rutas, eventos y Config).
+- La primera navegación espera a que termine ese checkLogin, bien o mal (Vue 3): una ruta comodín no se abre antes de que
+  existan el login y las rutas del perfil.
 - No cubre lo que cuelga antes del bundle: `/env.js` y el script de entrada.
 
 ## Common Mistakes

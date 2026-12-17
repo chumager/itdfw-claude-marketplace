@@ -59,7 +59,7 @@ Idéntico al patrón input — cada front sobrecarga en su propio `data()`:
 | `descriptionTag` + `descriptionProps` + `descriptionClass` | `"p"` + `{}` + `content-wrapper-description` |
 | `buttonTag` + `buttonProps` + `buttonClass` | `"button"` + `{type:"button"}` + `content-wrapper-help-btn` |
 | `dialogTag` + `dialogProps` + `dialogClass` | `"dialog"` (HTML5 native) + `{}` + `content-wrapper-help-dialog` |
-| `iconTag` + `iconProps` | `"ItdIcon"` + `{name:"info-circle", size:16}` |
+| `iconTag` + `iconProps` | `"ItdIcon"` + `{name:"fa/solid/circle-info", size:16}` (el nombre lleva su módulo; sin él no se dibuja nada) |
 | `buttonText`, `closeText` | `"Ayuda"`, `"Cerrar"` |
 
 ## `renderHelp()` — Override estratégico

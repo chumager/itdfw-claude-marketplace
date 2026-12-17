@@ -183,6 +183,8 @@ El inventario por área (servidor/HTTP, base de datos, sesión/auth, correo, lic
 - 🔴 **`Procs` multiplica por SITE**: cada carpeta del `documentRoot` es un host y cada host levanta `Procs` workers; un worker pesa ~250 MB de base. **`RAM ≈ sites × Procs × 250 MB`** más lo que más corra en la máquina.
 - **Con valor por omisión**: `documentRoot` (`/var/www/itdfw`), `logs` (`/var/log/itdfw`), `logLevel` (`WARN`), `defaultPage` (`index.html`), `user` (`root`), `packageManager` (`pnpm`).
 - **`bodyParser`**: tamaño máximo del cuerpo, por deploy o por site (10 mb por tipo por omisión); va en el archivo (nivel 1) porque el parser arranca antes de que carguen los modelos.
+- **`icons`**: módulos de íconos propios, `{<módulo>: <carpeta absoluta>}`; un ícono se nombra `<módulo>/<ruta>` sin `.svg`. `fa` ya viene.
+  Una carpeta que no existe se registra como error y se omite.
 - Un deploy sin `html/index.html` arranca igual en modo **HEADLESS** (solo API), con un WARN.
 
 ### 🔴 El modo test: la llave `test`, y por qué no sale a producción

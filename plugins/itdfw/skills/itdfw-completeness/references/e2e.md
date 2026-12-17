@@ -14,7 +14,8 @@ página entera al contexto en cada llamada y no deja una prueba.
   (`testInfo.attach`). Una medición suelta no es evidencia.
 - **Idioma y zona horaria fijos** en la base compartida de los specs; el que necesita otros los declara con `test.use`.
 - **Cada elemento se ubica por `data-test`**, nunca por clase CSS, que es del diseño y cambia con él. Si falta, se pide que
-  el componente lo agregue.
+  el componente lo agregue. Las alertas de NUI ya lo traen: `itd-alert`, con su variante en `data-type` (`error`, `warning`,
+  `success`, `info`).
 - Excepción: el recorrido de usuario de QA, a mano y una vez. Lo que se encuentra pasa a ser un caso.
 - Si un MCP de browser se usa para algo que no es probar (una presentación en vivo), a su captura **no se le pasa un
   `filename` pelado**: cae en la raíz del proyecto. Sin `filename` le pone nombre solo, dentro de `.playwright-mcp/`; con
