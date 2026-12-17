@@ -7,8 +7,7 @@ description: Use when setting up or running an office of long-lived Claude Code 
 
 One person (the **architect**) and a set of named, long-lived Claude Code sessions. The architect defines contracts and
 decides what is irreversible; the sessions do the rest and filter what reaches the architect. The full reasoning is in
-`docs/operating-model.md`; the rules every session loads are in `rules/` (the office) and `rules/preferences/` (the
-architect's taste). This skill is the contract to set one up and keep it running.
+`docs/operating-model.md`; the rules every session loads are your own and live in your private repository. This skill is the contract to set one up and keep it running.
 
 ## 1. The roles
 
@@ -91,8 +90,9 @@ Rules: `compactar-al-cierre`, `cuota-embudo`, `graphify-update-on-close`.
 
 ## 7. Setting one up
 
-1. Install `itdfw-sessions` and `itdfw-hooks`; link `user-agents/*.md` into `~/.claude/agents/` and `rules/**/*.md`
-   into `~/.claude/rules/` (a symlinked rule loads; checked with a fresh `claude -p`).
+1. Install `itdfw-sessions` and `itdfw-hooks`; link `user-agents/*.md` into `~/.claude/agents/` and one
+   folder with your own rules into `~/.claude/rules/` (rules load recursively and through a symlinked folder; checked with a
+   fresh `claude -p`). Keep each rule to one line, when → what to do, and point to a longer file for the detail.
 2. Write the config file of `itdfw-sessions` (`CLAUDE_BROADCAST_FROM` is the person's name).
 3. Start the always-alive sessions with their names and models (section 2), in the background.
 4. Install the daily close cron, pointing at a live session with a fallback.

@@ -8,9 +8,8 @@ holds. It describes the practice that the [skills](../plugins/itdfw/skills), the
 **How to read it.** Every rule below exists as a text file that is loaded into each session. Text is the weak form of a
 rule: a model can forget it. [Section 6](#6-what-enforces-what) says, rule by rule, which ones are backed by a hook or a
 script and which depend on the model alone. [Section 7](#7-what-we-got-wrong) lists the failures that produced the rules.
-The rules themselves are in [`rules/`](../rules) (the office's) and [`rules/preferences/`](../rules/preferences) (the
-architect's taste), translated and with names and machine paths taken out; a few that are only personal stay on the
-machine. One person, the **architect**, defines contracts and decides what is irreversible; the sessions do the rest.
+The rules themselves are not published here: a plugin cannot ship rules, and ours name our own sessions and machines. They
+live in the private repository of the project, linked into `~/.claude/rules/`. One person, the **architect**, defines contracts and decides what is irreversible; the sessions do the rest.
 
 ## Contents
 
