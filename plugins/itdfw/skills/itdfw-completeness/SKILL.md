@@ -12,7 +12,7 @@ description: Use BEFORE declaring any ITDFW task done — the "definition of don
 | [e2e.md](references/e2e.md) | Specs de pantalla: por consola, Chrome real, esperar señales, una sola sesión, intermitentes, capturas de diseño | Escribes, corres o depuras un e2e |
 | [logging.md](references/logging.md) | Logging con niveles: front `$log`/`$logDebug` (this.log Proxy condicional) y back `Log.XXX` + `logLevel` en YAML | Instrumentar logs al desarrollar o cerrar: apagar por config en vez de borrar |
 | [memleak-testing.md](references/memleak-testing.md) | Test de memleak con `WeakRef` + gc + canario, esqueleto canónico y el error clásico | Tocaste algo con retención (EE/hooks/globals/cache/closures) |
-| [package-delivery.md](references/package-delivery.md) | Lo que viaja con el paquete: JSDoc, CHANGELOG, pruebas sin secretos | Vas a hacer commit de algo en un publicable |
+| [package-delivery.md](references/package-delivery.md) | Lo que viaja con el paquete: JSDoc, CHANGELOG, `files`, pruebas sin secretos | Vas a hacer commit de algo en un publicable |
 | [test-discipline.md](references/test-discipline.md) | Disciplina de tests: green+red, gateo `onDev` (no se borran), prueba de back real de un type, datos que se borran, validación externa | Declaras tests de back o de un type |
 
 El "definition of done" transversal del FW. **No es un gate de entrada** (que se saltea), es el **cierre**:
@@ -30,7 +30,7 @@ asume**: "compila y se ve bien" no es done.
 | 2 | ¿Ataqué la propiedad que promete el contrato? | §2 |
 | 3 | ¿Cada rojo está arreglado o explicado, con dueño? | §3 |
 | 4 | ¿Qué filas del TDD no están en ✅? | §4 |
-| 5 | ¿Van con el cambio su JSDoc, su CHANGELOG y sus pruebas limpias? | §5 |
+| 5 | ¿Van con el cambio su JSDoc, su CHANGELOG, su `files` al día y sus pruebas limpias? | §5 |
 | 6 | ¿El reporte dice qué se probó antes del número, y el dueño puede verlo con sus cuentas? | §6 |
 
 ### 1 · Se corre la RAMA que el cambio toca, entera y contra lo real
@@ -90,6 +90,7 @@ La memoria de una sesión se compacta y se sesga hacia lo último que hizo.
 |---|---|
 | **JSDoc** | toda función, getter, static, export o punta pública que nace o se toca en el back, una lib o el lado back de un plugin lo lleva **en el mismo cambio**: qué hace, `@param`, `@returns` y el porqué si no es obvio |
 | **CHANGELOG** | lo que nota quien usa el paquete se anota el día que sale, bajo la versión sin publicar. Un release sin su CHANGELOG al día no sale |
+| **`files`** | todo publicable (plugin, lib, front) declara qué publica en su `package.json`, una lista blanca, nunca `.npmignore`. En cada commit que lo toca: `pnpm pack --dry-run`, y se cruza que lo que importa quedó adentro |
 | **Pruebas publicables** | nada que no se pueda leer afuera: ni credenciales, ni hosts o rutas propias, ni datos de personas, ni lógica de un cliente |
 
 Detalle: [package-delivery.md](references/package-delivery.md).

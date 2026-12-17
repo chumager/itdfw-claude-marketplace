@@ -49,7 +49,8 @@ Cómo se borra lo decide el **MODELO**, no la prueba: es un guard de arquitectur
   la BD) se apaga (`active: false`) o se borra en el `after`; si hay que repetirlo, se reactiva en el `before`. Un log de
   arranque con errores conocidos enseña a ignorar el log. Uno viejo que ensucia el arranque se apaga sin preguntar: es limpieza.
 - 🔴 **Los archivos temporales también se borran**: `/tmp` no se vacía solo, y cuando se llena caen las pruebas de todos.
-  La prueba crea su carpeta con `mkdtemp` y la elimina en `after`/`finally`, también si falla. Quien crea un worktree lo
+  La prueba crea su carpeta con `mkdtemp` y la elimina en `after`/`finally`, también si falla. Los del trabajo mismo
+  (sondas, capturas, volcados) van a la carpeta temporal de ese trabajo, nunca a `/tmp` pelado. Quien crea un worktree lo
   elimina al terminar.
 - Un site existe para que el dueño vea algo: un flujo cerrado de pruebas no justifica un site propio. Un plugin chico se
   prueba en un sumidero http que se monta, se prueba y se saca.
@@ -101,7 +102,8 @@ transversal DEBE cubrir las dos patas:
   estado del root (`rootBus._dep`). Playwright sobre el test-form, o al menos la clase ejercida en el front-runtime.
 
 🔴 **Y el test VIVE EN EL PLUGIN** (FWP), gateado por `onDev` — NO suelto en `tests/`. El FWP trae su propio
-TDD e2e: el plugin es la unidad distribuible, su prueba viaja con él. Un test del VO en
+TDD y su suite, junto al código que prueban. Vivir en el plugin no es viajar en el paquete: los e2e quedan en el
+repo ([package-delivery.md](package-delivery.md)). Un test del VO en
 `tests/mongoose/` es válido para iterar el DISEÑO, pero el done del FWP exige la suite e2e (back+front)
 contenida en el plugin.
 
@@ -136,9 +138,9 @@ Cómo se escriben, para que el gallinero se ordene solo:
      abajo): quien lo enchufa (`index.js` del plugin, la carpeta del site) no condiciona nada. En prod no
      existe, no hay que limpiarlo.
   2. **Su acceso** lo decide la prueba: si la prueba es anónima, `isAnonymous: true` (fuera de dev el archivo ya escapó); si necesita un usuario,
-     **no lleva `isAnonymous`** y el e2e **se loguea de verdad**: el spec de Playwright hace el login por la
-     interfaz o por `POST /APP/AAA/checkLogin.json` con usuario y clave leídos del entorno (como el runner de
-     `tests/back`: `-U`/`-P` → `ITDFW_PASSWORD`), nunca escritos en el spec.
+     **no lleva `isAnonymous`** y el e2e **entra con una sesión de verdad**: el fixture `signedIn`, o `sharedPage` para otro
+     usuario ([e2e.md](e2e.md)), con usuario y clave leídos del entorno, nunca escritos en el spec. `login` pelado va
+     solo en el spec que prueba el login.
   🔴 **Quien implementa nunca le pide al dueño del producto que "pruebe logueado" a mano**. Y el
   bloqueo del harness al mandar una contraseña existe solo con los **MCP de browser**, que no se usan para
   probar ([e2e.md](e2e.md)); en un spec por consola el login es código y no lo frena nadie.
@@ -149,7 +151,7 @@ Cómo se escriben, para que el gallinero se ordene solo:
   (`assets/fwplugin-template/`): `mongooseSchema/MyTypeTest.js` (el type en los 4 niveles, `isAnonymous:
   true`, con el retorno rápido en su primera línea), el `index.js` que lo enchufa sin condición y
   `test/e2e/mytype.e2e.spec.js` (Playwright por consola, sin login, se salta si el modelo no está). Se renombra
-  y se rellena; si la prueba necesita un usuario, se quita `isAnonymous` y el spec se loguea como dice arriba.
+  y se rellena; si la prueba necesita un usuario, se quita `isAnonymous` y el spec entra con `signedIn`, como dice arriba.
 
 ### 🔴 El archivo se hace cargo de su existencia
 
@@ -234,14 +236,12 @@ niveles (root/array/embedded/docArray), form y grilla. Eso es lo que prueba que 
 no leer un doc que ya existía, sino el ciclo completo de datos hecho por el script, sin asistencia humana.
 
 **Estructura del e2e en el plugin** (ejemplo: Currency): vive en `<plugin>/test/e2e/`:
-- `<name>.e2e.spec.js` — el spec Playwright, **parametrizable** por `BASE_URL` (env, default localhost:8080);
+- `<name>.e2e.spec.js` — el spec Playwright, con `BASE_URL` del entorno; si falta, es un error, no un valor por omisión;
   el PATH del modelo (`/APP/AAA/<Model>`) sale de la ruta AAA. Como el modelo es `isAnonymous`, el spec hace
   `goto` directo, sin login.
-- `screenshots/` — capturas de los momentos clave (para el análisis / regresión visual).
-- `README.md` — pasos registrados + tabla de hallazgos + pendientes. Se **arma explorando primero con el
-  Playwright MCP** (registrando selectores/pasos) y luego se destila al spec + al README.
-- Ojo: `@playwright/test` debe estar instalado en el repo para correr el spec headless (el MCP usa su propio
-  Playwright; el spec del repo no).
+- `README.md` — pasos registrados + tabla de hallazgos + pendientes.
+- Las capturas van a `test-results/`, fuera de git ([e2e.md](e2e.md)), no a una carpeta del plugin.
+- `@playwright/test` debe estar instalado en el repo para correr el spec.
 
 ## 🔴 Verificación LARGA ⟹ se AUTOMATIZA o no existe (y su número CADUCA)
 

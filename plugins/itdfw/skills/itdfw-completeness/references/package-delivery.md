@@ -1,4 +1,4 @@
-# Lo que viaja con el paquete: JSDoc, CHANGELOG y pruebas sin secretos
+# Lo que viaja con el paquete: JSDoc, CHANGELOG, `files` y pruebas sin secretos
 
 ## JSDoc en todo lo público, al nacer o al tocarlo
 
@@ -25,10 +25,30 @@ El TDD dice por qué, el skill dice cómo se usa, git dice qué líneas; el CHAN
 - Se publica: sin clientes, sesiones, hosts internos, hallazgos ni rutas nuestras. Va declarado en `files`.
 - La línea se escribe el día que sale el cambio, bajo la versión que todavía no se publica.
 
+## `files`: se publica lo declarado, y nada más
+
+Todo paquete nuevo (plugin, lib o front) declara `files` en su `package.json` **al nacer**, antes de publicar:
+
+```json
+{"files": ["index.js", "src/", "README.md", "CHANGELOG.md"]}
+```
+
+- **Nunca `.npmignore`**: es una lista negra, y todo archivo nuevo entra solo. Sin `files` se publica la carpeta entera.
+- En **cada commit** que toca un publicable se mira qué viaja: `pnpm pack --dry-run`. No entran el TDD, los respaldos (`.bak`,
+  `.old`, `.orig`), las imágenes, los logs, `_retired/` ni los e2e.
+- Se cruza a mano que todo lo que el paquete importa quedó adentro, sobre todo al sumar una carpeta: en el repo el archivo
+  está igual, y la falta se nota recién al instalarlo.
+- `TDD.md` va en git, fuera del paquete. Un `TDD.html` generado no va en ninguno de los dos.
+
 ## Nada en una prueba que no se pueda leer afuera
 
-Las pruebas sin pantalla pueden viajar en el paquete, y lo que está en una prueba lo lee cualquiera que lo instale. Los e2e
-(`test/e2e/`, `*.spec.*`) no viajan: dependen de la base de pruebas del monorepo. La regla vale para todas.
+| Prueba | ¿Viaja en el paquete? |
+|---|---|
+| sin pantalla, y **se vale sola**: `node:test`, ninguna ruta que salga del paquete y dependencias declaradas | sí: `test/` va en `files` |
+| sin pantalla, y no cumple algo de eso | no, y no se declara |
+| e2e (`test/e2e/`, `*.spec.*`) | nunca: depende de la base de pruebas del monorepo |
+
+Lo que viaja lo lee cualquiera que instale el paquete. **No llevar secretos vale para toda prueba, viaje o no.**
 
 | Prohibido en una prueba | En su lugar |
 |---|---|

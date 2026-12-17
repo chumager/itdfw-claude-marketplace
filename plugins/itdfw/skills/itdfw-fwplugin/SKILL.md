@@ -75,7 +75,7 @@ etiquetados `exp/<Modelo>`.
   mongooseDB/         → utilidades db       (espeja SITE/mongooseDB/)
   APP/                → endpoints/puntas    (espeja SITE/APP/)
   vue/ | vue2/ | vue3/ | react/ …  → front por framework
-  test/               → tests (el FWP viaja con su suite → itdfw-completeness)
+  test/               → tests (viven aquí; cuáles viajan en el paquete → itdfw-completeness)
 ```
 
 🔴 **`vue` vs `vue2`/`vue3`**: la carpeta se llama **`vue`** cuando el front sirve para **AMBOS** (vue2 y
@@ -85,8 +85,8 @@ frameworks). El index apunta la key del framework a la carpeta:
 
 🔴 **Es RECOMENDADA, no obligatoria**: salvo la carpeta del front, el motor solo lee las **keys del objeto**. Se arranca
 **copiando el template** (`assets/fwplugin-template/`), 🔴 **incluido su `package.json`**: whitelist `files` con las
-carpetas del espejo, `README.md` y `CHANGELOG.md`, **sin `TDD*.md` ni `test/`** (el TDD va en git, no
-en el tarball). FWP inline del core: [references/folder-structure.md](references/folder-structure.md).
+carpetas del espejo, `README.md` y `CHANGELOG.md`, **sin `TDD*.md`** (va en git, no en el tarball);
+`test/` solo si se vale sola, nunca los e2e. FWP inline del core: [references/folder-structure.md](references/folder-structure.md).
 
 ### 🔴 El scope se decide con `inFront`/`inBack` — NUNCA por el argumento
 

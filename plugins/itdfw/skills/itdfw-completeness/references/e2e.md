@@ -11,6 +11,9 @@ página entera al contexto en cada llamada y no deja una prueba.
 - El spec vive con la unidad que prueba: `plugins/<x>/test/e2e/*.spec.js`, `fronts/<front>/test/*.spec.js`.
 - **La consola del navegador es un caso más**: `page.on("console")` en el spec, con cero errores y avisos de Vue.
 - Excepción: el recorrido de usuario de QA, a mano y una vez. Lo que se encuentra pasa a ser un caso.
+- Si un MCP de browser se usa para algo que no es probar (una presentación en vivo), a su captura **no se le pasa un
+  `filename` pelado**: cae en la raíz del proyecto. Sin `filename` le pone nombre solo, dentro de `.playwright-mcp/`; con
+  nombre propio, `.playwright-mcp/<nombre>.png`.
 - Red flag: un brief que dice "verifica con Playwright (MCP)", o un `browser_navigate` para comprobar algo. Es un spec.
 
 ## Con el Chrome instalado, y al día

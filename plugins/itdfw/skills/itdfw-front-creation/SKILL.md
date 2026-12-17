@@ -29,6 +29,8 @@ fronts/itdfw-{nombre}/
   - Plugins vite: `@vitejs/plugin-vue`, `@vitejs/plugin-vue-jsx`
 - **Peer**: `vite` (el sitio lo instala)
 - **Bin**: `"itdfw": "./node_modules/.bin/itdfw"` (transfiere CLI)
+- **`files`**: lista blanca de lo que se publica (`src/`, `vite.config.js`, `README.md`, `CHANGELOG.md`…), declarada al nacer;
+  nunca `.npmignore`. Se comprueba con `pnpm pack --dry-run` en cada commit (`itdfw-completeness` §5)
 - **NUNCA** editar package.json para módulos — siempre `pnpm add`/`pnpm remove`
 
 ## vite.config.js

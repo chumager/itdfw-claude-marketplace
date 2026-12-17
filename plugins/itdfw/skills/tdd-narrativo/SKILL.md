@@ -100,11 +100,15 @@ salen los wrappers y los parches sobre piezas recién hechas. El porqué: [refer
 | Modo | Qué manda | El brief al cajarito dice |
 |---|---|---|
 | **Nuevo** (diseño de esta pega) | se implementa limpio; un obstáculo se CONSULTA o se proponen alternativas; **cero parches, cero wrappers sobre lo propio** | "no parches: reimplementa; si algo no calza, para y consulta" |
-| **Refactor con cobertura completa** | el comportamiento se conserva; firmas y estructura pueden cambiar **si el contrato cambia primero**; corre TODA la suite | "puedes cambiar firmas si el TDD lo dice; toda la suite verde" |
-| **Incremental** (ya opera) | firmas y edges se MANTIENEN; solo se agrega; corre TODA la suite y **declara qué casos cambian** | "solo incremental; firmas intactas; lista de casos que cambian" |
+| **Refactor con cobertura completa** | el comportamiento se conserva; firmas y estructura pueden cambiar **si el contrato cambia primero** | "puedes cambiar firmas si el TDD lo dice; corre la rama de su clase" |
+| **Incremental** (ya opera) | firmas y edges se MANTIENEN; solo se agrega y se **declara qué casos cambian** | "solo incremental; firmas intactas; lista de casos que cambian" |
 
 Un cambio posterior sobre un módulo cerrado va como **enmienda o apéndice** del TDD, con su propio modo y la lista de
-casos que cambian, y obliga a correr toda la suite. Sin modo declarado, el implementador reporta "TDD INCOMPLETO".
+casos que cambian. Sin modo declarado, el implementador reporta "TDD INCOMPLETO".
+
+🔴 **El modo dice cómo se trata el código; la CLASE del cambio dice qué se corre** (`itdfw-completeness` §1): un incremental
+inocuo corre las suites de su pieza; un cambio de comportamiento, también las de quien lo hereda o lo llama; uno que rompe,
+todas. Un refactor o una enmienda no corren todo por llamarse así: se clasifican.
 
 ### 0d · 🔴 Solo se prueba lo que ESTE módulo define
 
@@ -163,15 +167,15 @@ el dominio, por qué existe, quién lo crea y cuánto vive (un modelo sin motivo
 a preguntar "¿y esto qué es?" en cada lectura). Ese alcance tiene que cerrar con la narrativa y los flujos: si un
 modelo no aparece en ningún ejecutor ni en ninguna prueba, sobra o falta algo. Después, la tabla:
 
-| Campo | Tipo | Ref / refPath | Único / índice | Quién escribe | Se proyecta |
-|---|---|---|---|---|---|
-| `providerRef` | String | — | único con `(owner, method)` | el back, al confirmar | NO (escritura-sola) |
+| Campo | Tipo | Ref / refPath | Único / índice | Quién escribe | Se proyecta | Rebanada |
+|---|---|---|---|---|---|---|
+| `providerRef` | String | — | único con `(owner, method)` | el back, al confirmar | NO (escritura-sola) | 1 |
 
 Un campo que no está en la tabla **no existe**; si el implementador lo necesita, vuelve al TDD, no lo agrega.
 Lo mismo para un modelo entero (un `PaymentCronRun` que nadie dibujó es hallazgo, no iniciativa).
 
 **Puntas** — `path · verbo · acceso (función asignable / anónima con su porqué / scope) · skipCSRF · quién la llama ·
-qué modelo toca`.
+qué modelo toca · rebanada`.
 
 🔴 **Quién puede qué no se diseña en el TDD: lo resuelve el AAA.** En cada punta la pregunta es *¿esto es una función
 asignable o una regla en código?* El TDD declara **capacidades** (funciones asignables) y, a lo más, a qué perfil irían
@@ -329,7 +333,8 @@ Sin los cuatro, el estado es **"probado"**, no **"operando"**, y el documento NO
 
 Cada fila en verde queda **cerrada**: qué contrato cumple, cuándo se probó y de qué depende (Z). Z no se declara: es lo
 que la prueba recorrió, medido por cobertura, con la huella de cada función y las versiones externas. Si cambia Y pero
-no Z, la fila sigue cerrada; si cambia Z, cae solo esa fila y se corre solo esa prueba. El TDD lleva la sección
+no Z, la fila sigue cerrada; si cambia Z, cae solo esa fila y se corre solo esa prueba. 🔴 **Es un piloto**: sirve
+mientras trabajas; al entregar se corre igual la rama completa (`itdfw-completeness` §1). El TDD lleva la sección
 `## Clausura` y la escribe la herramienta (`clausura close|check`). Detalle: [references/clausura.md](references/clausura.md).
 
 ### 🔴 La REBANADA 1 — el stopper
@@ -379,6 +384,7 @@ de gastar un token en código es el objetivo, no un fallo.
 | # | Debe traer | Si falta |
 |---|---|---|
 | 1 | Cabecera con estado **APROBADO por el dueño + fecha** y el **MODO** (nuevo / refactor con cobertura completa / incremental; o la enmienda con su modo). 🔴 Si el TDD **trae o modifica front de cliente final**: además la **alternativa elegida** (una línea) y el **enlace al estudio** de `producto-antes-del-tdd` (para una pantalla suelta, el estudio corto va en la sección UI/UX y la cabecera lo nombra) | sin aprobación no hay código, aunque el TDD esté perfecto; sin modo, "TDD INCOMPLETO: falta el modo", porque cambia cómo se trata cada línea (§0b); sin la alternativa elegida y su estudio en un TDD de front de cliente, el cajarito se detiene y lo devuelve al PMO |
+| 1a | **Rebanada 1** escrita: el recorrido más chico de punta a punta, y cada modelo, campo y punta con la rebanada en que se usa | 🔴 reportar "TDD INCOMPLETO: sin rebanada 1"; no se elige por dónde partir, y lo que es de una rebanada posterior no se implementa |
 | 2 | Narrativa en lenguaje de dominio | pedir la narrativa; no deducirla del código vecino |
 | 3 | Scopes (actor, concurrencia, quién mira, vida, red) | reportar; sin scope las pruebas se inventan |
 | 4 | **Modelo**: alcance escrito de cada entidad (qué es, por qué existe, quién la crea, cuánto vive), tabla de campos, tabla de puntas, mermaid de relaciones | 🔴 reportar; JAMÁS inventar campos, modelos ni puntas |
@@ -435,7 +441,7 @@ Reglas de escritura que salen de ahí:
   ([references/decisions.md](references/decisions.md)). En la bitácora: el problema, las opciones, la decisión con su criterio y qué
   cuesta deshacerla. En §Decisiones del contrato: una línea marcada **"decidido al implementar, por revisar"**. En el
   reporte, la lista arriba. No se para a preguntar lo que es de la capa propia; lo que es del dueño (contrato público del
-  core, irreversible, acceso de terceros) va por pregunta con push, y se sigue con lo que no dependa de eso.
+  core, irreversible, acceso de terceros) se le pregunta a él, y se sigue con lo que no dependa de eso.
 - **Cada corrida agrega su fila en `TDD-corridas.md`** (fecha, conteo, tiempo) y, si cambió un estado, la palabra en
   el contrato. Es el respaldo de qué se probó y cuándo, sin invalidar la lectura del contrato.
 - **Los huecos se DECLARAN, no se omiten.** Una tabla de "falta cubrir" con su motivo vale más que

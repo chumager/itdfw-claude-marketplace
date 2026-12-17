@@ -5,7 +5,7 @@
 ```markdown
 # <módulo> — TDD por niveles
 > Regla de escalamiento: un nivel no se evalúa si el anterior no está verde.
-> Modo: <NUEVO (reimplementa, cero parches, consulta) | REFACTOR con cobertura completa (firmas cambian si el contrato cambia; toda la suite) | INCREMENTAL (firmas y edges intactos; toda la suite + lista de casos que cambian)>
+> Modo: <NUEVO (reimplementa, cero parches, consulta) | REFACTOR con cobertura completa (firmas cambian si el contrato cambia) | INCREMENTAL (firmas y edges intactos; lista de casos que cambian)>
 > Destino al cerrar: <se queda como spec del módulo | skill `<área>` + `architecture/<ruta>` + tests → este archivo a `history/`>
 > Producto (solo si hay front de cliente final, skill `producto-antes-del-tdd`): <la alternativa elegida, en una línea> · estudio: <enlace>
 > Este archivo es SOLO el contrato. El porqué de cada decisión: `TDD-bitacora.md`. Cada corrida: `TDD-corridas.md`.
@@ -26,9 +26,9 @@
 
 ## Modelo
 ### Entidades
-| Campo | Tipo | Ref / refPath | Único / índice | Quién escribe | Se proyecta |
+| Campo | Tipo | Ref / refPath | Único / índice | Quién escribe | Se proyecta | Rebanada |
 ### Puntas
-| Path | Verbo | Acceso: función asignable / anónima (porqué) / scope | Por qué ese acceso | Quién la llama | Modelo que toca |
+| Path | Verbo | Acceso: función asignable / anónima (porqué) / scope | Por qué ese acceso | Quién la llama | Modelo que toca | Rebanada |
 | Params (obligatorio · normalización) | Body | Respuesta (shape y status posibles) | Errores (código · causa) |
 <el criterio de acceso lo da `itdfw-api-system`; acá solo se declara cuál y por qué. Nunca "perfilada: <perfil>"
 ni "solo <tipo de usuario>": se declara la función y, a lo más, su perfil por omisión; quién la recibe es configuración>

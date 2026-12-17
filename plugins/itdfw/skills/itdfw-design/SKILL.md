@@ -173,7 +173,7 @@ Se escribe **antes** del brief y va en el brief y en la entrega: el brief son la
 | la acción principal | una sola, y dónde está |
 | ubicación y espaciado | según su escala |
 | lo que quedó afuera o secundario | y por qué |
-| a 360 px, y en oscuro | cómo se comporta |
+| a 360 px, y en oscuro si el site lo activa | cómo se comporta |
 
 - Sin ese bloque la entrega vuelve a quien diseñó, antes de mirar cualquier captura.
 - Una decisión que cambia en una iteración dice qué se aprendió. **Tres iteraciones sobre la misma pantalla → PARA**: falta
