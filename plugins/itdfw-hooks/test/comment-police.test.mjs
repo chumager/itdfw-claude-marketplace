@@ -258,12 +258,12 @@ describe("comment-police: the FIX marks", {skip}, () => {
     assert.equal(r.code, 0)
   })
 
-  it("--check lists them as mismatches with file and line, and does not fail for them", async () => {
+  it("--check lists them as marks with file and line, and does not fail for them", async () => {
     const f = put("src/m.js", marked)
     const {code, report} = await json(f)
     assert.equal(code, 0)
-    assert.deepEqual(report.mismatches.map(m => [m.file, m.line, m.kind]), [[f, 6, "doc"], [f, 7, "code"], [f, 8, "doc"]])
-    assert.match(report.mismatches[0].text, /JSDoc says/)
+    assert.deepEqual(report.marks.map(m => [m.file, m.line, m.kind]), [[f, 6, "FIX doc"], [f, 7, "FIX code"], [f, 8, "FIX doc"]])
+    assert.match(report.marks[0].text, /JSDoc says/)
   })
 })
 
@@ -294,6 +294,33 @@ describe("comment-police --check", {skip}, () => {
     const dirty = await cli(g)
     assert.equal(dirty.code, 1)
     assert.match(dirty.stdout, new RegExp(`${g}:1 bad`))
+  })
+
+  it("the standard marks are listed as pending, with their text, wherever they are written", async () => {
+    const f = put("src/marks.js", [
+      "/**", " * Adds.", " * TODO: round it.", " */",
+      "export function add(a, b) {", "  //TODO accept a list", "  //FIX the sign is lost", "  //HACK until the library answers",
+      "  //FIX doc: says it rounds, it does not", "  //NOTE both are numbers", "  return a + b //FIXME overflow", "}"
+    ])
+    const {report} = await json(f)
+    assert.deepEqual(report.marks.map(m => [m.line, m.kind, m.text]), [
+      [3, "TODO", "round it."], [6, "TODO", "accept a list"], [7, "FIX", "the sign is lost"], [8, "HACK", "until the library answers"],
+      [9, "FIX doc", "says it rounds, it does not"], [11, "FIXME", "overflow"]
+    ])
+    assert.equal(report.totals.marks, 6)
+  })
+
+  it("a mark is never noise, nor the lines that continue it, nor code or a date inside it", async () => {
+    const lines = ["/**", " * Runs.", " */", "export function run() {", "  //TODO 2024-01-02 call it", "  // save();", "  // and then close", "  //NOTE the order matters", "  return 1", "}"]
+    const f = put("src/kept.js", lines)
+    const {report} = await json(f)
+    assert.deepEqual(report.tooMuch, [])
+    assert.equal((await hook(f, lines)).code, 0)
+  })
+
+  it("a word that only starts like a mark is not one", async () => {
+    const f = put("src/words.js", ["//FIXED in the last release", "export const x = 1 // todo el resto"])
+    assert.deepEqual((await json(f)).report.marks, [])
   })
 
   describe("the options Vue itself calls", () => {

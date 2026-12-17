@@ -118,15 +118,16 @@ exits 2. A file that does not parse (Vue, odd syntax) exits 0 in silence.
 - **Exempt from missing**: a one-expression helper nested inside another function; an endpoint handler whose endpoint
   object has `aiDescription` (that is its documentation); any file under `test/`, `tests/`, `node_modules/`, `dist/`,
   `html/`, `vestigial/` or `_retired/`. Noise is still judged in those files.
-- **`//FIX doc: <what the comment says vs what the code does>`** (one line) marks a comment that does not match its code;
-  **`//FIX code: <what looks wrong>`** marks code that looks wrong. The police never complains about them, and `--check`
-  lists them under `mismatches` so they can be registered.
+- **The standard marks are respected**: `TODO`, `FIX`, `FIXME`, `HACK` and `NOTE`, with the `//` lines that continue them,
+  are never noise and never count as a definition's documentation. `--check` lists the pending ones (all but `NOTE`) under
+  `marks`, with their text, so that the old ones can be cleared and the new ones registered. Two have a fixed meaning:
+  **`//FIX doc: <what the comment says vs what the code does>`** and **`//FIX code: <what looks wrong>`**.
 
 **CLI mode**: `comment-police.mjs --check <files or folders...> [--since <git ref>] [--json] [--vue]` looks at whole
-files and prints both lists, the mismatches, the totals and the JSDoc coverage; exit 1 when there is something to fix
-(mismatches alone do not fail). `--since <ref>` keeps only the files changed since that ref (working tree and new files
+files and prints both lists, the marks, the totals and the JSDoc coverage; exit 1 when there is something to fix
+(marks alone do not fail). `--since <ref>` keeps only the files changed since that ref (working tree and new files
 included). In a Vue component (recognized by its default export, in both modes) the options Vue itself calls (lifecycle
-hooks, watchers, prop defaults, computed getters and setters) need no JSDoc; `--vue` forces that on every file. `--json` has `totals`, `tooMuch`, `missing`, `convert`, `mismatches` and `parseErrors`. It skips `node_modules`,
+hooks, watchers, prop defaults, computed getters and setters) need no JSDoc; `--vue` forces that on every file. `--json` has `totals`, `tooMuch`, `missing`, `convert`, `marks` and `parseErrors`. It skips `node_modules`,
 `dist`, `html`, `vestigial`, `_retired` and hidden folders when it walks a folder.
 
 Tests: `test/comment-police.test.mjs` (they need `espree` under `ITDFW_HOOKS_DEPS`, and skip without it).

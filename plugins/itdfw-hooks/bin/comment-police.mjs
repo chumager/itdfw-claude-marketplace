@@ -7,8 +7,8 @@
  * Hook mode (default): PostToolUse for Edit|Write|MultiEdit, payload on stdin. Looks only at what the edit added or
  * touched, answers once with both lists and exits 2; exits 0 when there is nothing or the file does not parse.
  * CLI mode: `comment-police.mjs --check <files or folders...> [--since <git ref>] [--json] [--vue]`, whole files, exit 1
- * when there is something. `//FIX doc: ...` / `//FIX code: ...` marks a comment that does not match its code: never a
- * complaint, listed by --check under `mismatches`.
+ * when there is something. The standard marks (TODO, FIX, FIXME, HACK, NOTE; `//FIX doc:` for a comment that does not match
+ * its code, `//FIX code:` for code that looks wrong) are never a complaint; --check lists the pending ones under `marks`.
  *
  * Parser: espree (acorn with JSX), pure JavaScript, no native build. Needs `espree`:
  * ITDFW_HOOKS_DEPS = directory that holds node_modules/espree (default: $HOME/.claude/hook-deps).
@@ -40,7 +40,7 @@ const WRAPPERS = new Set([
   "AwaitExpression", "CallExpression", "MemberExpression", "ChainExpression"
 ]);
 const DIRECTIVE = /^(\/\/\s*(biome-ignore|eslint|prettier-|@ts-|global\b|istanbul|c8)|\/\*\s*(global|globals|eslint|istanbul|c8|jshint)\b)/;
-const FIX_MARK = /^\s*FIX\s+(doc|code)\s*:\s*(.*)$/s;
+const MARK = /^[\s*]*@?(TODO|FIXME|FIX(?: (?:doc|code)(?=\s*:))?|HACK|NOTE)\b[\s:]*(.*)$/;
 const VUE_INTERNALS = /^(data|setup|render|beforeCreate|created|beforeMount|mounted|beforeUpdate|updated|beforeUnmount|unmounted|beforeDestroy|destroyed|activated|deactivated|errorCaptured)$|^(watch|props)\.|\.(handler|get|set|validator|default)$|\.on\.\w+$/;
 const COMPONENT_KEYS = new Set(["props", "computed", "methods", "watch", "render", "data", "setup", "created", "mounted", "mixins", "extends"]);
 
@@ -214,19 +214,20 @@ const isExempt = def => {
 };
 
 /**
- * Looks for the comment right above a definition (skipping directives and FIX marks, blank lines allowed).
+ * Looks for the comment right above a definition (skipping directives and marks, blank lines allowed).
  * @param {object} def
  * @param {string} source
  * @param {Map<number, object>} byEnd comments by the offset where they end
+ * @param {Set<number>} markLines lines that belong to a mark
  * @returns {{jsdoc: boolean, run: object[]}|null} null when nothing documents it; `run` is the comment run to convert
  */
-const leadingComment = (def, source, byEnd) => {
+const leadingComment = (def, source, byEnd, markLines) => {
   const lineStart = p => source.lastIndexOf("\n", p - 1) + 1;
   const endBefore = p => source.slice(0, p).trimEnd().length;
   // climb to the outermost wrapper, but stop at a level that has its own comment right above
   let anchor = def.node;
   for (let i = def.anc.length - 1; i >= 0 && WRAPPERS.has(def.anc[i].type) && !byEnd.has(endBefore(anchor.range[0])); i--) anchor = def.anc[i];
-  const isMark = c => DIRECTIVE.test(c.type === "Block" ? `/*${c.value}*/` : `//${c.value}`) || (c.type === "Line" && FIX_MARK.test(c.value));
+  const isMark = c => DIRECTIVE.test(c.type === "Block" ? `/*${c.value}*/` : `//${c.value}`) || (c.type === "Line" && markLines.has(c.loc.start.line));
   let c = byEnd.get(endBefore(anchor.range[0]));
   while (c && isMark(c)) c = byEnd.get(endBefore(c.range[0]));
   if (!c) return null;
@@ -260,16 +261,37 @@ const touched = (def, added) => {
 };
 
 /**
+ * Collects the standard marks (TODO, FIX, FIXME, HACK, NOTE). All are respected: never noise, never a definition's
+ * documentation. The ones that leave something pending go to the result; a NOTE only explains, so it is not listed.
+ * @param {object[]} comments in source order
+ * @param {object} result
+ * @returns {Set<number>} lines of the `//` marks, with the `//` lines right below that continue them
+ */
+const collectMarks = (comments, result) => {
+  const markLines = new Set();
+  for (const c of comments) {
+    const start = c.loc.start.line;
+    c.value.split("\n").forEach((text, i) => {
+      const [, kind, rest] = text.match(MARK) ?? [];
+      if (kind && c.type === "Line") markLines.add(start);
+      if (kind && kind !== "NOTE") result.marks.push({line: start + i, kind, text: rest.trim()});
+    });
+    if (c.type === "Line" && markLines.has(start - 1)) markLines.add(start);
+  }
+  return markLines;
+};
+
+/**
  * Classifies every definition: documented, to convert, or missing. Fills the result and returns the lines of the
  * comments reported as "convert", which the noise rules must then leave alone.
- * @param {object} ctx {program, source, byEnd, added, vue, result}
+ * @param {object} ctx {program, source, byEnd, markLines, added, vue, result}
  * @returns {Set<number>}
  */
-const classify = ({program, source, byEnd, added, vue, result}) => {
+const classify = ({program, source, byEnd, markLines, added, vue, result}) => {
   const convertLines = new Set();
   for (const def of collectDefs(program, source)) {
     def.run = [];
-    const lead = leadingComment(def, source, byEnd);
+    const lead = leadingComment(def, source, byEnd, markLines);
     if (lead && !lead.jsdoc) def.run = lead.run;
     if (isExempt(def) || (vue && VUE_INTERNALS.test(pathOf(def, source))) || !touched(def, added)) continue;
     const at = {line: def.node.loc.start.line, name: def.name, kind: def.kind};
@@ -286,19 +308,18 @@ const classify = ({program, source, byEnd, added, vue, result}) => {
 
 /**
  * Applies the noise rules (as they always were) to the comments, never to the lines already reported as "convert".
- * @param {object} ctx {comments, lines, everything, convertLines, result}
+ * @param {object} ctx {comments, lines, everything, convertLines, markLines, result}
  * @returns {void}
  */
-const judgeNoise = ({comments, lines, everything, convertLines, result}) => {
+const judgeNoise = ({comments, lines, everything, convertLines, markLines, result}) => {
   const isJSDoc = c => c.type === "Block" && c.value.startsWith("*");
-  const isFix = c => c.type === "Line" && FIX_MARK.test(c.value);
+  const isMark = c => markLines.has(c.loc.start.line);
   const commentLines = new Set();
   const noiseLines = new Set();
   for (const c of comments) {
-    if (isFix(c)) result.mismatches.push({line: c.loc.start.line, kind: c.value.match(FIX_MARK)[1], text: c.value.match(FIX_MARK)[2].trim()});
     for (let n = c.loc.start.line; n <= c.loc.end.line; n++) {
       commentLines.add(n);
-      if (!isJSDoc(c) && !isFix(c) && !convertLines.has(n)) noiseLines.add(n);
+      if (!isJSDoc(c) && !isMark(c) && !convertLines.has(n)) noiseLines.add(n);
     }
   }
 
@@ -315,7 +336,7 @@ const judgeNoise = ({comments, lines, everything, convertLines, result}) => {
   }
   if (longest.length > BLOCK_MAX) result.tooMuch.push({message: `block of ${longest.length} consecutive comment lines (maximum ${BLOCK_MAX}).`, lines: longest});
 
-  const eligible = comments.filter(c => everything.has(c.loc.start.line) && !isFix(c) && !convertLines.has(c.loc.start.line));
+  const eligible = comments.filter(c => everything.has(c.loc.start.line) && !isMark(c) && !convertLines.has(c.loc.start.line));
   const dead = eligible.filter(c => {
     const txt = c.value.split("\n").map(l => l.replace(/^\s*\*/, "")).join("\n");
     if (!/[;={}()]|=>/.test(txt)) return false;
@@ -359,17 +380,18 @@ const isComponent = program => {
  * @param {Set<number>|null} opts.added lines the edit added (numbering of this source); null = everything
  * @param {boolean} [opts.vue] skip the options Vue calls itself also in a file that does not look like a component
  * @param {boolean} [opts.exemptMissing] the file lives where JSDoc is not required
- * @returns {object|null} null when the source does not parse; else {tooMuch, missing, convert, mismatches, counted, documented, saturated}
+ * @returns {object|null} null when the source does not parse; else {tooMuch, missing, convert, marks, counted, documented, saturated}
  */
 const analyze = ({source, added, vue = false, exemptMissing = false}) => {
   const program = parse(source);
   if (!program) return null;
   const lines = source.split("\n");
-  const result = {tooMuch: [], missing: [], convert: [], mismatches: [], counted: 0, documented: 0, saturated: null};
+  const result = {tooMuch: [], missing: [], convert: [], marks: [], counted: 0, documented: 0, saturated: null};
   const byEnd = new Map(program.comments.map(c => [c.range[1], c]));
-  const convertLines = exemptMissing ? new Set() : classify({program, source, byEnd, added, vue: vue || isComponent(program), result});
+  const markLines = collectMarks(program.comments, result);
+  const convertLines = exemptMissing ? new Set() : classify({program, source, byEnd, markLines, added, vue: vue || isComponent(program), result});
   const everything = added ?? new Set(lines.map((_, i) => i + 1));
-  judgeNoise({comments: program.comments, lines, everything, convertLines, result});
+  judgeNoise({comments: program.comments, lines, everything, convertLines, markLines, result});
   return result;
 };
 
@@ -481,10 +503,10 @@ const printText = report => {
   for (const p of report.tooMuch) console.log(`too much  ${p.file} - ${p.message}`);
   for (const m of report.missing) console.log(`missing   ${m.file}:${m.line} ${m.name} (${m.kind}) - ${MISSING_SENTENCE}`);
   for (const m of report.convert) console.log(`convert   ${m.file}:${m.line} ${m.name} (${m.kind}) - ${CONVERT_SENTENCE}`);
-  for (const m of report.mismatches) console.log(`mismatch  ${m.file}:${m.line} FIX ${m.kind}: ${m.text}`);
+  for (const m of report.marks) console.log(`mark      ${m.file}:${m.line} ${m.kind}: ${m.text}`);
   for (const f of report.parseErrors) console.log(`parse error  ${f}`);
   const t = report.totals;
-  console.log(`${t.files} files · ${t.definitions} definitions · ${t.documented} JSDoc · ${t.convert} to convert · ${t.missing} missing · ${report.tooMuch.length} too much · ${report.mismatches.length} mismatches · coverage ${t.coverage}%`);
+  console.log(`${t.files} files · ${t.definitions} definitions · ${t.documented} JSDoc · ${t.convert} to convert · ${t.missing} missing · ${report.tooMuch.length} too much · ${report.marks.length} marks · coverage ${t.coverage}%`);
 };
 
 /**
@@ -506,7 +528,7 @@ const runCheck = args => {
     const changed = changedSince(flags.since);
     files = files.filter(f => changed.has(f));
   }
-  const report = {totals: {}, tooMuch: [], missing: [], convert: [], mismatches: [], parseErrors: []};
+  const report = {totals: {}, tooMuch: [], missing: [], convert: [], marks: [], parseErrors: []};
   let counted = 0;
   let documented = 0;
   for (const file of files) {
@@ -521,7 +543,7 @@ const runCheck = args => {
     if (r.saturated) report.tooMuch.push({file, message: `file saturated: ${r.saturated.fileComment}/${r.saturated.nonEmpty} lines are comments (${r.saturated.percent}%).`, lines: r.saturated.lines});
     for (const m of r.missing) report.missing.push({file, ...m});
     for (const m of r.convert) report.convert.push({file, ...m});
-    for (const m of r.mismatches) report.mismatches.push({file, ...m});
+    for (const m of r.marks) report.marks.push({file, ...m});
   }
   report.totals = {
     files: files.length - report.parseErrors.length,
@@ -529,6 +551,7 @@ const runCheck = args => {
     documented,
     convert: report.convert.length,
     missing: report.missing.length,
+    marks: report.marks.length,
     coverage: counted ? Math.round((100 * documented) / counted) : 100
   };
   if (flags.json) console.log(JSON.stringify(report, null, 2));
