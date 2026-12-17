@@ -114,7 +114,7 @@ consumidor le llega el merge ya hecho, sin saber de qué carpeta vino. Por eso l
 
 | Va en el `.itdfw.js` (viaja con el site, igual en dev, QA y prod) | Va en `/etc/itdfw/<deploy>.yaml` (cambia por máquina) |
 |---|---|
-| `plugins`, `withDefault`, `fastResponse`, `middlewares` (back ≥ 7.13.0: `(req,res,next)` o `{name, handler, pos}`, ordenados con `pos` como los autenticadores, montados después de `/APP/` y antes del fallback de la SPA; un plugin los EXPORTA y el dev los enchufa acá, nunca el plugin), `genericPlaceholder`, `mongoosePlugins`, `alias` | `Hosts`, `devHost`, `devPort`, `Port`, `Protocol`, `fakeHTTPS`, `mongoURL`, `Procs`, credenciales |
+| `plugins`, `withDefault`, `fastResponse`, `middlewares` (back ≥ 7.13.0: `(req,res,next)` o `{name, handler, pos}`, ordenados con `pos` como los autenticadores, montados después de `/APP/` y antes del fallback de la SPA; un plugin los EXPORTA y el dev los enchufa acá, nunca el plugin), `genericPlaceholder`, `mongoosePlugins`, `redirect` | `Hosts`, `devHost`, `devPort`, `Port`, `Protocol`, `fakeHTTPS`, `mongoURL`, `Procs`, credenciales |
 
 La prueba: *si hago `git pull` del site en otra máquina, ¿tengo que tocar esta llave?* Si la respuesta es sí, la
 llave es del ambiente y va en `/etc`. Un `devHost` en el `.itdfw.js` obliga a editar el site en cada máquina, y
@@ -138,7 +138,7 @@ Quien lee configuración desde el código elige uno de tres, y la diferencia imp
 | Accesor | Comportamiento site vs raíz | Cuándo se usa |
 |---|---|---|
 | `configGet(k)` | el site **PISA** a la raíz | valores simples: `Port`, `mongoURL`, `Locale` |
-| `configArray(k)` | **CONCATENA** site + raíz | listas que se suman: `plugins`, `alias`, `fastResponse` |
+| `configArray(k)` | **CONCATENA** site + raíz | listas que se suman: `plugins`, `fastResponse` |
 | `configMerge(k)` | **deep merge**, el site gana en colisión | objetos: `headers`, `env`, `mongoosePlugins` |
 
 🔴 **Los arrays se concatenan en el merge**, no se reemplazan. Si la raíz declara plugins y el site también,
