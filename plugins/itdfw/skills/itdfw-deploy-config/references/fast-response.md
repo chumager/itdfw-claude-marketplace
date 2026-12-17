@@ -7,30 +7,25 @@
 La prueba de que el `.itdfw.js` no es un yaml con otra sintaxis. `fastResponse` declara respuestas HTTP de
 bajo nivel **sin rutas ni métodos**: se evalúa antes que la app, contra el `req` crudo.
 
-### 🔴 Los dos problemas que resuelve (y que casi nadie ve venir)
+### 🔴 El problema que resuelve (y que casi nadie ve venir)
 
-**1. Open Graph en una SPA.** Al compartir un link, el crawler de WhatsApp/Facebook/X pide el HTML y lee
+**Open Graph en una SPA.** Al compartir un link, el crawler de WhatsApp/Facebook/X pide el HTML y lee
 los `<meta property="og:…">`. Una SPA sirve **un solo `index.html`**, así que todos los links muestran la
 misma preview — y templetear el index para arreglarlo es caro. Con `fastResponse` se inyectan los tags
 correctos según la URL o el User-Agent del crawler, sin tocar el build. **Para eso existe `type: "tag"`.** Si lo único que falta es la tarjeta fija de la portada,
 basta la clave `head` (`keys-catalog.md`).
 
-**2. Healthcheck de un balanceador (ALB/ELB).** El balanceador pega a `/` **sin cabecera `Host`**, y un FW
-multi-site no tiene cómo saber qué servir → 404 → el target queda `unhealthy` aunque el servicio esté
-perfecto. Un `fastResponse` le contesta 200 sin involucrar a la app:
-
-```js
-{
-  name: "AWS ELB",
-  cond: {"headers.user-agent": /^ELB-HealthChecker/},   // SOLO el UA: no ates la cond al path
-  response: {type: "string", data: "Pong"}
-}
-```
-
-🔴 **No agregues `path` a esa condición.** El balanceador se identifica por su User-Agent; amarrar el match
-a un path lo rompe el día que alguien cambie el health check de ruta.
-
 Otros usos del mismo mecanismo: `robots.txt`, `.well-known`, metas de verificación de dominio.
+
+### 🔴 El chequeo de un balanceador NO va aquí: va a `GET /alive`
+
+`fastResponse` corre en el worker de un site, así que solo ve pedidos cuyo `Host` es el de ese site. Un balanceador (el ALB
+de AWS) pregunta sin el `Host` de un site: el proceso principal no encuentra a quién pasarle el pedido y responde 404 antes de
+llegar a un worker. El target queda `unhealthy` aunque el servicio esté bien, y ninguna condición por User-Agent lo arregla.
+
+`GET /alive` (back ≥ 7.13.0) lo contesta el proceso principal antes que todo: 200 `ok`, en todo puerto y a cualquier `Host`
+o IP, sin site, worker ni BD. Dice que el proceso está vivo, no que un site funcione. Para saber eso, el chequeo tiene que
+llegar con el `Host` de ese site.
 
 ### 🔴 El `req` llega COMPLETO — incluido `req.db`
 
