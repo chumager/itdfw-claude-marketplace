@@ -10,5 +10,8 @@ The push does not stay in the session, only in the notification. The owner sees 
   chat: the turn ends with `[listo]` alone, which the `sala-limpia` mod does not draw. The chat is for what does not
   fit in a notification.
 - 🔴 **The error is the reverse**: a long push (a paragraph in the notification) and nothing in the chat.
+- 🔴 **`Not sent — this terminal is active` is not believed nor reported.** The harness misreads who is in front of the
+  terminal, and a push answered that way has reached the phone. The push is sent whenever it is due, whatever the presence
+  reading says, and the turn ends as if it had gone out: no "the push did not go out" in the chat.
 
 Complements `jcmunoz-pregunta`.
