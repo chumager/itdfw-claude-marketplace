@@ -22,6 +22,8 @@ que algo se vea bonito, el trabajo va en dos cortes:
 | **2 · Propuestas** | ¿qué tiene que sentir quien la mira, y cómo se logra? | **tres propuestas** visibles, cada una con su justificación (§0b) y su medición. El dueño elige | el dueño |
 
 - El corte 2 no bloquea al 1: corre después, sobre algo que ya funciona.
+- En lo que ve un cliente final (una carta, la portada, una firma) el corte 2 no es opcional ni «un refinamiento para
+  después»: es parte de la venta, porque se mira antes de probar el producto.
 - Para el corte 2 se cargan además `frontend-design:frontend-design` y `design-system`. Las propuestas se arman donde
   convenga: Stitch (su MCP genera pantallas, variantes y sistemas de diseño), Figma, 21st.dev (inspiración y
   componentes para portar) o directo en código.

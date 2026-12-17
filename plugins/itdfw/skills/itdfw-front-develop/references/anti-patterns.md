@@ -47,3 +47,4 @@
 | Un emoji como icono | `ItdIcon` | El emoji cambia con cada sistema y no toma el color ni el tamaño del tema. Sirve solo en un wireframe |
 | `innerHTML` (u otro valor del DOM) como attr en JSX | `flattenProps({domProps: {innerHTML}})`, y el HTML siempre por `ItdHtml` | En Vue 2 va en `domProps` y en Vue 3 plano: `flattenProps` resuelve la diferencia |
 | Un computed que devuelve `reactive({...})` | El objeto reactivo en `data` (o un `shallowRef`), y un watcher que lo actualiza | Cada vez que cambia una dependencia nace un objeto nuevo: se pierde lo que se había escrito en el anterior |
+| Un carácter invisible pegado en un string (espacio duro, de ancho cero, marcas de dirección) | Su escape: `"\u00a0"`, `"\u200b"` | A la vista es igual a un espacio: quien revisa no lo nota, y así se esconde código malicioso. Los textos en español van normales |

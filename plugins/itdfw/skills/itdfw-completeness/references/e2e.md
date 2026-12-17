@@ -22,6 +22,11 @@ página entera al contexto en cada llamada y no deja una prueba.
   nombre propio, `.playwright-mcp/<nombre>.png`.
 - Red flag: un brief que dice "verifica con Playwright (MCP)", o un `browser_navigate` para comprobar algo. Es un spec.
 
+## 🔴 Sin pantalla, con `DISPLAY` vacío
+
+Un browser headless lanzado por un cron, un servicio, un MCP o una sesión remota lleva `DISPLAY=""`. Con un `DISPLAY` que
+apunta a una pantalla que ya no responde se queda esperando hasta el timeout, sin un error que lo diga: `--headless` no lo evita.
+
 ## Con el Chrome instalado, y al día
 
 Todo `playwright.config.js` declara `channel: "chrome"`, nunca el Chromium que trae Playwright. Al partir un set (no en

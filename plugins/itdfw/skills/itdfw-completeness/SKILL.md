@@ -65,6 +65,10 @@ cambias una prueba, corrige su `@spec`; si no tenía ninguno, este cambio lo est
 sobre el GRAFO: si ya lo recorren specs existentes no se agrega otro, solo se cubre el nodo que quedó colgando
 (`tdd-narrativo` §4).
 
+**Un cambio verde puede traer una decisión que nadie tomó.** Al aprobar un set de pruebas o recibir un fix, pregunta qué
+asume ahora que antes no se asumía (el formato de un dato, el idioma, quién interpreta qué). Si cambia cómo se lee un dato
+o un contrato, se frena con un caso concreto y lo decide el dueño, aunque la prueba pase.
+
 ### 3 · No existe "el rojo de siempre"
 
 Una prueba corre al 100 % o algo está mal: un rojo que se arrastra enseña a no mirarlo y esconde el día que falla de verdad.

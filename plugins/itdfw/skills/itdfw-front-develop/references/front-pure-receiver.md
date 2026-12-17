@@ -8,6 +8,9 @@ Si te encuentras escribiendo `if (input.filter === "X") input.component = "Y"` e
 
 Mezclar concerns = múltiples puntos de control para la misma transformación, garantías framework-agnostic rotas (NUI vs BV divergen silencioso), bugs que se ocultan entre sí.
 
+Vale también para los **datos**: si el front necesita algo que el back sabe (nombre y apellido por separado, un flag, un
+tipo), se agrega a lo que entrega la punta. No se deduce partiendo un texto, con una regex ni por posición.
+
 ## Lo que SÍ es responsabilidad del front
 
 NO shape de data, sí:

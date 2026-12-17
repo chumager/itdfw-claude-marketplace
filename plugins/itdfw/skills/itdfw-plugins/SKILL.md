@@ -225,6 +225,17 @@ rango), y verifica con `pnpm why <pkg>` → debe decir **`Found 1 version`**. La
   plugin lo enchufa. (Ejemplo `requestVariant`: itdfw-duration inyecta el color de fila en Request sin que Request
   dependa de Duration.)
 
+## Antes de proponer una firma o enchufar algo a otra pieza
+
+- **Recorre el camino completo del dato** antes de la firma: dónde nace (schema, config), qué lo transforma, qué viaja, quién
+  lo recibe y qué se pinta. Si al proponerla aparece «entonces hay que poner un guard en X», faltó recorrerlo.
+- **Al enchufar algo a una pieza que existe, abre su firma**, no la recuerdes. Cada parámetro que no pases es una decisión
+  («no aplica porque…»), no un olvido.
+- **Una regla que vale siempre vive en un solo lugar**, dentro de la función que todos llaman. Copiada en cada llamador
+  parece opcional, y alguno la va a omitir. Lo que sí cambia según el contexto queda en quien llama.
+- **La firma es para quien sabe el lenguaje.** Si la función va bindeada, la doc dice «va bindeada a X» y nada más: no se
+  agrega un segundo camino para quien use una flecha.
+
 ## 🔴🔴 Un `schema.add` con sub-schema LITERAL desde un plugin = BOOT CAÍDO
 
 Si tu plugin agrega un campo anidado (embedded/docArray), el sub-schema va **con `db.Schema`**, nunca
