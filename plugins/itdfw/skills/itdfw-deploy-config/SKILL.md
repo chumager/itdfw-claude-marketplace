@@ -205,9 +205,7 @@ base (la configuración estándar de BD), los mismos modelos y DEFAULT. Si algun
 en el `router.js` del site.
 
 - Nunca la oficina del dueño dentro del site del cliente: la pintura base es distinta (el front tiene identidad, el
-  back office es el FW) y se decide por site.
-- La llave `kind` del site lo declara (`"backoffice"` por omisión, `"customer"` para el front de cliente) y de ella
-  sale, por ejemplo, el default de `darkMode`. Skill `itdfw-nui`.
+  back office es el FW) y se decide por site, con su tema: de él sale también si hay oscuro (`hasDark`). Skill `itdfw-nui`.
 
 ## 7. Agregar un site a un deploy existente
 

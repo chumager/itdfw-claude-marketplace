@@ -151,15 +151,29 @@ que revienta no tumba la barra (el ítem se omite y se loguea en `onDev`); los s
 
 🔴 **La barra de abajo (`bottom`): core da la ESTRUCTURA, la forma es pintura del proyecto.** Core decide qué va
 (las funciones del perfil marcadas `inBottom`, más los ítems que un site o plugin inyecta con `sink: "bottom"`) y
-cuándo se monta (`when`; un sink vacío no se monta). Plana o flotante, el tamaño de la píldora, la sombra: eso no es
-contrato de la base, lo elige `designer` para cada proyecto, y el site lo pisa. Es acceso rápido: lo que el usuario
-toca seguido (cartas, favoritos) va abajo, no arriba. El oscuro lo decide el site: `darkMode` explícito
-gana; sin él, un site `kind: "customer"` queda en claro (sin selector) y uno sin `kind` cuenta como back office (con
-oscuro y selector). Un front de cliente declara `kind: "customer"`, y el oscuro se diseña y se mide solo donde existe.
+cuándo se monta (`when`; un sink vacío no se monta). La forma la fija el tema con el campo `bottomBar` de `ThemeNui`:
+`flat` (omisión: pegada al borde, a todo el ancho) o `floating` (píldora con márgenes). El tamaño y la sombra los elige
+`designer` para cada proyecto, y el site los pisa. Es acceso rápido: lo que el usuario toca seguido (cartas, favoritos)
+va abajo, no arriba.
+
+🔴 **El oscuro lo decide el tema, y nada más**: existe solo si el `ThemeNui` del site declara `hasDark: true`. Ahí el site
+sigue al sistema y la barra muestra el selector. Sin tema, o sin `hasDark`, el site es siempre claro y no hay selector. Un
+site sin `NUITheme` puede ofrecer la versión oscura del tema de Naive UI con la clave de Config `NUIDefaultDark: true`.
+Las claves de site `darkMode` y `kind` ya no existen. El oscuro se diseña y se mide solo donde existe.
 
 La pieza que pinta cada botón de esa barra es `ItdBottomTab`. `show`: `"both"` (omisión), `"icon"` (el nombre queda en
 `aria-label`; sin ícono muestra el nombre) o `"text"`. `busy`: un spinner en lugar del ícono mientras se hace lo que el
-toque pidió; lo prende el padre, que tiene que dejar pintar un cuadro antes de partir el trabajo pesado.
+toque pidió; lo prende el padre, que tiene que dejar pintar un cuadro antes de partir el trabajo pesado. `count`: una
+insignia con el número (sobre 99, «99+»; con 0 no pinta nada), que también va en el `aria-label`. `mark`: `"pill"`
+(omisión, la activa va en una píldora del color primario) o `"ink"` (sin relleno, el primario como color del texto), para
+una pantalla cuya acción principal ya es un relleno primario.
+
+**El botón atrás cierra lo que está abierto.** `ItdDrawer` e `ItdModal` ya lo hacen: se cierran y la página se queda. Un
+overlay propio lo logra con el mixin `overlayBack({isOpen: vm => …, close: vm => …})` de `nui/composables/overlayBack.js`.
+Si escribes en el router mientras puede haber un overlay abierto, pasa la escritura por `afterOverlayHistory(() => …)`, del
+mismo archivo: corre después de los pasos de historia que el overlay debe, y su rechazo lo manejas tú.
+
+**Sin «¿Olvidaste tu contraseña?»**: un site que no envía correo extiende `ItdAuth` y devuelve `null` en `renderRecovery()`.
 
 El ejemplo completo, la tabla del store, las celdas, la base del drawer y las opciones con descripción:
 [references/nav-store.md](references/nav-store.md).

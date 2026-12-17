@@ -56,7 +56,9 @@ el lateral).
 | `drawerOpen` · `setDrawer` | el drawer (`ItdDrawer`): lo abre la hamburguesa; se cierra solo al navegar, y también al elegir la página en que ya estás |
 
 Los componentes de la base (`ItdNavHamburger`, `ItdNavLogo`, `ItdNavRegister`, `ItdNavAuth`, `ItdNavHome`,
-`ItdNavUser`, `ItdLangFlags`, `ItdDarkSwitch`) se pisan por cascada o se cambian en el ítem.
+`ItdNavUser`, `ItdLangFlags`, `ItdDarkSwitch`) se pisan por cascada o se cambian en el ítem. `ItdNavLogo` pinta el logo de
+fábrica en un solo color, el del texto de la barra; el logo del site va como imagen, con sus colores. Para saber cuál de los
+dos se muestra, usa el getter `app/isFactoryLogo`, no la ruta del archivo.
 
 ## El menú
 

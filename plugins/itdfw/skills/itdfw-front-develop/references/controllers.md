@@ -74,6 +74,9 @@ NUI 7.15.0 cada fila tiene su propio form, como `SubdocRow` del core, y la grill
 
 Una tabla dentro de una fila de otra tabla guarda lo que se escribe en ella, igual que el primer nivel.
 
+El form de una fila nace la primera vez que la fila se muestra, y se conserva. Una fila de una página que nadie abrió no
+tiene form: guarda el valor con que se cargó, y sus controllers no han corrido.
+
 - **Un form que solo valida** declara `runsControllers: false` en su `data()`: ni sus inputs ni los de sus subforms cablean
   controllers. Sin eso, un form oculto con los mismos campos corre cada controller otra vez.
 - **Un guardado rechazado por errores** se anuncia como `saveRefused`, con el árbol de errores, en el bus del form. Un

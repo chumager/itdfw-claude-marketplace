@@ -175,7 +175,7 @@ QA es el usuario promedio que mete los dedos, y reporta lo que le molesta aunque
 
 1. **¿Cómo entro y cómo SALGO de cada estado?** (drawer, modal, dropdown, form, filtro). Si solo se sale "tocando
    afuera", falta la salida.
-2. **¿Los dos mundos?** Anónimo y logueado; claro, y oscuro solo si el site lo activa (`darkMode`).
+2. **¿Los dos mundos?** Anónimo y logueado; claro, y oscuro solo si el tema lo trae (`hasDark: true`).
 3. **¿En el teléfono del CLIENTE?** A 360 px; más angosto solo tiene que verse razonable (`itdfw-design` §5).
 4. **¿Qué toco con el pulgar, y cabe?** 44 px, y el fondo del modal también se toca.
 5. **¿Sin red, con datos vacíos, con un nombre largo?**

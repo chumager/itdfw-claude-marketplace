@@ -109,7 +109,7 @@ function mySetting() {
 | `this.bootWaits` | promesas que el montaje espera junto al primer checkLogin. Cada una termina y degrada sola; la que rechaza se registra y no frena el montaje |
 | `this.askUntilAnswered({attempt, isNoAnswer})` | corta el intento colgado (10, 20 y después 30 s) y lo repite sin tope hasta que el back **responda**. `isNoAnswer(error)` dice qué falla es «no respondió» (red, 502/503/504); cualquier otra es una respuesta y termina. Sin `isNoAnswer`, todo error termina |
 | `this.forceHeaders(number)` | headers del intento `number` para un `fetch` directo: desde el segundo, si un service worker controla la página, lo obliga a pedir de nuevo en vez de juntarlo al pedido colgado. `attempt` recibe `{signal, number}` |
-| el aviso de tardanza | lo pone el core a los 10 s sin montar y lo saca al montar. No se pinta otro |
+| el aviso de tardanza | lo pone el core a los 10 s sin montar, en español o inglés según el navegador, y lo saca al montar. No se pinta otro |
 
 - `addValidator` se puede llamar en cualquier momento del pack: se guarda y se aplica sobre la tabla del back al llegar.
 - El primer checkLogin se **pide** apenas existe `$http`, pero se **aplica** después del pack (rutas, eventos y Config).

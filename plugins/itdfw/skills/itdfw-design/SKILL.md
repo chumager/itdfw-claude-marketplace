@@ -142,7 +142,7 @@ Cada vista se diseña con todos sus estados, no solo con el feliz:
 - **Token del tema cuando existe.** Lo que el tema no tiene (un acento, un gradiente, una ilustración) se define
   libremente, como variable propia, probada en claro (y en oscuro si el site lo activa). Un token que no existe en ese contexto falla en silencio,
   así que se verifica en la captura.
-- **Tema claro por omisión.** El oscuro es la excepción: existe solo si el site lo activa (`darkMode`) y su tema trae versión oscura. Ahí se diseña y se revisa en los dos.
+- **Tema claro por omisión.** El oscuro es la excepción: existe solo si el tema del site declara `hasDark: true`. Ahí se diseña y se revisa en los dos.
 - **Textos por traducción** (`t()`), con base en inglés.
 - **Una fecha se lee en el formato del país y se edita en ISO** (`yyyy-MM-dd`, con su placeholder). Leer y editar son
   acciones distintas: casi todos solo miran, y quien escribe necesita un formato sin ambigüedad (01-12 no es 12-01).
