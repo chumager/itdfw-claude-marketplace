@@ -28,6 +28,7 @@ acento, un gradiente, una ilustración) se define libremente, como variable prop
 | color por estado | `type`/`status` semántico (`success`/`info`/`warning`/`error`) | un hex que repite un color que el tema ya da |
 | un color o un efecto que el tema no tiene | se define como variable CSS propia (o con Tailwind), probado en claro (y en oscuro si el site lo activa) | pisar una variable `--n-*` del tema |
 | algo que NUI no ofrece | se construye: CSS propio, Tailwind o un componente portado, consumiendo los tokens del tema donde los haya | resignar el diseño porque «NUI no lo trae» |
+| un layout (página, form, tarjetas, barra) | CSS **grid** (`itdfw-design` §5) | flex por costumbre: solo para cajas de ancho variable que fluyen en línea, con su motivo al lado |
 | un token del tema en un elemento nativo | `n-element` + `var(--error-color)` (§4) | inventar un wrapper en `NUI/`; `useThemeVars` NO está disponible |
 | nombrar el componente | prefijo `Itd` (`ItdSectionCard`) | `SectionCard` |
 | idioma del código | inglés camelCase en identificadores, funciones, variables, comentarios; español solo en textos visibles (vía traducción) | `const tarjetas = ...`, `function cargarOfertas()` |
