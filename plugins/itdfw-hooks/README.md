@@ -63,7 +63,7 @@ user-level agent, linked into `~/.claude/agents/`, so that its name stays `base`
 | `agent-type-gate.sh` | Blocks an `Agent` (subagent) call in five cases, below. | Delegate on purpose: every subagent has a declared type, and cost and effort are not left to inheritance. |
 | `graph-gate.sh` | When a `rg`/`grep -r` runs over the repository, blocks it **once** unless a structured search was used in the last 10 minutes; the second attempt passes (`graph-gate.sh:62-83`). | Ask the tools that already know the code (graph, Serena, inventory) before searching text. It is a reminder, not a wall (`graph-gate.sh:2-4`). |
 | `search-mark.sh` | After one of the structured search tools runs, appends a line to this session's `search-used` file (`search-mark.sh:17`). | Makes `graph-gate` possible. |
-| `comment-police.sh` / `.mjs` | After an edit of a `.js`/`.jsx`/`.mjs`/`.cjs` file, exits 2 with a message when the edit added comment noise, and warns when the whole file is saturated with comments (`comment-police.mjs:1-4`). | Comment only what the code cannot say. JSDoc is exempt (`comment-police.mjs:76`). |
+| `comment-police.sh` / `.mjs` | One engine and one parser (espree) with two answers from one walk of the file, so they never contradict each other. **Too much**: after an edit of a `.js`/`.jsx`/`.mjs`/`.cjs` file it flags comment noise the edit added (too many comment lines, long blocks, commented-out code, dated comments) and a saturated file. **Missing**: it flags the definitions the edit added or touched (never the file's old debt) that have no JSDoc. It answers once, with both lists, exit 2: file, line, name and what is expected. See the section below. | Comment only what the code cannot say, and document what you define: JSDoc is the one comment that is never "too much". |
 | `away-notice.sh` | After a tool call, when `owner-present.sh` (from `itdfw-sessions`) finds no `tmux` client, tells the session once per turn that the person is away, so that what they must know or decide also goes out as a push notification. `Stop` clears the once-per-turn mark. | A session working alone does not leave a decision buried in a chat nobody is looking at. |
 | `permission-denied.sh` | When the auto-mode classifier denies a call, appends a line to `denials.jsonl` and launches `permission-denied-ask.sh` detached, which asks the person in a popup (`ask-owner.sh`). "I approve it: type it in" types their approval, with the denied command verbatim, into the denied session's own chat through `cajarito-teclear.sh` (a peer's message never counts as the person's approval); for a Bash command, "I run it myself now" has the person run it in a popup (`owner-run.sh`) and tells the session the exit code and the output, not to run it again; any other answer goes back as a message from `hook:permissions`. | A denial is a decision of the person, not a puzzle for the model to route around: the model stops and the person answers. |
 | `stopfailure-log.sh` | When a turn ends on an API error, appends one line with the session, the time and the error to `stopfailure.log`. | Errors that end a turn are counted, not lost. |
@@ -98,13 +98,46 @@ The reason is stated in the script: an agent without its own type inherits the s
 cannot be passed per call, so the only way to fix it is the front matter of a custom agent file
 (`agent-type-gate.sh:11-14`).
 
+## The comment police: `comment-police.mjs`
+
+One script, one parser, one answer. The old pair (a hook that complained about too many comments and a separate linter that
+listed functions without JSDoc, each with its own parser) could contradict each other; now a single walk of the syntax
+tree gives both lists.
+
+**Hook mode** (what `hooks.json` runs): reads the `PostToolUse` payload, looks at the lines the edit added, answers once and
+exits 2. A file that does not parse (Vue, odd syntax) exits 0 in silence.
+
+| List | What it says | Looks at |
+|---|---|---|
+| too much | more than 15 % comment lines over the code added (3 lines minimum), a block over 2 lines, commented-out code, dated comments; a warning when the whole file is 10 % comments or more (`FILE SATURATED`, which `prune-post-commit.sh` greps for) | the lines the edit added |
+| missing | a function, arrow, method or class without JSDoc: "add JSDoc: what it does, @param, @returns, and the why if it is not obvious" | only the definitions the edit added or touched (its own lines, not those of the definitions inside it): never the file's old debt |
+| convert | a definition whose comment above is a `//` line (or a plain `/* */`): "convert the comment above it to JSDoc" | same as missing |
+
+- JSDoc is never "too much". An internal comment that says why stays allowed under the same thresholds.
+- **No line gets both complaints**: the lines reported as "convert" are left out of the noise rules.
+- **Exempt from missing**: a one-expression helper nested inside another function; an endpoint handler whose endpoint
+  object has `aiDescription` (that is its documentation); any file under `test/`, `tests/`, `node_modules/`, `dist/`,
+  `html/`, `vestigial/` or `_retired/`. Noise is still judged in those files.
+- **`//FIX doc: <what the comment says vs what the code does>`** (one line) marks a comment that does not match its code;
+  **`//FIX code: <what looks wrong>`** marks code that looks wrong. The police never complains about them, and `--check`
+  lists them under `mismatches` so they can be registered.
+
+**CLI mode**: `comment-police.mjs --check <files or folders...> [--since <git ref>] [--json] [--vue]` looks at whole
+files and prints both lists, the mismatches, the totals and the JSDoc coverage; exit 1 when there is something to fix
+(mismatches alone do not fail). `--since <ref>` keeps only the files changed since that ref (working tree and new files
+included). In a Vue component (recognized by its default export, in both modes) the options Vue itself calls (lifecycle
+hooks, watchers, prop defaults, computed getters and setters) need no JSDoc; `--vue` forces that on every file. `--json` has `totals`, `tooMuch`, `missing`, `convert`, `mismatches` and `parseErrors`. It skips `node_modules`,
+`dist`, `html`, `vestigial`, `_retired` and hidden folders when it walks a folder.
+
+Tests: `test/comment-police.test.mjs` (they need `espree` under `ITDFW_HOOKS_DEPS`, and skip without it).
+
 ## Environment variables
 
 | Variable | Used by | Default | Meaning |
 |---|---|---|---|
 | `ITDFW_MONOREPO` | `graph-gate.sh:12` | `$CLAUDE_PROJECT_DIR` | root of the repository the gate protects. Without it (and without `CLAUDE_PROJECT_DIR`) the gate does nothing (`graph-gate.sh:23`) |
 | `ITDFW_SITE_SRC_PATTERN` | `skill-gate.sh:10` | `(^|/)site/src/` | regex that recognises a site's front-end source file |
-| `ITDFW_HOOKS_DEPS` | `comment-police.mjs:11` | `$HOME/.claude/hook-deps` | directory that holds `node_modules/espree` |
+| `ITDFW_HOOKS_DEPS` | `comment-police.mjs:22` | `$HOME/.claude/hook-deps` | directory that holds `node_modules/espree` |
 | `ITDFW_HOOKS_BIN` | `prune-post-commit.sh:16` | the script's own directory | directory that holds `comment-police.mjs` |
 | `ITDFW_SESSIONS_BIN` | `_sessions.sh` | the `PATH`, then `../../itdfw-sessions/bin` | directory that holds the `itdfw-sessions` scripts |
 | `CLAUDE_BROADCAST_FROM` | `_sessions.sh` (from the `itdfw-sessions` config file) | `user` | the name the person goes by in the texts these hooks write |
@@ -156,6 +189,7 @@ of them once with sample input in a throwaway `HOME` (so that no real marker fil
 | edit of `/x/tests/a.js` with no skill loaded / after `skill-mark` with `itdfw:itdfw-completeness` (`skill-gate`) | exit 2 / allowed, so the plugin prefix is handled |
 | `Agent` with `general-purpose`, `model: fable`, or issued by a subagent (`agent-type-gate`) | exit 2 each; with `base` and `sonnet`, allowed |
 | a JS file with three commented-out lines (`comment-police`) | exit 2 with the "COMMENTS" message |
+| a new `.js` file with an undocumented function (`comment-police`) | exit 2 with "JSDOC", file:line and name |
 | `rg` over a configured repository, twice (`graph-gate`) | exit 2 the first time, allowed the second; with no repository root, allowed |
 | `ast-same.sh pre|check` on a committed file | "committed" and "same tree" |
 | `prune-post-commit.sh --install`, then a commit | with the copy and no `ITDFW_HOOKS_BIN`: silent (it cannot find the police); with the variable or a symlink: "pruning pending" |
@@ -164,7 +198,7 @@ of them once with sample input in a throwaway `HOME` (so that no real marker fil
 
 Requirements: `bash`, `jq`, Node.js and, for the comment police, the npm package `espree` (11.2.0 on the author's machine)
 under `$ITDFW_HOOKS_DEPS/node_modules`. Without `espree`, `comment-police.mjs` fails when it loads
-(`comment-police.mjs:12`). The scripts use GNU tools: `stat -c` (`graph-gate.sh:63`), `tac` (`agent-type-gate.sh:59`),
+(`comment-police.mjs:23`). The scripts use GNU tools: `stat -c` (`graph-gate.sh:63`), `tac` (`agent-type-gate.sh:59`),
 `readlink -f` (`comment-police.sh:3`).
 
 ## What depends on ITDFW
@@ -197,9 +231,9 @@ under `$ITDFW_HOOKS_DEPS/node_modules`. Without `espree`, `comment-police.mjs` f
 - **`ast-same.sh` only finds esbuild in `node_modules/.pnpm`**, so it needs a pnpm repository with esbuild installed. A
   `.js` file that contains JSX fails (it uses the `js` loader), and `.vue` is not supported; both fail closed, never as
   "same tree" (`ast-same.sh:20-22`).
-- **`comment-police` only looks at** `.js`, `.jsx`, `.mjs`, `.cjs` (`comment-police.mjs:14`). If `espree` cannot parse the
-  file it exits 0 without a word (`comment-police.mjs:71-73`). Its thresholds (15 % of added code, at least 3 lines, blocks
-  of at most 2 lines, 10 % and 30 lines for a saturated file) are constants in the script (`:15-19`). Being a `PostToolUse`
+- **`comment-police` only looks at** `.js`, `.jsx`, `.mjs`, `.cjs` (`comment-police.mjs:25`). If `espree` cannot parse the
+  file (as a module, then as a script) it exits 0 without a word. Its thresholds (15 % of added code, at least 3 lines, blocks
+  of at most 2 lines, 10 % and 30 lines for a saturated file) are constants in the script (`:26-30`). Being a `PostToolUse`
   hook, it runs after the edit was applied: its message goes to the model, it does not undo the edit.
 - `prune-post-commit.sh` still names itself `poda-post-commit.sh` in its own usage comments
   (`prune-post-commit.sh:4-5`, `:9`).
