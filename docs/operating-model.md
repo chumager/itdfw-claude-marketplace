@@ -262,18 +262,21 @@ Search order when the piece's name is unknown: semantic search over the knowledg
 exact-term queries, then the component inventory, then a symbol server, and plain text search last. The framework
 usually already provides the piece, so the assumption before writing infrastructure is that it exists.
 
-### 4.2 The memory tree: three levels, because the auto-loaded one has a size limit
+### 4.2 Memory is a reference; what brings a session to it is a one-line rule
 
-| Level | What it is | Loaded |
+The first design was a memory tree in three levels: a small manual loaded by itself, a tree read on demand and one file per
+memory. It was measured over a month: 429 files written, 8 reads, and the file read most often was the one a rule pointed
+to. The memories were fine; nothing led to them at the right moment.
+
+| Piece | What it is | Loaded |
 |---|---|---|
-| **Manual** (`MEMORY.md`) | A small, frozen manual: the topics, how the tree works, how to rebuild one's own context, the read/write protocol, and an index of the topics with one line each | **Automatically** into every session. Kept small on purpose, because an auto-loaded file over the size limit is truncated, and a truncated manual is worse than none |
-| **Tree** (`MEMORY-TREE.md`) | The content by topic (how I operate, how we collaborate, engineering discipline, framework architecture, tools, product), verbatim, each entry with a pointer | **On demand**, by topic: read the map, find the section, read only that section. Never whole |
-| **Detail files** (`<type>_<slug>.md`) | One memory each, with front matter (`name`, `description`, a type such as `feedback`, `user`, `project`, `reference`) and a body that states the fact, **why**, and **how to apply** | On demand, from the pointer in the tree |
+| **Rule** | One line, *when → what to do*, that works on its own and ends with the name of its reference | Always, into every session |
+| **Reference** (`<name>.md`) | The detail: why, the case behind it, the edges | On demand, when the line applies |
+| **Data index** | One table, *when you would need it → which file*, for people, projects, accounts, servers | On demand, from a single rule |
+| **`MEMORY.md`** | Three lines saying that no memories are kept there and where they go | Always |
 
-The bootstrap after a start or a compaction: the manual is already in context; read topic 1 of the tree in full (the
-critical operating rules); then read the topic of the work at hand and load the skill of the area; then answer. A new
-memory is written to the tree and to a detail file; the manual is never grown. A memory that changes or dies is
-updated or deleted in tree and file, so there are no zombies.
+Nothing is written to memory without its line. A script with no model checks it at the daily close: every rule is one line,
+its reference exists, and no file of the day is left without a rule or a row in the index.
 
 ### 4.3 Rules are written when they are born
 
@@ -282,8 +285,8 @@ a to-do list for the close exists for nobody: neither for the parallel sessions 
 forgets. The close queue is for things that need the architect's joint reading (findings, summary memories), not for
 saving quota.
 
-A rule is a **contract**: what to do, in tables or bullets, with its why in one line. The history (dates, quotes, the
-case that originated it) goes to memory, never to the rule, because rules are loaded whole into every session. Editing a
+A rule is a **contract**: one line, when and what to do. The history (dates, quotes, the
+case that originated it) goes to its reference, never to the rule, because rules are loaded whole into every session. Editing a
 rule live does not invalidate the prompt cache: the harness appends the diff and the running session reads it in the
 same turn.
 
@@ -412,7 +415,7 @@ repository.
 | TDD before code, slice 1, mode of the TDD, conformity checklist | The TDD skill states the checklist and the stop rule; the gate only forces the skill to be loaded | Text (skill) | [`itdfw` skills](../plugins/itdfw/skills) |
 | A fact is a pin; "verified" is the property; the close is the whole suite; no known red; the harness is evidence; a hypothesis is executed | Nothing | Text only | n/a |
 | Decisions in your own layer are written and made | Nothing | Text only | n/a |
-| Rules written when they are born; the memory tree in three levels | Nothing, beyond the size limit that truncates the auto-loaded manual | Text only | n/a |
+| Rules written when they are born; one line each, with its reference | A script at the daily close (one line, the reference exists, no file of the day without its rule) | Script | not in this repository |
 
 The honest reading of this table: **mechanical rules are the cheap ones** (a path, a command word, a flag, a count). The
 rules that carry the most weight, the ones about honesty and ownership, are all in the "text only" rows. They hold
