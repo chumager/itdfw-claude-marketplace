@@ -8,7 +8,7 @@ Every session, every report.
 | A did not work | why not, and B (what is done instead) |
 | an edge case, a failure, a risk, or a decision that is his | that, and nothing else |
 | something already on a screen moved, changed its look or disappeared, even as part of a fix | 🔴 always told: what, from where to where, why. Whoever does it tells the `CTO` in the delivery, apart from the fixes; the `CTO` tells him that day, before he finds it himself |
-| what was tested and how, the N/N, each case that passed | **not to him**: it goes to the `CTO` for review (`reporte-de-prueba-dice-que-se-probo`) |
+| what was tested and how, the N/N, each case that passed | **not to him**: it goes to the `CTO` for review (skill `itdfw-completeness` §6) |
 
 - 🔴 **The yardstick is the problem that started the work**, not the work itself. First line: is THAT problem solved? A green suite on something else does not answer it; if the original problem is still open, that is the report.
 - No "what should happen" explained: what is obvious to him is noise.

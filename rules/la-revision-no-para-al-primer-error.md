@@ -37,4 +37,4 @@ Every blocking error answers *what does an ordinary person do to get there?*
 - 🔴 A workaround that was not tried does not count.
 - 🔴 Two rounds. If the second still brings a lot, STOP: it is the design, and it is seen with the owner.
 
-Complements `organigrama` (who tests what), `rojo-conocido-no-existe` (a workaround is a written debt with an owner) and `produccion-vale-mas-que-dev`.
+Complements `organigrama` (who tests what), the skill `itdfw-completeness` §3 (a workaround is a written debt with an owner) and `produccion-vale-mas-que-dev`.

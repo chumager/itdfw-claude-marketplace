@@ -64,7 +64,7 @@ A new site, or a plugin with screens an end customer sees, does not start with t
 | Who tests what | |
 |---|---|
 | the PMO and its subagents | headless, what it declares in its TDD: its back and its logic |
-| `QA` and its subagents | the complete on-screen walkthrough against the real back, the UI/UX and screenshots (`sombrero-de-usuario`, `diseno-se-mira-en-capturas`), without repeating the headless ones. Its subagents receive only the cases and the minimum data |
+| `QA` and its subagents | the complete on-screen walkthrough against the real back, the UI/UX and screenshots (skill `itdfw-completeness`, QA's walkthrough), without repeating the headless ones. Its subagents receive only the cases and the minimum data |
 | QA's suite | reviewed by the `CTO` and `itdfw` against the TDD: QA does not self-verify |
 
 - 🔴 **Every e2e belongs to QA, however complex.** Neither the PMO nor designer nor `core` writes or commits an e2e spec. If QA needs definitions, the PMO gives them in prose (cases, data, what to observe), not as a spec; a spec a dev already wrote is handed to QA as input.
@@ -90,7 +90,7 @@ A new site, or a plugin with screens an end customer sees, does not start with t
   |---|---|
   | the TDD and the rows or slice closed | he reviews against the contract, not the loose diff |
   | the commit (or files, if not committed) | where it is |
-  | the class of the change, branch run and N/N | `cierre-es-la-suite-completa-contra-lo-real` |
+  | the class of the change, branch run and N/N | skill `itdfw-completeness` §1 |
   | the "to review" decisions and what was left out | where an Opus contributes |
 
   If the CTO finds something, he returns it to the owning session.

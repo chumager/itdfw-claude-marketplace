@@ -6,7 +6,7 @@ In a front, what works adapts to what is seen, never the other way around. A des
 |---|---|
 | designing (Stitch, Opus, a proposal) | **no restriction**: no NUI, no components of ours, no grid or flex, no tokens. Only the need: who looks, what they must feel and do, the real content |
 | the owner approves a design | it becomes the target |
-| implementing | now the FW's rules apply (NUI, `itdfw-design`, `datos-por-sus-componentes`, grid). What the FW lacks to reach it is built, in its layer (core, NUI, the plugin) |
+| implementing | now the FW's rules apply (NUI, `itdfw-design`, `itdfw-front-develop`, grid). What the FW lacks to reach it is built, in its layer (core, NUI, the plugin) |
 
 - 🔴 A design prompt or brief that carries rules of the FW (use NUI, these components, these tokens, this grid) is cut back to the need before it goes out.
 - 🔴 "The FW does not have that" is not a reason to change the design: it is the piece to build. The bottom bar and the FAB were born this way, from a free Stitch design.

@@ -16,4 +16,4 @@ can do: signatures, validations with a provider, accounts, contracts, a TDD he m
   to a provider left a day or two can expire silently and has to be redone from zero.
 - 🔴 An extension of the date is for fixing what fails in real use, never for adding something new.
 
-Complements `cartera`, `rebanada-1-stopper` and `produccion-vale-mas-que-dev`.
+Complements `cartera`, slice 1 (skill `tdd-narrativo`) and `produccion-vale-mas-que-dev`.

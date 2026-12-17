@@ -12,4 +12,4 @@ An ugly app that sells is worth more than a beautiful one that does not. Work is
 - 🔴 "Not ready yet" needs a customer-visible reason. Our own taste, a cleaner design or a missing edge case is not one.
 - The `CTO` orders the queue by this, and `Comercial` says which product is closest to revenue.
 
-Complements `rebanada-1-stopper`, `alerta-seguridad-mira-threat-model` and `lo-definido-no-se-recorta` (what the owner defined is still done whole).
+Complements slice 1 (skill `tdd-narrativo`), `alerta-seguridad-mira-threat-model` and `lo-definido-no-se-recorta` (what the owner defined is still done whole).

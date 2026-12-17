@@ -11,4 +11,4 @@ Most of the FW was written by the owner; what the sessions did is mostly modific
 - 🔴 A premise about the outside world ("Android has no comma key", "users type thousand separators") is verified before it drives a change: one probe, on a real device if it is about a device.
 - The question costs one line; a fix on a wrong premise costs an afternoon and a revert.
 
-Complements `disyuntiva-se-documenta-y-se-hace` (a public contract of the core is the owner's) and `hechos-son-pines`.
+A public contract of the core is the owner's. Complements `hechos-son-pines`.

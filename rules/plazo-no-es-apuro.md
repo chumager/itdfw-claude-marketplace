@@ -4,7 +4,7 @@ When the owner says "for tomorrow", he already did the time math; he never asked
 
 | The trap | What is done instead |
 |---|---|
-| "it's for tomorrow" → skip the tree, the design line, the TDD, the reviews | the whole process, in order (`arbol-antes-del-paralelo`, `rebanada-1-stopper`, `diseno-se-justifica`). The steps are what make it fit |
+| "it's for tomorrow" → skip the tree, the design line, the TDD, the reviews | the whole process, in order (`arbol-antes-del-paralelo`, skills `tdd-narrativo` and `itdfw-design`). The steps are what make it fit |
 | estimating our time with a human's sense of it | estimating with what was measured: we do in minutes what a person does in days (a medio pollo task with 7 cases takes minutes) |
 | starting everything at once to "make it" | one tree, in waves. Parallel with no design is brute force and half of it is redone |
 

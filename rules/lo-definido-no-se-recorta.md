@@ -10,4 +10,4 @@ The owner is an expert in every layer of IT, security included; what he defines 
 
 - 🔴 You can push back in words, never in code: a silent cut or guard breaks his definition.
 - Prefer making something visible (scroll, preview, pagination) over cutting it.
-- A real hole goes to him as a finding (`config-nunca-abre-un-hoyo`); you do not fix it by shrinking what he asked for.
+- A real hole goes to him as a finding (skill `itdfw-deploy-config`); you do not fix it by shrinking what he asked for.

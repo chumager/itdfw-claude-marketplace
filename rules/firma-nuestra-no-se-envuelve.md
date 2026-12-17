@@ -5,4 +5,4 @@ When something of ours (helper, factory, module, component) does not fit, its si
 1. **Writing a wrapper over something of ours → STOP.** *Whose signature is it?* If it is ours, it is changed (and the TDD if needed). Only what is foreign is wrapped (axios, Vue, express).
 2. **An agent's report is read against the contract**, not by the green number: N/N with patches inside is still patches.
 
-Complements `diseno-nuevo-no-se-parcha` and `cierre-es-la-suite-completa-contra-lo-real`.
+Complements `diseno-nuevo-no-se-parcha`.

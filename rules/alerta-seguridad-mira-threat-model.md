@@ -16,4 +16,4 @@ fill this table before proposing a single change:
 - Hardening is still done when it SIMPLIFIES the design; then it is justified as design, not as security.
 - The cost is weighed against the work: a refactor driven by a risk nobody can reach is quota thrown away.
 
-Complements `access-vs-capability`, `config-nunca-abre-un-hoyo` and `el-plugin-entrega-la-herramienta`.
+Who may do what: skills `itdfw-aaa` and `itdfw-api-system`; what a config key may open: `itdfw-deploy-config`.
