@@ -144,7 +144,7 @@ entregan. Por cada entrada, una línea y un caso que lo haría fallar:
 | **SSRF**: ¿el back llama a una URL o host que entregó un actor? | se valida contra una lista fija en el código (no en Config) |
 | **DoS**: ¿un actor puede hacer trabajar al back sin límite (tamaño, cantidad, recursión)? | límite declarado y probado |
 | **DoW** (denial of wallet): ¿un actor puede gastar plata nuestra (IA, SMS, mapas)? | `req.browserAuth` + cuota (skill `itdfw-api-system`) |
-| **Config**: ¿una llave editable por el admin abre algo de lo anterior? | no va en Config (rule `config-nunca-abre-un-hoyo`) |
+| **Config**: ¿una llave editable por el admin abre algo de lo anterior? | no va en Config (`itdfw-deploy-config` §6) |
 
 Ejemplo canónico (un plugin de notificaciones push): `subscribe` guarda cualquier `endpoint` y el back le hace POST
 en cada aviso (así funciona Web Push, RFC 8030); un cliente puede apuntarlo a una IP interna, y la punta `send`

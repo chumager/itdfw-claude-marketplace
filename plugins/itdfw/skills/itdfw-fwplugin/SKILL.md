@@ -84,8 +84,8 @@ frameworks). El index apunta la key del framework a la carpeta:
 `vue: { <comp>: new URL('./vue', import.meta.url).pathname }`.
 
 🔴 **Es RECOMENDADA, no obligatoria**: salvo la carpeta del front, el motor solo lee las **keys del objeto**. Se arranca
-**copiando el template** (`assets/fwplugin-template/`), 🔴 **incluido su `package.json`**: whitelist `files` (rule
-`package-files-whitelist`) con las carpetas del espejo y `README.md`, **sin `TDD*.md` ni `test/`** (el TDD va en git, no
+**copiando el template** (`assets/fwplugin-template/`), 🔴 **incluido su `package.json`**: whitelist `files` con las
+carpetas del espejo, `README.md` y `CHANGELOG.md`, **sin `TDD*.md` ni `test/`** (el TDD va en git, no
 en el tarball). FWP inline del core: [references/folder-structure.md](references/folder-structure.md).
 
 ### 🔴 El scope se decide con `inFront`/`inBack` — NUNCA por el argumento

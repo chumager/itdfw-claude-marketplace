@@ -71,6 +71,22 @@ mezcla gente de un cliente con los admins, y la interfaz promete lo que el AAA n
 - **Una pantalla por perfil.** La plata la ve solo quien cobra.
 - Un TDD o una demo con un solo perfil está incompleto: da a entender que todos pueden todo.
 
+### 🔴 El módulo entrega la herramienta completa; quién la recibe lo decide el perfil
+
+Un modelo con mucho poder (una IA, una Tool, un KPI, un modelo de ML) **no es un defecto**: es un asunto de quién lo recibe.
+
+1. **No se le quitan capacidades ni se endurece el modelo** por miedo a quién podría editarlo.
+2. **Antes de declarar un hoyo porque "el admin puede editar X": ¿quién recibe ese modelo en un perfil?** Uno con poder no se
+   le asigna a un tenant, y eso lo decide el arquitecto del SaaS.
+3. **El CRUD no es la única interfaz.** Quien necesita solo una parte recibe su propia punta con su interfaz (un dueño que
+   define su API key sin acceso al modelo). Es lo normal, no una excepción.
+
+| Lo que encontraste | De quién es | Qué se hace |
+|---|---|---|
+| un perfil que no debería tener ese modelo | del arquitecto del SaaS | se corrige el perfil o se hace una punta |
+| una llave de config nuestra que abre algo peligroso | **nuestro** | se niega en el código (`itdfw-deploy-config` §6) |
+| un defecto real del módulo, donde el perfil no protege (filtra campos ocultos) | **nuestro** | hallazgo y arreglo |
+
 ## 3. Auditoría — qué queda registrado
 
 | Qué | Cómo |

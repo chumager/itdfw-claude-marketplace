@@ -70,9 +70,18 @@
   lógica del core de su type; la pintura es libre.** Se puede reimplementar o pisar el componente desde cualquier capa
   (decide la precedencia en la cascada), siempre extendiendo esa base. En una vista propia: `renderGI` en modo
   `detail`. Nunca un `Intl.NumberFormat` o un formateo a mano: la base (saneo, locale, moneda, máscara, VO) es lo que
-  da las capacidades, y saltársela rompe en silencio reglas ya establecidas (rule `datos-por-sus-componentes`). Monto: `this.renderGI({name, key, type: "Currency", component: "ItdCurrency", currency: doc._currency}, valor,
+  da las capacidades, y saltársela rompe en silencio reglas ya establecidas. Monto: `this.renderGI({name, key, type: "Currency", component: "ItdCurrency", currency: doc._currency}, valor,
   null, {viewType: "detail"})` (el componente declara `$renderGI: true`). Ejemplo: formatear con
   `Intl` fijo en es-CL hace que al elegir otro idioma los precios no cambien.
+
+| Base | Qué se pierde al saltársela |
+|---|---|
+| `ItdHtml` | el saneo (DOMPurify): XSS |
+| `ItdCurrency` | la moneda del documento o del campo y el locale de quien mira, en forma reactiva |
+| las que tienen un VO | máscara, validación de esencia, formato por locale, XLS y PDF |
+
+Red flag: `Intl.`, `toLocaleString`, `toFixed` para plata, `innerHTML`/`v-html`, o armar a mano el texto de un valor con
+type → PARA y pregunta qué base del core tiene la lógica de ese type.
 
 ## Todo HTML inyectado pasa por `ItdHtml`
 

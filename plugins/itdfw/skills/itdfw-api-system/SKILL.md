@@ -18,12 +18,22 @@ description: Use when adding a backend endpoint to ITDFW, choosing between APP/,
 | [front-routes.md](references/front-routes.md) | un curl recibe HTML en vez de JSON, o declaras rutas del front desde el back |
 | [model-administration.md](references/model-administration.md) | haces administrable un modelo: filtros, POST vs PUT, "guardé y no pasó nada", espejos GET, modelo sin Mongoose, checklist |
 | [model-auth-register.md](references/model-auth-register.md) | un modelo se loguea o se registra públicamente |
-| [history-and-findings.md](references/history-and-findings.md) | nombras el archivo de un nivel 1 nuevo o revisas deuda conocida |
+| [history-and-findings.md](references/history-and-findings.md) | nombras un archivo nuevo de nivel 1 (scope real, `APP/icons.js`; el prefijo `AAA/` es vestigial) o revisas deuda |
 
 🔴 **Quién puede usar qué lo decide el AAA**: funciones asignadas a perfiles; un modelo autenticable clonado de User
 nace con su perfil base, que se llama como el modelo (`itdfw-models` → `references/authenticatable.md`); para
 administrar usuarios, el level (solo a los de level más alto que el propio). Una punta que decide en su código qué rol puede
 usarla es hallazgo. Filtrar lo que el que llama puede ver o mover (lo suyo) es scope de negocio, y ese sí va en la punta.
+🔴 **Acceso no es capacidad**: para habilitar una acción se hace su propia punta, nunca se abre el recurso entero
+([aaa-access.md](references/aaa-access.md)).
+
+## 🔴 Lo que puede correr en el cliente, corre en el cliente
+
+Antes de diseñar trabajo en el back: **(1) ¿lo puede ejecutar el cliente?** Entonces va ahí; el back compone y entrega el
+objeto (un XLS, un PDF, una foto que se achica antes de subir). **(2) ¿Lo que se entrega lleva algo que debe ocultarse**
+(secretos, llaves, lógica de negocio)? Eso se queda en el back. Lo que el cliente decide **no protege nada**: esconder en
+pantalla no es ocultar, y lo que llega del cliente se verifica barato (tipo, tamaño, firma, permiso), sin rehacerlo. Red
+flag: una cola, un spool o un semáforo en el back para trabajo de un usuario → vuelve a la pregunta 1.
 
 ## 🔴 Índice por SÍNTOMA — entra por acá si vienes de un problema, no de una definición
 
@@ -57,15 +67,13 @@ ITDFW expone HTTP en cuatro niveles que terminan en un solo registro, `pool.API`
 🔴 **Idioma del código: inglés** camelCase en puntas, funciones, parámetros, campos y comentarios (`getActiveOffers`). Lo
 que ve el usuario va en español, por traducción.
 
-Cómo arma el loader la clave: [references/levels-detail.md](references/levels-detail.md).
-
 ## 🔴 Premisa: puntas dinámicas con ORIGEN en el back
 
 El front es **receptor puro**: **qué pide** (`contextType`: Create/Update/Register/Profile/View) y **cómo** (`method`: POST/PUT)
 viajan del back en la ruta (`setRoute` → `route.props`). 🔴 Un componente que mapea o deriva el verbo o el tipo
 (`methodMap = {Create: "post", …}`) usurpa esa decisión: se borra y se lee `route.props.method`.
 **Único contrato inverso**: el front puede pedir SWR sobre una mutación por una **punta GET espejo** del back
-(`req.changeMethod`), con **todo por QS, nunca body**. Detalle: [references/front-routes.md](references/front-routes.md).
+(`req.changeMethod`), con **todo por QS, nunca body**. Detalle: [front-routes.md](references/front-routes.md).
 
 ## Decision Tree: which level?
 
@@ -90,10 +98,10 @@ viajan del back en la ruta (`setRoute` → `route.props`). 🔴 Un componente qu
 | **4** | `mongooseTypes/<Type>.js` → `options.API` | — | los propios | `Password.checkStrength` → `/APP/checkStrength.json`, una vez y sin prefijo |
 
 - **3 en vez de 1**: la lógica es del modelo (necesita `this`, virtuals, statics), pero quien llama no pasa por sus permisos.
-- **4**: lo intrínseco al type (validar fuerza, decodificar, formatear). Cinco schemas que lo usan, una sola declaración.
+- **4**: lo intrínseco al type (validar fuerza, decodificar, formatear).
 - `schema.checkAndLoadEndpoint({GET: {…}})` solo pone la extensión que falta: un plugin o schema posterior puede pisarla.
 
-Código de cada nivel: [references/levels-detail.md](references/levels-detail.md).
+Código de cada nivel y cómo arma el loader la clave: [levels-detail.md](references/levels-detail.md).
 
 ## 🔴 Una RUTA no es una PUNTA; las rutas del front se declaran en el BACK
 
@@ -105,7 +113,7 @@ Código de cada nivel: [references/levels-detail.md](references/levels-detail.md
 - Estar en el perfil ya la pone en el menú. `hidden: true`: no sale. `inNav: true`: además, link en la barra superior.
   `inBottom: true`: además, en la barra inferior del celular (bajo 600 px; llega también sin sesión). `noProfile: true`: no asignable.
 
-Ejemplos y lo que recibe el front al autenticarse: [references/front-routes.md](references/front-routes.md).
+Ejemplos: [front-routes.md](references/front-routes.md).
 
 ## Executor: `execEndpoint`
 
@@ -119,10 +127,8 @@ fallback chain              → API[func][method].any
                             → API[func].any
                             → API[func][method].UNKNOWN
                             → API[func].UNKNOWN
-                            → 404 { err: "UNKNOWN FUNCTION" }  (estructural)
+                            → 404 { err: "UNKNOWN FUNCTION" }  (missing ext: add `any` or it)
 ```
-
-Debug "UNKNOWN FUNCTION": missing extension handler — add `any` or the specific `ext` to the verb block.
 
 ## Flujo de errores — el gate es `HTTPError`
 
@@ -130,11 +136,9 @@ Debug "UNKNOWN FUNCTION": missing extension handler — add `any` or the specifi
 `extras` viajan al cliente y se tira también desde `pre("validate")`/`pre("save")`. Un `throw new Error` pelado llega como **500**. Una
 **punta** hace `res.json(new HTTPError(...))` o `throw`; un **helper**, `throw`; un **middleware** (como `auth`),
 `next(new HTTPError(...))`: en Express 4 el throw de un middleware async deja el pedido colgado. **4XX es respuesta y no se loguea;
-5XX deja un `Log.error("UNCONTROLLED", …)`.** Detalle: [references/error-flow.md](references/error-flow.md).
+5XX deja un `Log.error("UNCONTROLLED", …)`.** Detalle: [error-flow.md](references/error-flow.md).
 
 ## Forma de la llamada, verbo, extensión y status
-
-No es dónde se declara la punta (los cuatro niveles de arriba), sino qué forma tiene lo registrado:
 
 - `API[func]` es una función = **composición** (decide TU código); `[method]` o `[method][ext]` = **estructura** (decide el FW).
 - 🔴🔒 **El AAA gatea por verbo solo en estructura.** En composición, con permiso `GET` se llega a lógica de mutación:
@@ -151,7 +155,7 @@ No es dónde se declara la punta (los cuatro niveles de arriba), sino qué forma
 | **404** | la punta no está registrada (`endpoint not found`), o está y no tiene ese verbo o extensión (`UNKNOWN FUNCTION`) | `auth` · el executor |
 
 Una punta viva **nunca** responde 404 sobre sí misma; sí de **recurso** (un documento que no está). Un handler declarado en un
-plugin opera SIEMPRE con `this`, nunca por clausura sobre `schema`. Detalle: [references/call-levels.md](references/call-levels.md).
+plugin opera SIEMPRE con `this`, nunca por clausura sobre `schema`. Detalle: [call-levels.md](references/call-levels.md).
 
 ## AAA: authentication & permissions
 
@@ -183,7 +187,7 @@ hecha al asignar); las anónimas leen el de la punta. **Level** 0–10000, menor
 - 🔴 **`getRef` está cerrado por construcción**: una referencia directa a un modelo exige su token de origen (403 sin él); las
   custom (pool y `Model.x`) son responsabilidad de quien las escribe. Solo es hallazgo una directa que responda sin token.
 
-Paso a paso, level, `getRef` y el caso `getFile`/`getLogo`: [references/aaa-access.md](references/aaa-access.md).
+Paso a paso: [aaa-access.md](references/aaa-access.md).
 
 ## Autenticación y registro de un modelo nuevo
 
@@ -191,20 +195,20 @@ Paso a paso, level, `getRef` y el caso `getFile`/`getLogo`: [references/aaa-acce
 `checkLogin` y `recovery`; el front lo activa con el store `auth` (`modelAuth`, `modelOption`) y una ruta propia lleva
 `meta: {redirect: true}`. **Registro público**: `registrable: true` en sus options, `hidden: ["register"]` en lo que el registrante no
 toca, y la ruta `{path: "/Register", component: "Register", props: {authModel: "X"}}` **SIN `meta.model`**.
-Detalle: [references/model-auth-register.md](references/model-auth-register.md).
+Detalle: [model-auth-register.md](references/model-auth-register.md).
 
 ## URL → handler
 
 La extensión de la URL es **literalmente el nombre de la función registrada** bajo el verbo: el handler `tableFields` se llama
 `/APP/AAA/User.tableFields` y `json`, `/APP/AAA/User.json`. 🔴 No se concatenan: `User.tableFields.json` da 404. Tabla de
-ejemplos: [references/levels-detail.md](references/levels-detail.md).
+ejemplos: [levels-detail.md](references/levels-detail.md).
 
 ## CSRF: cómo se salta y cuándo se justifica (`skipCSRF`)
 
 `skipCSRF` NO es una option de la punta: es un **arreglo global de predicados** sobre el `req`. Pasan sin token, de fábrica, los
 `GET` (menos `getCSRF`) y lo autenticado por JWT. Una punta para un tercero que no puede mandar el token (webhook) empuja el suyo,
 lo más acotado posible, nunca por verbo ni por prefijo ancho: `skipCSRF.push(req => !!req.headers["x-…-secret-token"])`.
-🔴 Nunca para un form de browser, aunque sea anónimo. Detalle: [references/csrf-and-files.md](references/csrf-and-files.md).
+🔴 Nunca para un form de browser, aunque sea anónimo. Detalle: [csrf-and-files.md](references/csrf-and-files.md).
 
 ## 🔴 Si la punta ESCRIBE: `save()` o te haces cargo
 
@@ -247,7 +251,7 @@ avisan. Se puede, pero entonces es tu responsabilidad: **`itdfw-models` §4c**.
 
 `init` corre una vez al registrar la punta, con la misma firma en los cinco caminos (`APP/`, FWPlugin, `options.API`, type, `DBAPI`);
 `key` es su clave en `pool.API`. `share` (plugin `share`, en la raíz) da las etiquetas `og:` a los bots de las redes. Detalle de
-los dos: [references/levels-detail.md](references/levels-detail.md).
+los dos: [levels-detail.md](references/levels-detail.md).
 
 ## 🔴 La política de cache se DECLARA en la punta: atributo `cache` (back ≥ 7.4.0)
 
@@ -256,19 +260,16 @@ modelo; acepta `(req) => política` (`req.params.ext` decide por punta; `undefin
 `private, max-age=0` (se guarda y se revalida con 304); `{noStore: true}` no guarda. 🔴 `public` solo si la respuesta es igual para
 cualquiera; una punta con `isAnonymous: true` sale `public` salvo que declare `private: true`. 🔴 **`Vary` no existe en el FW**: lo que cambia el contenido va en la URL
 (`?locale=`). Solo GET/HEAD. `req.locale` = `x-locale` ?? config `Locale` ?? `es-CL`.
-Tabla y razones: [references/cache-policy.md](references/cache-policy.md).
+Tabla y razones: [cache-policy.md](references/cache-policy.md).
 
 ## 🔴 Archivos: la punta DEBE declarar `hasFiles` (capa de seguridad)
 
 Sin `hasFiles`, cualquier archivo del multipart se rechaza con **403** `not allowed to upload file to <url>`. En el CRUD de un
 modelo con campos `File` se deriva solo; en `options.API` y `APP/` **hay que declararlo** (`true` o la lista de paths), aunque la
 punta escriba en un modelo con `File`. El archivo viaja como multipart (el `fieldname` es el path del campo, el resto en
-`__data`); un `Blob` dentro del JSON revienta. Detalle: [references/csrf-and-files.md](references/csrf-and-files.md).
+`__data`); un `Blob` dentro del JSON revienta. Detalle: [csrf-and-files.md](references/csrf-and-files.md).
 
-El prefijo `AAA/` de muchos paths es vestigial: un archivo nuevo de nivel 1 lleva un nombre con SCOPE real (`APP/icons.js`).
-Deuda y hallazgos: [references/history-and-findings.md](references/history-and-findings.md).
-
-## Administración de Modelos → [`references/model-administration.md`](references/model-administration.md)
+## Administración de Modelos → [model-administration.md](references/model-administration.md)
 
 El contrato back↔front para administrar un modelo: View (cerrado), Form (`{type, model, method}`) e `ItdRowDetail`. Léelo al tocar
 las puntas que pide cada componente, filtrar `tableData` (🔴 `filter[campo]=valor`; un `?campo=` pelado se ignora y responde TODO),
@@ -276,5 +277,4 @@ POST vs PUT, los espejos GET, `send`/`hidden`, un modelo sin Mongoose o el check
 
 ## 🔴 Antes de dar por terminado → `itdfw-completeness`
 
-Nada está "listo" sin pasar por esa skill: pruebas en verde y en rojo, memleak si algo retiene, qué más se tocó, logs con
-niveles y validación **externa**.
+Nada está "listo" sin pasar por esa skill.

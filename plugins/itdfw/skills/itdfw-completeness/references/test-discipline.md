@@ -45,7 +45,14 @@ Cómo se borra lo decide el **MODELO**, no la prueba: es un guard de arquitectur
   desaparece, sin filas `active: false` acumulándose.
 - Una **colección que existe solo para la prueba** se elimina entera (`drop`) al terminar: no quedan colecciones
   vacías o llenas de borrados.
-- Un fixture que el sistema compila o ejecuta al arrancar y que está roto a propósito se desactiva en el `after`.
+- 🔴 **Un fixture ROTO a propósito que el sistema compila o ejecuta al arrancar** (una Tool, un `DBModelRaw`, un código en
+  la BD) se apaga (`active: false`) o se borra en el `after`; si hay que repetirlo, se reactiva en el `before`. Un log de
+  arranque con errores conocidos enseña a ignorar el log. Uno viejo que ensucia el arranque se apaga sin preguntar: es limpieza.
+- 🔴 **Los archivos temporales también se borran**: `/tmp` no se vacía solo, y cuando se llena caen las pruebas de todos.
+  La prueba crea su carpeta con `mkdtemp` y la elimina en `after`/`finally`, también si falla. Quien crea un worktree lo
+  elimina al terminar.
+- Un site existe para que el dueño vea algo: un flujo cerrado de pruebas no justifica un site propio. Un plugin chico se
+  prueba en un sumidero http que se monta, se prueba y se saca.
 
 **Todo reporte de cierre trae la URL de la vitrina y qué mirar ahí.** Sin vitrina, "verde" es fe: el dueño no tiene
 dónde mirar.
@@ -134,7 +141,7 @@ Cómo se escriben, para que el gallinero se ordene solo:
      `tests/back`: `-U`/`-P` → `ITDFW_PASSWORD`), nunca escritos en el spec.
   🔴 **Quien implementa nunca le pide al dueño del producto que "pruebe logueado" a mano**. Y el
   bloqueo del harness al mandar una contraseña existe solo con los **MCP de browser**, que no se usan para
-  probar (rule `e2e-programatico-nunca-mcp`); en un spec por consola el login es código y no lo frena nadie.
+  probar ([e2e.md](e2e.md)); en un spec por consola el login es código y no lo frena nadie.
   🔴 `TestAuth` (`FWPlugins/TestAuth.js`, header `x-test-auth`) **no es la vía**: es el aportante de juguete que
   el TDD de la cadena de autenticación usa para probar la cadena misma (`TDD-auth-chain.md` filas 1.11, 1.14).
   No se usa en pruebas de plugins.
@@ -212,7 +219,7 @@ solo required. Molde vivo: el modelo de prueba `AddressTest` del plugin `address
 batería green/red se corre HEADLESS como test de back (`node:test` contra las puntas del site: POST
 caso válido / sin el required / violando la restricción nested) ANTES del e2e de browser — más barato
 y caza la mitad de los bugs. Un test que queda, no llamadas sueltas a mano por el MCP: esas no se
-repiten (ver "Verificación LARGA" abajo y la rule de e2e programático).
+repiten (ver "Verificación LARGA" abajo y [e2e.md](e2e.md)).
 
 ## 🔴 INFRA de prueba ≠ SCRIPT e2e (no confundir)
 

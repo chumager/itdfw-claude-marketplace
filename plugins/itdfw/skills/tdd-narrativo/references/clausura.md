@@ -34,9 +34,9 @@ Z no lo declara nadie a mano: una lista escrita se queda corta y la clausura mie
 | la prueba le pega a un back por HTTP | `close`/`check --run` con `--server <inspector>`: el back corre con `--inspect` y la cobertura del servidor de esa prueba también entra en Z | el core del back cuenta igual que el local |
 
 - Una pieza de Z que ya no se encuentra (renombrada, borrada) cuenta como cambiada.
-- Una fila caída que vuelve a pasar se cierra con fecha nueva; si no pasa, es un rojo de verdad (rule `rojo-conocido-no-existe`).
+- Una fila caída que vuelve a pasar se cierra con fecha nueva; si no pasa, es un rojo de verdad (`itdfw-completeness` §3).
 - 🔴 **Hacia dónde va**: lo que la clausura dice vigente no se vuelve a correr, y la rama tocada que pide
-  `cierre-es-la-suite-completa-contra-lo-real` pasa a ser exactamente el conjunto de filas caídas. Mientras dura el
+  `itdfw-completeness` §1 pasa a ser exactamente el conjunto de filas caídas. Mientras dura el
   piloto, la regla sigue como está.
 
 ## Lo que todavía no cubre

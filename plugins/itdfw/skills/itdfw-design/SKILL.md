@@ -29,7 +29,7 @@ que algo se vea bonito, el trabajo va en dos cortes:
 🔴 **NUI primero, no solo NUI.** NUI es la base, no el límite. Si el diseño pide algo que NUI no da, se construye: CSS
 propio, Tailwind o un componente portado de otro ecosistema (pasar un componente de React a Vue es trabajo menor). La
 única regla de estilo es no chocar con el tema: si el tema ya da el token, se usa, y lo que no da se define libremente.
-La regla de oro de los datos (`datos-por-sus-componentes`) es de lógica, no de pintura: el valor pasa por la base de
+La regla de oro de los datos (`itdfw-front-develop`, "Un valor con type") es de lógica, no de pintura: el valor pasa por la base de
 su tipo, y la pintura es libre.
 
 ### 0a · Coherencia de la información (UX, corte 1)
@@ -126,10 +126,13 @@ Cada vista se diseña con todos sus estados, no solo con el feliz:
 
 ## 5 · Pisos que no se discuten
 
+- **360 px es el ancho mínimo** de un front móvil: se diseña y se prueba ahí. Es el más angosto entre los anchos móviles
+  más usados (StatCounter, noviembre de 2026); el 320 de la norma WCAG quedó desactualizado. Más angosto (un plegable
+  cerrado, ~340) solo tiene que verse razonable: sin scroll horizontal y con los botones usables.
 - **44 px** en todo lo que se toca, en el celular. En escritorio puede haber más densidad, pero siempre con **una sola
   altura de control por breakpoint**, para que campos y botones alineen.
 - **Grid por preferencia**, al revés de la costumbre: flex solo donde grid no sirve, como cajas de ancho variable que
-  fluyen en línea (etiquetas, chips). Para un mosaico tipo Pinterest existe `display: grid-lanes` (MDN: aún no es
+  fluyen en línea (etiquetas, chips, una barra de botones disparejos), y con su motivo en una línea al lado. Para un mosaico tipo Pinterest existe `display: grid-lanes` (MDN: aún no es
   Baseline; Safari estable, el resto detrás de una flag), que se usa como mejora progresiva con `@supports` y cae a la
   grilla normal.
 - **Token del tema cuando existe.** Lo que el tema no tiene (un acento, un gradiente, una ilustración) se define
@@ -149,6 +152,7 @@ Cada vista se diseña con todos sus estados, no solo con el feliz:
 
 Lo que un implementer recibe ya trae:
 
+- **el bloque de decisiones** (abajo);
 - **la idea visual**, y la pieza de cada elemento: del FW, de NUI o una que hay que construir (con su CSS o su
   origen, si se porta);
 - **el volumen real** y el análisis de escala, si aplica;
@@ -157,6 +161,23 @@ Lo que un implementer recibe ya trae:
 - cómo se mide: qué captura, a qué ancho y qué número.
 
 Un brief que deja elegir la pieza al implementer delega el diseño, y el diseño no se delega.
+
+### 🔴 El bloque de decisiones acompaña a cada pantalla
+
+Se escribe **antes** del brief y va en el brief y en la entrega: el brief son las decisiones, no una lista de piezas.
+
+| Decisión | Qué se escribe |
+|---|---|
+| línea de diseño | cuál sigue la pantalla |
+| lo primero que ve el ojo | qué es, y por qué eso |
+| la acción principal | una sola, y dónde está |
+| ubicación y espaciado | según su escala |
+| lo que quedó afuera o secundario | y por qué |
+| a 360 px, y en oscuro | cómo se comporta |
+
+- Sin ese bloque la entrega vuelve a quien diseñó, antes de mirar cualquier captura.
+- Una decisión que cambia en una iteración dice qué se aprendió. **Tres iteraciones sobre la misma pantalla → PARA**: falta
+  la línea de diseño, y eso no lo arregla una cuarta.
 
 ## 7 · La revisión es con ojo de diseñador, sobre capturas
 

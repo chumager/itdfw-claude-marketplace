@@ -46,7 +46,7 @@ de pruebas, ¿queda todo el contrato encadenado o hay nodos colgando?**
 |---|---|
 | cada test declara **qué cubre** | los nodos del contrato que recorre (de diseño, sistema y funcionales); un test cubre varios nodos y un nodo puede quedar cubierto por varios tests |
 | se agrega un test solo para un **nodo colgando** | la revisión busca los nodos sin cobertura, ve a qué corresponden, y recién ahí escribe uno |
-| **no se prueba en una prueba la base de las demás** | si N specs recorren un mecanismo, un spec dedicado a él no aporta: si el mecanismo se rompe, caen todos; si cae uno solo y a ratos, es entorno o el spec (rule `e2e-siempre-chrome-real-y-al-dia`, paso 0) |
+| **no se prueba en una prueba la base de las demás** | si N specs recorren un mecanismo, un spec dedicado a él no aporta: si el mecanismo se rompe, caen todos; si cae uno solo y a ratos, es entorno o el spec (`itdfw-completeness`, `references/e2e.md`, paso 0) |
 | **dos pruebas con intent distinto que hacen lo mismo son una** | se saca la redundante; no se fusionan en una nueva |
 
 Ejemplo: un spec dedicado a "redefinir → PUT → `mutate({force})` → aviso del SW → repintar", flujo que ya recorren

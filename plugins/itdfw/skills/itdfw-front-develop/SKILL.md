@@ -24,6 +24,7 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 | [front-pure-receiver.md](references/front-pure-receiver.md) | El shape es del back | Vas a cambiar `component`/`filter` en el front |
 | [gf-direct-extension.md](references/gf-direct-extension.md) | Nivel 5: extender GF, `innerForm` | El valor es un objeto |
 | [http-error-traps.md](references/http-error-traps.md) | Traps de status del `$http`, `noError`, body del 400 | Depuras un error HTTP |
+| [inventory.md](references/inventory.md) | 🔴 El MCP `inventory` | Antes de tocar un componente |
 | [itd-file.md](references/itd-file.md) | `ItdFile`: modos, preview | Antes de construir preview o descarga |
 | [itd-prefix-resolve-tag.md](references/itd-prefix-resolve-tag.md) | Prefijo `Itd`, `resolveTags`/`resolveComp` | Nombras un componente o resuelves tags |
 | [layout-columns.md](references/layout-columns.md) | `colWidth`, `cols`, `fit` | Ajustas anchos o spans |
@@ -46,8 +47,6 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 | [viewtype-contract.md](references/viewtype-contract.md) | `data.viewTypes` y `support(cap, silent)` | Condicionas por viewType |
 | [vo-gi-contract.md](references/vo-gi-contract.md) | pseudoDoc, wrapper del VO | Enchufas un Value Object a un GI |
 
-Este archivo es el **índice**: cada regla en corto con su link.
-
 > **Autenticación de modelos** (`modelAuth`/`modelOption` del store, `meta.redirect`): vive en el back → skill
 > **`itdfw-api-system`**, "Autenticación y registro". 🔴 **Red flag**: una vista que hace `push("/auth")`,
 > arma un `?redirect=` o guarda un "siguiente" en `sessionStorage` → **PARA**. La vista declara su modelo
@@ -58,7 +57,7 @@ Este archivo es el **índice**: cada regla en corto con su link.
 > del back con su `route`, asignada en el perfil de quien la usa: eso ya la pone en el menú, y `inNav: true` le
 > agrega un atajo en la barra (skill **`itdfw-api-system`**, §Una RUTA no es una PUNTA). 🔴 **Red flag**: un componente que
 > arma botones de navegación según `modelAuth`, el tipo de cuenta o un campo del perfil → **PARA**: reimplementa el
-> perfil en el front y decide en el cliente lo que decide el AAA (`lo-que-corre-en-el-cliente`).
+> perfil y decide en el cliente lo que decide el AAA.
 >
 > | Lo que va en la barra | Cómo |
 > |---|---|
@@ -78,6 +77,7 @@ Detalle de cada una: [core-rules-detail.md](references/core-rules-detail.md), sa
   [translation-front.md](references/translation-front.md).
 - 🔴🔴 **Clone guards**: todo dato que cruza una frontera viaja clonado con **`GI.clone(v)`** (Blob/File por
   referencia, el resto `cloneDeep`). Nunca `cloneDeep` pelado en una frontera (rompe File). Ante un bug raro, prueba identidad compartida primero.
+- 🔴 **Antes de tocar un componente, MCP `inventory`**: `branch` (cadena real) y `affected` (qué se vuelve a probar).
 - 🔴 **No romper la cadena al override**: se sobrecarga el `defaultX`, no el wrapper `X`
   ([override-chain.md](references/override-chain.md)).
 - 🔴 **Un `watch` no se pisa con `extends`: Vue lo mergea** (también los hooks). Para reemplazarlo, se extiende una
@@ -227,5 +227,4 @@ contenedor (regla arriba). Transient: `External → initVal → VSV (display) �
 
 ## 🔴 Antes de dar por terminado → `itdfw-completeness`
 
-Nada está "listo" sin pasar por esa skill: pruebas en verde y en rojo, memleak si algo retiene, qué más se tocó, logs con
-niveles y validación **externa**.
+Nada está "listo" sin pasar por esa skill.

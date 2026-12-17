@@ -13,6 +13,7 @@ description: Use when WRITING, READING or IMPLEMENTING a TDD.md — any agent th
 | [clausura.md](references/clausura.md) | §7: qué es Z (cobertura por prueba, huella normalizada, versiones), la sección `## Clausura`, el ciclo `close`/`check`, qué no cubre aún | cierras una fila en verde, o algo cambió y hay que saber qué filas volver a correr |
 | [conditional-sections.md](references/conditional-sections.md) | Secciones condicionales §2d (dominio = norma externa: leer la norma vigente), §2e (qué NO construir: adoptar→adaptar→implementar), §2f (módulo que ya opera: auditar corriendo), §2g (superficie de ataque) | el módulo implementa un protocolo/norma externa, ya opera en producción, o hay que decidir qué no construir y contra quién se defiende |
 | [design-ast.md](references/design-ast.md) | AST de diseño de componentes `Itd*` y puntas (tabla y árbol antes de codear), no solo de modelos | el TDD declara un componente o una punta y falta su forma |
+| [decisions.md](references/decisions.md) | Lo ambiguo del negocio (se pregunta y queda configurable), las disyuntivas (se deciden, se escriben y se hacen), la rebanada 1 en detalle y cuándo un TDD se vuelve a revisar entero | aparece una duda de negocio o dos formas de resolver algo, recortas la rebanada, o vas a editar un TDD que ya existe |
 | [pipe.md](references/pipe.md) | El pipe §0: interrogatorio de propiedades al dueño, dummy primero, banco vivo, un eslabón a la vez, reescribir la narrativa al cambiar una propiedad | vas a convertir cada fila del TDD en verdad verificada y no en apariencia |
 | [red-flags.md](references/red-flags.md) | Tabla de red flags: señales de TDD tautológico, vocabulario contaminado, verde a la primera, wrappers sobre piezas propias | te ves escribiendo tests después del código o parchando una pieza propia |
 | [scenarios-that-dont-exist.md](references/scenarios-that-dont-exist.md) | Escenarios que no existen: las dos preguntas (quién lo pediría, qué gana el usuario) para descartar casos de algo que no debe pasar | vas a escribir un caso y dudas de si el escenario debe existir |
@@ -75,7 +76,7 @@ PMO escribe → CTO → designer → documentador → QA → aprobación del due
   UN artefacto la parte de cada uno (core, NUI, otro plugin), escrita por su dueño, y es lo único que el dueño aprueba.
   Recién después cada módulo pasa lo suyo a su TDD. Diez TDDs por un pedido no se presentan.
 - 🔴 **Un cambio inocuo u opt-in no arrastra un set de pruebas**: lo que nadie usa hasta encenderlo es incremental
-  inocuo (`cierre-es-la-suite-completa-contra-lo-real`), y lleva solo sus casos nuevos más la suite de la pieza que
+  inocuo (`itdfw-completeness` §1), y lleva solo sus casos nuevos más la suite de la pieza que
   toca. Un cambio de una línea no trae TDD propio: va como fila del artefacto que lo pidió.
 
 ### 0 · El pipe — cómo se hace verdad cada fila (proporcional al módulo)
@@ -246,7 +247,7 @@ existen".)
 🔴 **Toda prueba se corre por consola y su salida es verde/rojo por caso.** Las de pantalla son specs de
 `@playwright/test` que viven con la unidad probada; **ningún caso se ejecuta por un MCP de browser** (trae la
 página entera al contexto por llamada y no deja prueba). Un TDD cuyo ejecutor "pantalla" diga "Playwright" se
-lee como spec programático, jamás como sesión interactiva (rule `e2e-programatico-nunca-mcp`).
+lee como spec programático, jamás como sesión interactiva (`itdfw-completeness`, `references/e2e.md`).
 
 🔴 **Quién escribe cada prueba:** el TDD del PMO declara **sus** pruebas, las headless (su back y su lógica). Los
 casos de pantalla (el recorrido completo contra el back real, la UI/UX, las capturas) los escribe y los corre **QA**,
@@ -331,11 +332,12 @@ que la prueba recorrió, medido por cobertura, con la huella de cada función y 
 no Z, la fila sigue cerrada; si cambia Z, cae solo esa fila y se corre solo esa prueba. El TDD lleva la sección
 `## Clausura` y la escribe la herramienta (`clausura close|check`). Detalle: [references/clausura.md](references/clausura.md).
 
-### 🔴 La REBANADA 1 — el stopper (rule `rebanada-1-stopper`)
+### 🔴 La REBANADA 1 — el stopper
 
 Un TDD **no se manda a implementar** sin una sección "Rebanada 1": el recorrido más chico que un usuario real hace
 esta semana de punta a punta, con lo demás reemplazado por algo tonto. Cada modelo, campo y punta del Modelo nombra
-en qué rebanada se usa; lo que no está en la 1 va a una lista de UNA línea, sin diseñar. El porqué: [references/why-and-examples.md](references/why-and-examples.md).
+en qué rebanada se usa; lo que no está en la 1 va a una lista de UNA línea, sin diseñar. La rebanada se corrige, no se agranda,
+y el concepto que entra, entra con su forma completa. Detalle: [references/decisions.md](references/decisions.md).
 
 ## 🔴 El TDD inicial NO puede ser completo — y no debe intentarlo
 
@@ -425,8 +427,12 @@ Reglas de escritura que salen de ahí:
 
 ## Mantener el TDD.md vivo
 
-- 🔴 **Una disyuntiva durante la implementación se decide, se escribe y se hace** (rule
-  `disyuntiva-se-documenta-y-se-hace`). En la bitácora: el problema, las opciones, la decisión con su criterio y qué
+- 🔴 **Cualquier edición de un TDD, también una errata, lo revisa ENTERO** contra este skill y los de sus secciones, en el mismo
+  cambio. Si cambia uno de esos skills, se revisa todo TDD con commit anterior ([references/decisions.md](references/decisions.md)).
+- 🔴 **Lo ambiguo del negocio no se decide: se pregunta y queda configurable** (quién absorbe una comisión, cómo se cobra el
+  IVA). Los caminos baratos se implementan todos; un catálogo que puede crecer es dato, nunca un enum.
+- 🔴 **Una disyuntiva durante la implementación se generaliza, se decide, se escribe y se hace**
+  ([references/decisions.md](references/decisions.md)). En la bitácora: el problema, las opciones, la decisión con su criterio y qué
   cuesta deshacerla. En §Decisiones del contrato: una línea marcada **"decidido al implementar, por revisar"**. En el
   reporte, la lista arriba. No se para a preguntar lo que es de la capa propia; lo que es del dueño (contrato público del
   core, irreversible, acceso de terceros) va por pregunta con push, y se sigue con lo que no dependa de eso.

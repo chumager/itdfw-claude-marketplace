@@ -80,7 +80,7 @@ autenticado que no sea `User`; `internal: false` lo abre (el plugin `restaurant`
 | Referencia | Cómo viaja | Quién la abre |
 |---|---|---|
 | **directa a un modelo** (`ref: "Sucursal"`) | siempre con el **token de origen** (`origin`, sellado con `cipherStable`: modelo dueño, path y quién pidió el form). Sin él, **403** | solo el form la entrega, y el form se le sirve a quien tiene acceso al modelo dueño: sin acceso no hay token, y sin token no hay pedido |
-| **custom**: del pool (`req.refs`) y con nombre `Model.x` (`getRef` del modelo) | libre; el origen es opcional y solo trae la `query` del campo | lo que exponga es **responsabilidad de quien la escribe**, no del FW (rule `el-plugin-entrega-la-herramienta`) |
+| **custom**: del pool (`req.refs`) y con nombre `Model.x` (`getRef` del modelo) | libre; el origen es opcional y solo trae la `query` del campo | lo que exponga es **responsabilidad de quien la escribe**, no del FW (`itdfw-aaa` §2) |
 | `getSimpleName` | en claro, sin token | un nombre por id (por diseño); cubre los títulos y el modal de borrado |
 
 - Un selector suelto que necesita un modelo (un "elige sucursal" en un dashboard) **no arma una referencia a mano en el
@@ -105,6 +105,22 @@ la vista, y al entrar los pedidos se reintentan (ninguna vista navega al login p
 [model-auth-register.md](model-auth-register.md)). Diseñar la pantalla para mostrar todo error que
 vuelva termina exhibiendo operación interna.
 
+### 🔴 Acceso no es capacidad: no se abre el recurso entero para habilitar una acción
+
+"Cualquiera puede hacer X" es una capacidad acotada, nunca un motivo para bajar el acceso del recurso completo (el modelo,
+el pipeline, la punta, el bucket).
+
+1. Se identifica la capacidad exacta y se expone por **su propia punta**, con su propio permiso.
+2. El recurso conserva su acceso. Un modelo con datos de terceros nunca es `isAnonymous`: la capacidad anónima va en
+   `schema.options.API` o en `APP/`.
+3. Se cruza permiso × verbos: `isAnonymous` con los cuatro verbos es un CRUD abierto. Cada verbo anónimo se justifica.
+4. Si el resultado no se guarda, la punta no toca la BD. Si se guarda, exige identidad.
+
+- **Acceso** (perfil) es quién entra y con qué verbos. **Scope** (`query`) es regla de negocio ("solo veo lo mío"), no
+  seguridad: ahí no hay negar por omisión.
+- Se arregla el vector que corresponde; endurecer a los vecinos es deuda disfrazada de prudencia.
+- Red flag: tocar el permiso del RECURSO (`isAnonymous`, `auth: false`, un bucket público) para habilitar algo → PARA.
+
 ### 🔴🔒 Los 3 estados de acceso — el descenso se JUSTIFICA, el default no
 
 La seguridad del FW no duele porque la provee el framework: **una punta nace perfilada** y sin asignación en
@@ -128,7 +144,7 @@ nav**, y tiene su propia punta **`File/getLogo?_id=`**: anónima, **con clausura
 siendo cacheable un año, `public`; cambiar el logo cambia el id y la URL) pero solo sirve si ese id ES el
 `Home.homeLogo` de la Config; cualquier otro id, 404. Un anónimo alcanza exactamente un archivo. Sin id en la URL
 se perdía el cache (una URL fija no se puede invalidar), y con `getFile` abierto se abría el recurso completo para
-una capacidad de una línea — lo que prohíbe la rule `access-vs-capability`. Ejecutor: la prueba de back `getLogo`.
+una capacidad de una línea: lo que prohíbe "Acceso no es capacidad". Ejecutor: la prueba de back `getLogo`.
 
 🔴 **Por qué este error no se nota NUNCA:** `getFile` cachea un año cuando le pasan id. El usuario anónimo pide
 el logo, falla, se autentica, lo pide de nuevo, funciona — y queda cacheado. El error existe durante cinco

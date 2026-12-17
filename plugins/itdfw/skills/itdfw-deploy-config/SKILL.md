@@ -160,6 +160,18 @@ permiso a nadie y sin tocar el core — es el mismo criterio que las options de 
 
 ⟹ El inventario de abajo es **lo que el FW lee hoy**, no un contrato de lo que se puede escribir.
 
+### 🔴 Una llave nunca abre un hoyo de seguridad
+
+Una llave (del archivo o del modelo `Config`) prende comodidades; nunca permite dañar a terceros: redefinir contenido
+ajeno, escribir datos de otros, saltarse el AAA. Eso queda **negado en el código, sin llave**, aunque el cliente la pida.
+
+- Al diseñarla o revisarla: ***¿con esta llave, un anónimo o alguien sin permiso puede cambiar lo que otro ve?*** Si sí, la
+  capacidad va por el AAA (una función asignable), no por config.
+- El cliente asigna mal una función en un perfil → el hoyo es del cliente. Una llave nuestra habilita algo peligroso → es
+  **nuestro**, y encontrarla en un TDD o en un plugin es un hallazgo alto, sin discusión.
+- Sanear el HTML no lo cubre: un link `https` a un sitio falso es HTML válido.
+- Un modelo que un admin puede editar no es una config: lo decide el perfil (`itdfw-aaa` §2).
+
 ### Lo que el FW lee hoy
 
 El inventario por área (servidor/HTTP, base de datos, sesión/auth, correo, licencia, operación, formularios), cada llave con su nota, está en [references/keys-catalog.md](references/keys-catalog.md). Lo que un deploy nuevo no puede olvidar:

@@ -53,8 +53,8 @@ PMO writes → technical lead (contract, slice 1, architecture) → UI owner (UI
 | the rest (known concepts, already talked through, findable) | the technical lead, presenting a short summary to the architect |
 
 Without QA there is no approval. A new client-facing site starts before the TDD, with the commercial analysis and the
-competition study (skill `producto-antes-del-tdd`). Rules: `rebanada-1-stopper`, `listo-se-lee-del-tdd`,
-`ambiguedad-se-deja-configurable`.
+competition study (skill `producto-antes-del-tdd`). Slice 1 and business ambiguities: skill `tdd-narrativo`; "done" is read
+from the TDD: skill `itdfw-completeness`.
 
 ## 4. How things travel
 
