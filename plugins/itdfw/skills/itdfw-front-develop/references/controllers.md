@@ -33,6 +33,9 @@ Corren en **`created`** → pueden hacer **prácticamente cualquier cosa** del c
 `update`) y side effects por falta de encapsulamiento. Las **funciones
 directas bindeadas al `this` del componente** evitan todo eso.
 
+El mixin que los corre (`formController`) vive solo en el core: un front agrega o pisa un controller por su archivo en
+`controllers/`, y no copia el mixin.
+
 ## Mecánica
 
 - **Declaración (back)**: `controller: "<nombre>"` en el campo (o `generalController: "<nombre>"`).

@@ -158,6 +158,7 @@ props; override = pasar el prop. `props.model === undefined` no es bug
 | "`r.data` sale undefined" tras subir el front | `$http` resuelve con el cuerpo: [http-error-traps.md](references/http-error-traps.md) |
 | "un botón por fila / una acción sobre la selección" | ya existe: back `addActionButton`/`addToggleButton` (capa `mongooseDB`) y `tableSpecs.buttons`; front `ItdActionButton`/`ItdActionToggleButton`/`ItdBulkButton`; la grilla NUI da `itdGridRefresh`/`itdGridMerge` |
 | "el cursor salta al tipear en un formateador" | [lazy-formatters.md](references/lazy-formatters.md) |
+| "llevo varios parches y sigue fallando" | para: revisa el flujo completo desde la raíz, y sospecha de lo que pusiste por costumbre (un `reactive()` de más, un `asyncComputed`) |
 | "`this.$refs.x` vacío dentro de un `n-card` en JSX" | ref de **función**: `ref={el => { if (el) this.x = el; }}` (los hijos son slot functions del otro componente) |
 
 ## Architecture

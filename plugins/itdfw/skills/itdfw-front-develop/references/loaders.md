@@ -153,6 +153,8 @@ async function registerXxxLoader() {
 ## Ejemplos de loaders existentes
 
 - **`$lodash`** — adds lodash method via `lodashMethod` + globalize
+  Declara en tu componente cada método que usas, aunque ya sea global: repetirlo no cuesta nada, y sin declararlo el global
+  existe solo si otro componente lo pidió antes.
 - **`$emitter`** — mitt-based event emitter per instance
 - **`$vModel`** (`vModel.js` en la raíz) — vModel compat Vue2/Vue3
 - **`$validateSelf`** (plugin `validateSelf`) — validation mixin
