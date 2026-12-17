@@ -72,10 +72,9 @@ $validator.addValidator("min", "currency", fn);  // override for currency
 inválidos. El componente provee todo; jamás gatea su emisión por validación.
 
 `$validateSelfEmitOnError` no existe: sería una rama completa de gateo de emisión
-para salvaguardar un solo componente (ItdDatalist) — un invariante replicado. La solución correcta es la
-declarativa: Datalist es typeahead LIBRE ("el dato es tuyo, la lista es sugerencia"); si un deploy lo
-quiere estricto, se declara un `validate` (valor ∉ options → error) — decisión por validador, no por
-capa de emisión.
+para salvaguardar un solo componente (ItdDatalist) — un invariante replicado. La solución es la declarativa:
+`ItdDatalist` trae `validate: {options: true}` por default y su emitter entrega `null` cuando el texto no calza con
+ninguna opción. El texto a medio escribir no sale como valor, y lo decide el emitter más el validador, no un gate.
 
 ## Inner Form Validation (Composite Inputs)
 

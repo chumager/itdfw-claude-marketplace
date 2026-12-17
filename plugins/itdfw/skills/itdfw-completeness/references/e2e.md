@@ -10,6 +10,11 @@ página entera al contexto en cada llamada y no deja una prueba.
 
 - El spec vive con la unidad que prueba: `plugins/<x>/test/e2e/*.spec.js`, `fronts/<front>/test/*.spec.js`.
 - **La consola del navegador es un caso más**: `page.on("console")` en el spec, con cero errores y avisos de Vue.
+- **Un rojo trae su red**: la respuesta o la línea de consola que lo prueba, capturada por la misma corrida
+  (`testInfo.attach`). Una medición suelta no es evidencia.
+- **Idioma y zona horaria fijos** en la base compartida de los specs; el que necesita otros los declara con `test.use`.
+- **Cada elemento se ubica por `data-test`**, nunca por clase CSS, que es del diseño y cambia con él. Si falta, se pide que
+  el componente lo agregue.
 - Excepción: el recorrido de usuario de QA, a mano y una vez. Lo que se encuentra pasa a ser un caso.
 - Si un MCP de browser se usa para algo que no es probar (una presentación en vivo), a su captura **no se le pasa un
   `filename` pelado**: cae en la raíz del proyecto. Sin `filename` le pone nombre solo, dentro de `.playwright-mcp/`; con

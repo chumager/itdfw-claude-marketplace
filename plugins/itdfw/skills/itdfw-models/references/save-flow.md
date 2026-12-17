@@ -63,3 +63,19 @@ Esa acción va donde se sabe QUÉ cambió — la punta o el static que hizo el c
 ## Los `$locals` que manda el cliente
 
 🔴 **Los `$locals` que manda el cliente son entrada no confiable.** El CRUD genérico (`FWcreate`/`FWupdate`) los aplica al documento con `setLocalsFromObj`. Es un canal de diseño, para que el front le pase datos de paso a los hooks, y no se recorta. Pero un `$local` del cliente vale lo mismo que un campo que manda: **ninguna decisión de seguridad se toma por él**. Una marca interna del back ("esto lo escribió el back") va por un canal que el cliente no alcanza, como un `Symbol` del módulo puesto en el documento.
+
+## Concurrencia: primero cuenta los actores
+
+Una persona usando el sistema no produce concurrencia. La hay entre procesos (varios workers, jobs), y se coordina con el
+Mutex del FW, no con defensas propias en cada modelo:
+
+| Variante | Si el candado está tomado | Para qué |
+|---|---|---|
+| `lock` (alias `mutex`) | falla | que lo ejecute uno solo |
+| `waitLock` (alias `semaphore`) | espera, con timeout | que pasen todos, de a uno; para lo que no se puede perder |
+
+## Asignar un valor que no calza con el type no hace nada, y calla
+
+`doc.history = 3` sobre un arreglo, o un texto sobre un número, deja el valor anterior: el error de cast aparece recién al
+validar, y en una lectura nadie valida. Para cambiar la forma de lo que se entrega (un transform, un hook post-find), se
+trabaja sobre el plano: `const obj = doc.toObject({virtuals: true})`.

@@ -28,7 +28,7 @@ declarado como literal cae exactamente igual — para el rastreador del FW, embe
 una entrada en `childSchemas` con su `.schema`.
 
 ```js
-const Line = new db.Schema({channel: {type: String}, externalId: {type: String}}, {_id: false});
+const Line = new db.Schema({channel: {type: String}, externalId: {type: String}});
 
 // ✅
 schema.add({detail: {type: Line, name: "Detail"}});          // embedded

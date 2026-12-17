@@ -155,6 +155,8 @@ El código del recorrido en dos pasos: [references/recast.md](references/recast.
 **Inyectar un virtual/método en un modelo ajeno** → modo NAMED (arriba). El modelo no lo declara.
 **Pisar un virtual del core** → re-declararlo (`schema.virtual("x").get(...)`) desde un plugin que corra
 después. La cascada `core → front → default → app` deja que las capas superiores pisen las inferiores.
+**Una punta nueva que actúa sobre un modelo** → plugin NAMED que la declara en las options de ESE modelo: así pasa por su AAA
+y se asigna en un perfil. No va como punta suelta con `isAnonymous` o `noProfile`.
 **Cambiar lo que responde una punta de un modelo ajeno** (`options.API`), sin tocar su módulo ni el front → plugin
 NAMED en la capa que lo necesita, que envuelve el handler y llama al original cuando el caso no es suyo. Caso canónico
 y código: [references/wrap-foreign-endpoint.md](references/wrap-foreign-endpoint.md).
@@ -237,7 +239,7 @@ export default {name: "x", schema: "User", plugin(schema) {
 
 // ✅ FACTORY para tener db, y el sub-schema construido con la fábrica del FW
 export default db => ({name: "x", schema: "User", plugin(schema) {
-  const Line = new db.Schema({a: {type: String}}, {_id: false});
+  const Line = new db.Schema({a: {type: String}});
   schema.add({lines: {type: [Line]}});
 }});
 ```

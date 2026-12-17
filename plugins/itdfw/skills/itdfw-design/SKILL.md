@@ -25,6 +25,8 @@ que algo se vea bonito, el trabajo va en dos cortes:
 - Para el corte 2 se cargan además `frontend-design:frontend-design` y `design-system`. Las propuestas se arman donde
   convenga: Stitch (su MCP genera pantallas, variantes y sistemas de diseño), Figma, 21st.dev (inspiración y
   componentes para portar) o directo en código.
+- Si Stitch corta la llamada por tiempo, la generación sigue de su lado: antes de reintentar, mira `list_screens` del
+  proyecto, porque la pantalla suele llegar minutos después.
 
 🔴 **NUI primero, no solo NUI.** NUI es la base, no el límite. Si el diseño pide algo que NUI no da, se construye: CSS
 propio, Tailwind o un componente portado de otro ecosistema (pasar un componente de React a Vue es trabajo menor). La
@@ -44,6 +46,8 @@ Lo que se nota al primer vistazo y nadie sabe explicar. Se revisa antes de entre
 
 ### 0b · Coherencia visual y justificación (corte 2)
 
+- **El layout antes que el tema**: grilla, espacio, alineación y jerarquía tienen que funcionar en blanco y negro. El color y
+  las fotos vienen después.
 - **Un solo sistema tipográfico**: escala, pesos y roles. Si cambia la tipografía del texto informativo, los botones,
   las etiquetas y los títulos siguen la misma escala. Dos sistemas en una pantalla se perciben como descuido.
 - **Una acción primaria por vista**, y la jerarquía se lee sin leer el texto.
@@ -172,6 +176,7 @@ Se escribe **antes** del brief y va en el brief y en la entrega: el brief son la
 | lo primero que ve el ojo | qué es, y por qué eso |
 | la acción principal | una sola, y dónde está |
 | ubicación y espaciado | según su escala |
+| ritmo | la separación entre secciones es mayor que la que hay entre los ítems de una sección |
 | lo que quedó afuera o secundario | y por qué |
 | a 360 px, y en oscuro si el site lo activa | cómo se comporta |
 

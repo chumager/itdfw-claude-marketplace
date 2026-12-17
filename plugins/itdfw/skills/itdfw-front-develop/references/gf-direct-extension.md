@@ -59,6 +59,11 @@ data() {
 
 GF already IS a GI. It inherits the full pipeline: initVal, emitter, validateSelf, render, formBus, slotOrRender. Wrapping adds a useless component layer with extra render cycles and watchers.
 
+🔴 **`ItdForm` cumple dos roles**: sub-input de un objeto (cuando llega `input.inputs`) y contenedor raíz. Si un cambio impide
+uno de los dos, se renombra o se cambia la resolución en el front; nunca el `component: "Form"` que manda el back.
+
+Cada formulario anidado provee su propio `formBus` a sus hijos; el `rootBus` sigue siendo el del formulario raíz.
+
 ## Pattern
 
 ```js

@@ -9,6 +9,9 @@ preciso. Lo escribe quien escribe el código, y vale también para un agente: su
 Los comentarios internos se siguen podando (solo queda la magia negra); el JSDoc no se poda: de ahí sale la documentación
 HTML del back.
 
+Un comentario que quedó viejo se borra, no se parcha, y ninguno lleva fechas ni la historia de por qué cambió: eso lo
+guarda el commit.
+
 ## CHANGELOG por paquete
 
 Cada publicable (`plugins/*`, `libs/*`, `back/itdfw`, `fronts/*`) tiene su `CHANGELOG.md`, con la versión más nueva arriba.

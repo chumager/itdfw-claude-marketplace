@@ -111,6 +111,12 @@ Un número sin la prueba al lado es un "créeme".
 guion por la URL pública con las cuentas exactas que se van a usar, una por rol (existe, tiene el perfil correcto, entra por
 su puerta), y entrega la tabla **rol → cuenta → entra sí/no**. Sin esa tabla nadie dice "listo".
 
+🔴 **Lo simulado se dice en el mismo mensaje**, antes de la tabla: qué corrió de verdad y qué fue un mock, un valor inventado
+o una función sin implementar.
+
+**Si el cambio toca lógica, seguridad o un contrato**, el reporte lleva además: qué cambió (antes y después), qué implica
+(consumidores y bordes), qué falta probar y si necesita validación antes de salir a producción.
+
 ## Checklist de done (creá un todo por ítem que aplique)
 
 - [ ] **Los seis pasos de arriba**, contestados.
@@ -137,6 +143,10 @@ su puerta), y entrega la tabla **rol → cuenta → entra sí/no**. Sin esa tabl
       goteado — locale, moneda, request. Un test unitario del objeto de valor NO la ejerce: el objeto
       formatea bien aunque el pipe que le entrega el locale esté roto. Y es barata: `toPDF` devuelve un
       `{text, ...style}` plano → se afirma sobre el objeto, **sin renderizar el archivo**.
+- [ ] **Borrar incluye desenchufar** — si borraste o moviste un archivo: sus importadores se buscaron y se quitaron, y el
+      sistema levanta.
+- [ ] **Cero avisos del runtime** (Vue, navegador, Node) — ninguno es cosmético: se limpian antes de seguir, y el que queda
+      fuera de alcance se registra con su motivo.
 - [ ] **Validación externa** — el "Done" no se da sobre tu propio testing: e2e real / browser / datos reales,
       y ese e2e lo escribe y lo corre QA, no quien implementó (§ "Quién prueba qué"). Lo que vos probás prueba que
       TU modelo mental anda, no que el sistema anda.
@@ -155,6 +165,9 @@ su puerta), y entrega la tabla **rol → cuenta → entra sí/no**. Sin esa tabl
   borran ni se reescriben de golpe.
 - El control propio de quien implementa (una sonda o una captura en su tmp antes de entregar) se permite: no se
   commitea y no reemplaza nada de QA.
+
+🔴 **Un hallazgo existe si falla el flujo normal de la interfaz.** Si la interfaz lo hace bien y solo falla el script, el
+problema es del script: se corrige la prueba, o arma su propia punta. La plataforma no cambia para que pase un arnés.
 
 ### El recorrido de QA: con el sombrero de usuario
 

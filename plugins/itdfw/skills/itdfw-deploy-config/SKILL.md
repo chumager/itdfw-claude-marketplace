@@ -131,6 +131,9 @@ puede escribir ahí, pero está mal.
 | `withDefault: false` | el site **no hereda** `DEFAULT/.itdfw.js`. Declarable en el bloque `sites:` o en el `.itdfw.js` del site — cualquiera de los dos corta |
 | archivo `.disabled` en la carpeta | el site **desaparece** del árbol: no se sirve |
 
+**Un site que va a salir a su propio repositorio** declara `withDefault: false`, todo lo que usa y sus dependencias en su
+propio `package.json`: así se mueve de carpeta sin perder lo que le daba `DEFAULT`.
+
 ## 4. Los tres accesores — hacen cosas DISTINTAS
 
 Quien lee configuración desde el código elige uno de tres, y la diferencia importa al declarar la llave:

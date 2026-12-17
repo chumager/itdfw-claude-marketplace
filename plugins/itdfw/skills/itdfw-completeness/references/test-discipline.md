@@ -58,6 +58,11 @@ Cómo se borra lo decide el **MODELO**, no la prueba: es un guard de arquitectur
 **Todo reporte de cierre trae la URL de la vitrina y qué mirar ahí.** Sin vitrina, "verde" es fe: el dueño no tiene
 dónde mirar.
 
+## 🔴 Una fecha de prueba nunca va pelada
+
+`"2026-08-20"` es medianoche UTC para JavaScript: al oeste de Greenwich se ve el día anterior. Todo test, seed o POST lleva
+un timestamp o la hora (`2026-08-20T00:00`).
+
 ## 🔴 Prueba de BACK REAL de un custom type (no la clase aislada)
 
 Un VO probado solo con `node:assert` valida la **clase**, NO el custom **type**. Para el back real,

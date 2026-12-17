@@ -194,6 +194,9 @@ completo sin que la app toque una línea. Detalle, `delete` y la verificación e
 **FWPlugin del FW propio / del deploy**: archivo en `FWPlugins/` (cascada `SITE/` → `<deploy>/DEFAULT/` → app); el motor
 los descubre solo (`#getFiles("FWPlugins")`), sin registrarlos.
 
+**Si una pieza tuya usa otro FWPlugin**, va en `peerDependencies`, nunca en `dependencies` (instalaría una segunda copia). Si lo
+usa solo una de tus piezas, además `peerDependenciesMeta: {"<paquete>": {"optional": true}}`, y el README dice cuál.
+
 **FWPlugin externo / distribuible**: en el array `plugins` del **`.itdfw.js`** del sitio, de **dos formas equivalentes**
 (elegir es decisión del dev, no una regla):
 ```js

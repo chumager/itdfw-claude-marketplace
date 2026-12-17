@@ -96,6 +96,9 @@ suele ir `hidden:true + send:true` (dato necesario para resolver, UI innecesaria
 `undefined` en vez de `null` → **no borra** el valor existente. Ejemplo `password`: dejar el input vacío
 no borra el password guardado (sin esto, vacío→null lo borraría).
 
+**Tres estados**: `undefined` (nunca llegó), un valor, y `null` (anulado a propósito). Al entrar se distinguen; al salir
+(exportar, PDF, XLS) `null` y `undefined` son lo mismo y se comprueban con `!= null`.
+
 > **`required` NO es de la familia contextual**: se mueve a `input.validate.required` y el `required`
 > plano se borra. Su condicionalidad va por `requiredForm` o por el filtrado de `hidden` por verbo.
 

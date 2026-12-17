@@ -1,5 +1,10 @@
 # Workflow: Migración de Componente a JSX Nativo
 
+## 🔴 Migrar no es refactorizar
+
+La migración es una conversión literal: se conservan tags, imports y llamadas, sin tocar la lógica. Lo que parezca
+mejorable se marca con `// TODO refactor:` y se trabaja después, con la migración ya probada como referencia.
+
 ## Preparar ambiente
 1. **GI front a .bak**: `mv fronts/.../components/GenericInput.jsx fronts/.../components/GenericInput.jsx.bak` — fuerza que cargue GI core (nativo, sin BV)
 2. **Componente front .vue a .bak**: `mv fronts/.../components/ItdX.vue fronts/.../components/ItdX.vue.bak` — fuerza que localImport encuentre el core

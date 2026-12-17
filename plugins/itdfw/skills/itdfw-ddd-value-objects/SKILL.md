@@ -101,6 +101,8 @@ Detalle: [references/validation-detail.md](references/validation-detail.md).
   privates).
 - **ARITMÉTICA**: cada paso CIERRA a la precisión de su moneda ANTES del siguiente (lee por `+this.x` = toPrimitive
   cerrado, escribe por conductor). Back y front idénticos por construcción; mongoose queda SOLO como persistencia.
+- **N PERÍODOS DESDE UNA FECHA**: `duration.setDate(inicio).getDate(n)`, que multiplica y suma una vez. No se encadenan
+  sumas: al pasar por un mes corto se pierde el día de inicio.
 - **CASCADA**: `setCurrency` del padre dispersa a todos los hijos y sella `_currency` own-prop (viaja por fila; el
   docArray no la persiste si no está declarada).
 - **El sello de los casters**: `v instanceof VO → pasa colá`, así las MISMAS instancias fluyen clase→mongoose→componente.
@@ -149,7 +151,7 @@ No hay `DomainObject` base: los `#private` no se heredan, y exponerlos con gette
 contrato es de COMPORTAMIENTO y lo verifica un **módulo TDD de CONFORMANCE**: le pasas tu clase y dice qué cumple y qué
 falta (¿instancia con nulish sin caerse? ¿`setValue` sin throw y con dirty? ¿`toJSON`/`toBSON` vacío → null? ¿`validate`
 cae con basura? ¿`toPrimitive`? ¿`initVal` y `onChange`?). "¿Pasa el conformance?" es la puerta de salida objetiva
-(`itdfw-completeness`).
+(`itdfw-completeness`). Se escribe como tabla (`{name, input, expected}`) con un solo verificador: un caso nuevo es una fila.
 
 ## Reglas de salida y presentación
 

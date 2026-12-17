@@ -41,6 +41,7 @@ en el request. Es la guarda anti-inyección (nadie cuela un campo protegido por 
   disabled **conserva su valor de BD**. Sobrevive.
 - **docArray**: las filas se **REEMPLAZAN** (el dato que llega es el SSoT — un array no se puede
   mergear por diseño) → un campo disabled se **PIERDE EN TODAS LAS FILAS** al guardar.
+  Por lo mismo, cada fila viaja completa: mandar solo `{_id}` sirve para un `ref`; en un embebido la deja vacía.
 
 🔴 **Ejemplo real**: `Profile.functions.path` era `disabled: true`
 de schema → un PUT del admin de perfiles guardó las 93 functions SIN path → perfil Admin muerto.

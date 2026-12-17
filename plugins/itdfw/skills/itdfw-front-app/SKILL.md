@@ -92,6 +92,11 @@ pnpm itdfw build -C <deploy>       # la extensión la resuelve el config-loader
 interrumpe, lo publicado queda igual. Un segundo build del mismo site se niega mientras el primero corre (`.html-next.lock`).
 Con `--outDir <carpeta>` escribe directo ahí, sin publicar.
 
+🔴 **Un build con código 0 no prueba que los plugins entraron**: un nivel sin archivos cargables se omite sin aviso. Después
+del build, comprueba en `html/assets` que están los componentes de cada plugin.
+
+**Un archivo nuevo en un nivel de la cascada no entra mientras corre `dev`**: reinicia el dev server.
+
 🔴 **Los flags se traducen a env, y no es capricho**: vite **se come** los flags que no conoce, y la
 función del `vite.config` solo recibe `{command, mode, isSsrBuild, isPreview}` — la CLI no le llega.
 Lo único que cruza esa frontera es el entorno.

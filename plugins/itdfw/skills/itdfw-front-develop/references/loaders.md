@@ -29,6 +29,7 @@ Un **loader** procesa una opción declarativa en `$options` de un componente (ej
 
 - Necesitas que el componente declare comportamiento complejo/async/condicionado con 1 sola variable en options
 - Ejemplo: `$urlSync: {scope, keys}` declara qué sincronizar con URL — el loader buildea computeds, methods, props del mixin según ese config
+- Las `keys` de `$urlSync` guardan el estado del componente con sus propios valores (`sortOrder`: `ascend`, `descend` o nada), no la forma de la punta: la traducción va en un solo computed
 - Si solo necesitas un mixin estático (sin config), es mixin normal — no loader
 
 ## API: `addLoader(option, loader, pos, hoist)`

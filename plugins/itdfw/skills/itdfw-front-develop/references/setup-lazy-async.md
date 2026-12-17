@@ -32,3 +32,8 @@ El invariante viejo *"componente creado ⟹ su dato disponible"* está ROTO. `fo
 - ❌ `created(){ const v = formBus.getValue(x) }` → snapshot **MUERTO** (fuera del tracking → pierde mutaciones intermedias + lazy loads).
 
 ⟹ **cross-field reactivo = computed/watch(fn) de 1 línea, NO `formBusOn("valueUpdate:X")`** (los eventos son para reacciones IMPERATIVAS, no para *leer* valores ajenos — y encima se pierden el lazy load). Semi-obsoleta `currencyHandler`/`setCurrencyHandlers` (son watchers → colapsan a `watch(()=>getValue)`); reemplaza el legacy `extra` (prop pre-formBus). **Caveat:** `getValue` resuelve sobre el formBus INMEDIATO; en forms anidados (docArray, ej. cuotas) un hijo puede necesitar valor del parent/root → cadena `formBus→parentBus→rootBus` PENDIENTE (ver el TODO «formbus-nested-chain»). Detalle completo: [value-pipeline.md](value-pipeline.md).
+
+## `await` marca el fin de la operación, no la llegada del valor
+
+Con un fetch, un mutate o un observable, `await` o `.then` dicen que la operación terminó. El valor llega por el sistema
+reactivo: se lee desde un computed o un watcher, no desde la línea que sigue al `await`.

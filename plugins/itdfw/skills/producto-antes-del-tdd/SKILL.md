@@ -68,10 +68,15 @@ PMO escribe el TDD sobre la alternativa elegida → camino normal del TDD (skill
 [Comercial, si nació de un acuerdo]
 ```
 
+**Si el dominio y el back ya son conocidos, se puede partir por la pantalla**: diseño libre, después las piezas del FW y al final
+las puntas. Lo que cobra dinero o es irreversible sigue con su contrato aprobado antes del código.
+
 ## Lo que entrega designer
 
 Una página para decidir (no un `.md` árido), con estas partes, en este orden:
 
+0. **El recorrido central, si difiere**: se compara el de la competencia con el que ya trae el encargo o el TDD. Si no
+   coinciden, esa diferencia abre la página como pregunta para el dueño.
 1. **Contra quién**: de tres a cinco productos con los que el cliente final nos va a comparar (los que usa hoy para lo
    mismo), con su enlace y capturas del recorrido principal tomadas el día del estudio.
 2. **Por cada uno**: su árbol de capacidades, y sus virtudes y defectos **de UI/UX y de capacidades** (no comerciales).

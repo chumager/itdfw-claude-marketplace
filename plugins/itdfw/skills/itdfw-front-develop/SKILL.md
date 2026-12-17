@@ -117,6 +117,9 @@ Detalle de cada una: [core-rules-detail.md](references/core-rules-detail.md), sa
   (no a `localInput.attrs`); la grilla (`tableFields`) es restrictiva y pide `forceAttrs` en el type, solo si la
   grilla lo consume. De dónde sale un atributo de `localInput` se responde con `itdfw-mongoose-types` y
   `itdfw-api-system`, no grepeando el core.
+- 🔴 **Una petición al back la dispara una acción del usuario o la vista que muestra ese dato**: carga lazy por default, sin
+  pedir al montar lo que todavía no se ve. El back puede correr en una máquina chica: eso ordena cuándo se pide, no es
+  motivo para negar una función.
 - **Tags/classes en `data()`** (no props ni globals); **`mode`**: GI `"input"`, GF `"form"`, hijos del GF `"input"`.
 - 🔴 **`readContext(field)`** para un dato del root (`_currency`, un campo del padre): en form lee
   `rootBus.getValue`, en grilla `row[field]`. Nunca bus ni row pelados.
@@ -173,7 +176,7 @@ resolveTag("itdX")`, nunca `components: ci(...)` ([itd-prefix-resolve-tag.md](re
 | Non-text HTML (checkbox) | 3 | data props | `{lazy:false, type:"checkbox", valueProp:"checked", targetValue:"checked"}`: el click es el commit |
 | Numeric con locale | 4 | Extend ItdNumber | Override `numberFormatStyle()`, `afterSetNumberData()` |
 | Display ≠ stored | 4b | initVal + emitter | `initVal(stored)→display`, `emitter(display)→stored` |
-| Typeahead libre vs estricto (Datalist) | 4c | validador declarativo | libre por default; estricto = `validate`. Nunca gatear emisión por validación |
+| Typeahead (Datalist) | 4c | `validate: {options: true}`, ya puesto por default | un texto que no calza con una opción emite `null` y se valida; nunca se gatea la emisión |
 | Select con una opción (NUI) | 4d | `autoSelect` | asigna sola la única opción; una ACCIÓN declara `autoSelect: false` |
 | GI que es una ACCIÓN (menú, buscador, filtro rápido) | 4e | `validate: false` | `validateState` queda `null`, sin color; sin el flag un input sin reglas queda verde |
 | Object value (sub-form) | 5 | Extend GF | `extends GenericFormCore` + `innerForm` + `initVal/emitter` ([gf-direct-extension.md](references/gf-direct-extension.md)) |
@@ -224,6 +227,7 @@ contenedor (regla arriba). Transient: `External → initVal → VSV (display) �
 |------------|-----|-----------|
 | `ContentWrapper` | shell del router-view: título, descripción y ayuda del modelo, desde `$route.meta` | [content-wrapper.md](references/content-wrapper.md) |
 | `ItdEmbedded` / `ItdFilter` | sub-form anidado lazy y el contexto Filter | [embedded-and-filter.md](references/embedded-and-filter.md) |
+| `ItdGrid` y su vista | la grilla solo muestra: recibe `items(ctx)` (función o arreglo) y `count(ctx)` y no conoce el dominio. La vista es dueña del fetch, del CRUD y de los permisos, y le pasa las dos | — |
 
 ## 🔴 Antes de dar por terminado → `itdfw-completeness`
 

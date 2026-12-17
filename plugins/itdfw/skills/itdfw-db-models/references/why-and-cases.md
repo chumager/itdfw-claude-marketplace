@@ -18,12 +18,6 @@ Efecto: si se quita una option del modelo base, el clon **sigue teniendo la opti
 ninguna parte. El `code` en la BD dice una cosa y el modelo compilado otra. De ahí las dos reglas: re-guardar los
 dependientes, y verificar contra el worker (`modelFields`), no contra el `code`.
 
-## Por qué el acceso anónimo no se refresca en caliente
-
-La lista de funciones anónimas está memoizada en cada worker y se invalida por un canal de PubSub distinto al que usa
-la recompilación de modelos. Síntoma: cambias a `isAnonymous: true`, el documento dice `status: "OK"`, `listModels` lo
-muestra anónimo… y sigue pidiendo permisos. El modelo no está roto.
-
 ## Por qué los modelos no se borran
 
 Es no prometer algo que no se puede cumplir. Borrar un modelo "bien" exigiría desregistrarlo de todos los workers, sacar

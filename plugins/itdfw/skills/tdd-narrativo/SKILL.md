@@ -74,7 +74,8 @@ PMO escribe → CTO → designer → documentador → QA → aprobación del due
   "revísalo". Un hallazgo es un error o "no verificable con lo que está escrito".
 - 🔴 **Una decisión, un artefacto** (rule `organigrama`): si el pedido toca varios módulos, el PMO de origen junta en
   UN artefacto la parte de cada uno (core, NUI, otro plugin), escrita por su dueño, y es lo único que el dueño aprueba.
-  Recién después cada módulo pasa lo suyo a su TDD. Diez TDDs por un pedido no se presentan.
+  Recién después cada módulo pasa lo suyo a su TDD. Diez TDDs por un pedido no se presentan. El artefacto lista **los puntos
+  en conflicto, por severidad, cada uno con su resolución**; no explica el sistema ni cita filas del TDD.
 - 🔴 **Un cambio inocuo u opt-in no arrastra un set de pruebas**: lo que nadie usa hasta encenderlo es incremental
   inocuo (`itdfw-completeness` §1), y lleva solo sus casos nuevos más la suite de la pieza que
   toca. Un cambio de una línea no trae TDD propio: va como fila del artefacto que lo pidió.
@@ -117,6 +118,8 @@ fetcher, el SW, el core), el framework reactivo, el browser o la red **no tiene 
 eso funciona. Si una prueba propia cae por culpa del otro, se informa a su dueño, no se le arma un set. Tampoco entran
 edges que en operación normal no ocurren (un PUT que pasa y otro que cae es red caída). Litmus: *si esta fila falla,
 ¿el arreglo va en ESTE módulo?* Si no, la fila sobra. El porqué: [references/why-and-examples.md](references/why-and-examples.md).
+
+**Al revisar un TDD vale lo mismo**: lo que decide el dev, o un mecanismo aparte, no es observación ni contrato del módulo.
 
 ### 0c · 🔴 Un e2e que no pasa se le PASA al dueño, no se reinterpreta
 
@@ -246,6 +249,9 @@ Test rápido: *¿hay alguien a quien avisarle?* Si no lo hay, no existe "pregunt
 que recuperarse o registrar. (Y si lo hay, tampoco se inventan opciones: ver "escenarios que no
 existen".)
 
+**El blindaje se pondera por quién sufre la falla**: una herramienta interna admite un manejo mínimo que no pierda lo
+guardado; una pantalla de cliente anónimo o un flujo automático, el completo.
+
 ### 4 · Pruebas y resultado esperado
 
 🔴 **Toda prueba se corre por consola y su salida es verde/rojo por caso.** Las de pantalla son specs de
@@ -258,6 +264,9 @@ casos de pantalla (el recorrido completo contra el back real, la UI/UX, las capt
 a partir de las filas del TDD y de un scope en prosa que el PMO le da (casos, datos, qué observar): el PMO no los
 escribe como spec, porque quien prueba lo propio en pantalla prueba lo que él entendió. Una fila de pantalla del TDD
 dice **qué debe verse**; el spec es de QA (`itdfw-completeness`, § "Quién prueba qué").
+
+**Que algo llegue sin recargar la página es un SHOULD**, salvo que el dueño lo declare MUST; si lo provee otro módulo, su
+prueba es de ese módulo.
 
 Tabla por nivel. Cada fila: **el caso en lenguaje de dominio · qué cubre · el resultado esperado**.
 
@@ -291,6 +300,9 @@ Cada caso dice **cómo se ejecuta solo**. Si el resultado esperado es un **NÚME
 La pregunta es si **con el set de pruebas queda todo el contrato encadenado o hay nodos colgando**. Cada test declara **qué nodos cubre**; se agrega uno solo para un **nodo colgando**; **no se prueba en una prueba la base de las demás**; **dos pruebas con intent distinto que hacen lo mismo son una** (se saca la redundante, no se fusionan). La tabla completa y un ejemplo: [references/tests-detail.md](references/tests-detail.md).
 
 ### 5 · Recién ahí, el código
+
+**Hoja o raíz**: una hoja (una vista, un handler del que nadie depende) se implementa directo y, si falla, se rehace. Una raíz
+o una rama (un helper, un mixin, un contrato con varios llamadores) pide antes contrato, pruebas y la lista de quién la llama.
 
 Y con la disciplina que hace no-decorativos a los tests:
 
@@ -371,6 +383,10 @@ Antes de perseguir un caso descubierto, medir **qué cuesta que ocurra**:
 
 Perseguir el 100% en un feature es el mismo error que no probar el must.
 
+🔴 **Un borde que falta no impide partir.** Vencimientos, validaciones y estados de espera se anotan y los cierra la rebanada
+que les toca: `TODO` en el archivo, o `TDD-pendientes.md` si es de seguridad (una marca así no se publica en el código). La
+superficie de ataque (2g) se declara igual; no frena el partir.
+
 ## 🔴 Escenarios que no existen
 
 El fallo más caro es un test **de algo que no debería pasar nunca**: cuesta código, mantenimiento, y blinda una conducta equivocada. Antes de escribir un caso: **1. ¿Quién pediría esto y por qué?** (sin nombre y motivo, el caso no existe). **2. ¿Qué gana el usuario si esto ocurre?** ("nada" o "queda peor" es un desatino, no una funcionalidad). 🔴 Las dos preguntas aplican también a los huecos que UNO propone: proponer un hueco sin filtrarlo es el mismo error que escribir el test de más. El ejemplo y la auditoría que lo ilustra: [references/scenarios-that-dont-exist.md](references/scenarios-that-dont-exist.md).
@@ -445,7 +461,8 @@ Reglas de escritura que salen de ahí:
 - **Cada corrida agrega su fila en `TDD-corridas.md`** (fecha, conteo, tiempo) y, si cambió un estado, la palabra en
   el contrato. Es el respaldo de qué se probó y cuándo, sin invalidar la lectura del contrato.
 - **Los huecos se DECLARAN, no se omiten.** Una tabla de "falta cubrir" con su motivo vale más que
-  una cobertura que aparenta ser completa.
+  una cobertura que aparenta ser completa. Al partir un diseño en piezas se revisan las **junturas**: los huecos suelen
+  estar entre dos piezas que, cada una por su lado, están completas.
 - **Las decisiones de diseño que los tests blindan** van escritas: qué se decidió (una línea, en el contrato) y por qué
   (en la bitácora). Es lo que impide que un refactor futuro las deshaga sin darse cuenta.
 - Si un test cambia de significado, **cambia su nombre**. Un test cuyo título miente es peor que no

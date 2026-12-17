@@ -119,6 +119,10 @@ type → PARA y pregunta qué base del core tiene la lógica de ese type.
 
 **🔴 LA CADENA — todo lo que viene de `input`/`localInput`/`localConfig` viene de la DEFINICIÓN DEL INPUT** (la base estructural de los componentes GI). Para entender CUALQUIER atributo que leas de ahí, cruza DOS skills, NO el core: (1) **`itdfw-mongoose-types`** → cómo se DEFINE (option del type, cómo se aplica al SchemaType, `forceAttrs`); (2) **`itdfw-api-system`** → qué PUNTA lo entrega y con qué rigor (grilla `tableFields` = RESTRICTIVA/whitelist → necesita `forceAttrs`; forms `formCreate`/`formUpdate`/`formFilter` = LAXOS → entregan los attrs custom solos). `forceAttrs` SOLO si un contexto restrictivo consume el attr; "por si acaso" es flaw. Si te ves grepeando el core para saber de dónde sale un attr de `localInput` → PARA, está en types+API.
 
+**`localConfig` depende del `mode`**: en `"input"` es `localInput` (la definición del input); en cualquier otro (un GF raíz)
+es `localSpecs`, las specs del formulario. El pipeline de GI (lazy, tamaño, disabled, readonly, tag, formatters) lee
+`localConfig`; un componente hijo lee `localInput` para lo propio de su input.
+
 ## `readContext(field)`
 
 - **🔴 `readContext(field)` — LA punta FCC pa leer datos de CONTEXTO**: un dato del root
@@ -154,3 +158,16 @@ Canon: `localCurrency`, `ItdQuotes`.
 componente en JSX son slot functions y corren dentro del hijo, así que el ref queda en el `n-card`/`n-element`
 y `this.$refs.canvas` sale vacío, sin error. Se escribe `ref={el => { if (el) this.canvasEl = el; }}` (así lo
 hace `ItdTimeFrame.jsx` en NUI). Es Vue, no el FW (síntoma: gráficos que no se dibujan).
+
+## El core corre en Vue 2 y en Vue 3
+
+- Sin `$on`, `$once` ni `hook:beforeDestroy`, que Vue 3 no tiene. El pubsub interno es `this.on` / `this.off` / `this.emit`
+  (loader `$emitter`); `$emit` queda para los eventos de interfaz (`input`, `change`).
+- `$set` se conserva: Vue 2 lo necesita para una propiedad nueva.
+- Globales disponibles en un componente: `PascalCase`, `camelCase`, `resolveComp`, `resolveTag`, `isVue2` e `isVue3`.
+
+## Campos numéricos (`ItdNumber` y los que lo extienden)
+
+- `reverseVal(texto)` convierte lo mostrado en número, y un número lo devuelve tal cual: llamarlo dos veces es inocuo.
+- `numberFormatStyle()` es el punto que se sobrecarga para el formato de cada tipo.
+- `precision` son los decimales que se ven; `roundPrecision`, los que se guardan (por default, los mismos).

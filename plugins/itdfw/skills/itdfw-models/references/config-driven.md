@@ -21,7 +21,7 @@ db.setConfigDefinition("maxLoginAttempts", "Number");
 db.setConfigDefinition("supportEmail", {type: "Email", name: "Correo de soporte"});
 
 // (c) un SCHEMA completo: el value es un sub-form (Embedded) con esos campos
-const StageDef = new db.Schema({stage: {type: String}, requiresFile: {type: Boolean}}, {_id: false});
+const StageDef = new db.Schema({stage: {type: String}, requiresFile: {type: Boolean}});
 db.setConfigDefinition("OnBoarding", {
   stages: {type: [StageDef], name: "Etapas"},
   code:   {type: "Code", name: "Business Logic"}   // una config puede llevar su propia lógica

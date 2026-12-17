@@ -3,7 +3,7 @@
 ## Vertical Search (basePaths)
 
 ```
-@ (app/site) → default → plugins → itdfw (front) → core
+@ (app/site) → default → plugins (one level each; the UI front is one of them) → core
 ```
 
 Generated in `itdfw-vite-plugin/index.js` as virtual module `virtual:itdfw-custom-import.js`.

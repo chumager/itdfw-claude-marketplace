@@ -53,6 +53,8 @@ Reference only: the plugin treats a coordinate as opaque. The norm for model tex
 | validation / server error | `error` / `<type>` |
 | children of a composite input | the parent declares `childrenModel`; passing `model` to the child GI is not enough |
 
+The caller writes the coordinate in full: `t()` and `rt()` take context and subcontext ready-made and deduce nothing.
+
 The locale is part of the coordinate: it travels in the query string, one URL per language (`Vary` does not exist
 for the FW). The current locale is `store.getters["Config/getLocale"]`.
 

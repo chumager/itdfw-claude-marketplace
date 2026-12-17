@@ -28,6 +28,9 @@ index.js (run)
   └→ loadFormFactories() — GI, GF, GFMin globals
 ```
 
+The order matters: the generic forms load after `applyPack`, when their loaders are already registered. The root component
+is a thin wrapper that brings `App` in with `localImport`, so `App` also goes through the loaders.
+
 Before all of it: the `index.html` that wins the cascade (site → DEFAULT → front → core; today the core's) loads
 `/src/main.js` from its own level, so whoever ships an `index.html` ships its `src/main.js` next to it. While the
 bootstrap runs, the core's `index.html` paints a pure-CSS splash (`#app:empty`, `#app` with nothing inside, not even

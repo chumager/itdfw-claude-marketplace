@@ -82,7 +82,7 @@ export default {
   extends: GenericInput,
   data() {
     return {
-      lazy: true,            // checkbox emits 'change', not 'input'
+      lazy: false,           // the click is the commit
       type: "checkbox",
       valueProp: "checked",  // DOM: el.checked = value
       targetValue: "checked" // extract: event.target.checked

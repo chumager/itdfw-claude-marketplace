@@ -38,6 +38,9 @@ Un modelo nace de estas respuestas, no de la tabla de campos.
 | 3 | **Entre dos entidades, ¿1:N o N:M?** | si es N:M, la asociación es **una entidad propia** con los atributos de la relación, y no es dueña de ninguna de las dos: el stand es feria ↔ viña, con lo que la viña vende en esa feria |
 | 4 | **¿A qué nivel pertenece?** | al nivel que contiene todo lo que hace (la regla de `itdfw-aaa` §1, aplicada a los datos): un cliente que va a varias ferias es del sistema |
 
+**Por default, un subdocumento vive dentro de su padre.** Sale a modelo propio si cruza padres (N:M) o si algo falla de
+verdad; no por tamaño, ciclo de vida ni permisos, porque con `weakEntity` ya tiene su grilla y sus puntas.
+
 Las respuestas van escritas en el TDD, en la línea de ALCANCE de cada entidad (`tdd-narrativo` §2b).
 
 ## 1. DÓNDE — ubicación del archivo
@@ -129,6 +132,9 @@ fieldName: {            // camelCase SIEMPRE; identificadores en inglés
 (type "Phone" → componente Phone; solo se declara para override), `options` deriva de `enum`,
 `label` deriva de `name`, validación/cast vienen del type (NO los dupliques en pre-save).
 
+**Un calculado se guarda si sale solo de su propio documento**: se calcula en `pre("validate")` y no se edita a mano. Es
+virtual solo si depende de algo externo (la fecha de la consulta, una variable): un virtual no se ordena en la grilla.
+
 **En el filtro**: un campo puede cambiar solo ahí con la familia `filterXXX` (`filterType`, `filterComponent`, `filterDefault`…).
 🔴 Un `ref` se expande al FORM del modelo referenciado salvo **`onlyRef: true`**. 🔴 **La multiselección se DERIVA, no se declara.**
 Tabla y casos: [references/field-filters.md](references/field-filters.md).
@@ -140,12 +146,14 @@ Tabla y casos: [references/field-filters.md](references/field-filters.md).
 | **1. Cómo se CONSTRUYE el objeto** | ¿pasó por la fábrica del FW? | `new db.Schema({...})` | literal `{a: …, b: …}` |
 | **2. Dónde va el ARREGLO** | ¿en el type o en el campo? | `{type: [X], ...options}` | `campo: [ … ]` |
 
-- 🔴🔴 **Eje 1: TODO tipo objeto se construye con `db.Schema`**, embedded y docArray: `const Line = new db.Schema({...}, {_id: false})` y
+- 🔴🔴 **Eje 1: TODO tipo objeto se construye con `db.Schema`**, embedded y docArray: `const Line = new db.Schema({...})` y
   `{type: Line}` / `{type: [Line]}`. Un literal **REVIENTA EL BOOT COMPLETO**, no solo tu modelo. 🔴 **`eachVirtualPath is not a
   function` = alguien declaró un sub-schema con literal**: busca el más reciente, los plugins primero. Un plugin que agrega campos
   anidados necesita `db`: decláralo como función, `db => ({name, plugin(schema){…}})`.
 - 🔴🔴 **Eje 2: el ARREGLO va en el `type`**: `files: {type: ["File"], name: "Files"}` ✅; `files: [{type: "File", name: "Files"}]` ❌ (tus
   options se vuelven PATHS y pierdes label y filtro **en silencio**; con un type custom revienta el boot).
+- 🔴 **Toda fila que llega al front conserva su `_id`**: es su clave para rendir, expandir y editar, y sin ella la falla aparece
+  lejos. `{_id: false}` queda para un sub-schema que el front nunca lista ni edita.
 - Son **independientes**: `{type: [{a, b}]}` tiene el arreglo bien puesto y explota igual.
 
 Ejemplo completo y causa raíz: [references/object-types-docarray.md](references/object-types-docarray.md).
@@ -231,7 +239,8 @@ Detalle: [references/files.md](references/files.md).
 ## 5. RETORNO — qué devuelve la función
 
 Un **objeto con los schemas definidos**: `return {Vehicle}` o varios `return {Vehicle, VehicleType}`.
-La KEY es el nombre con que el modelo se registra (`db.model("Vehicle")`, MCP, puntas). El archivo
+La KEY es el nombre con que el modelo se registra (`db.model("Vehicle")`, MCP, puntas); el nombre del archivo no significa
+nada fuera de `APP/`, donde sí es parte de la ruta. El archivo
 exporta la función: `export default Schema;`.
 
 ## 6. PRUEBAS — cómo verifico que quedó bien (MCP itdfw)
@@ -247,6 +256,10 @@ exporta la función: `export default Schema;`.
 | Catálogo de types disponibles | `listTypes` |
 
 Regla: **NO declarar "listo" sin verificar vía MCP.**
+
+- La forma real de un modelo se le pregunta al MCP, no al archivo del schema: el archivo no muestra lo que agregan los
+  plugins, los virtuals ni el tenant.
+- Ante algo que no conoces, pide el objeto completo y sigue su `ref`. Se filtra con `jq` cuando ya sabes qué buscas.
 
 ### 🔴 Un modelo recién creado NO es accesible hasta ASIGNARLO A UN PERFIL
 

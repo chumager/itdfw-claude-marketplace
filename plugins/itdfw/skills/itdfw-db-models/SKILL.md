@@ -112,14 +112,10 @@ está en `status` y `compileError` ([por qué](references/why-and-cases.md)).
 FAILED pero **la versión buena sigue viva en memoria** hasta el próximo reinicio. La app no se cae por
 un error de edición.
 
-### 🔴 El acceso ANÓNIMO no se refresca en caliente
+### Qué se ve en caliente
 
-Editar el código regenera el modelo **y** sus puntas, pero un cambio de acceso **anónimo** (`isAnonymous`) no se ve
-hasta reiniciar el servicio: el documento dice `OK`, `listModels` lo muestra anónimo, y sigue pidiendo permisos (la lista
-anónima está memoizada por worker; [por qué](references/why-and-cases.md)).
-
-⟹ Cambio de campos: en caliente. Cambio de nombre: en caliente, pero es OTRO modelo (§5). Cambio de `isAnonymous`:
-reiniciar.
+Cambio de campos: en caliente. Cambio de `isAnonymous`: en caliente, porque la lista de puntas anónimas se arma en cada
+request. Cambio de nombre: en caliente, pero es OTRO modelo (§5).
 
 ## 4. Los modelos NO se borran
 
