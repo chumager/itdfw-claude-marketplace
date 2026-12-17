@@ -17,9 +17,10 @@ export default {
           validate: true,
           isAnonymous: true,
           hidden: true,
-          defaultMethods: ["GET"],
-          GET(req, res) {
-            const {password} = req.query;
+          defaultMethods: ["POST"], // the password goes in the body: in a GET it would be in the URL, and so in the access logs
+          POST(req, res) {
+            const {password} = req.body ?? {};
+            if (!password) throw new HTTPError("password required", 400);
             const result = zxcvbn(password);
             res.json({score: result.score, feedback: result.feedback});
           }
@@ -31,6 +32,8 @@ export default {
 ```
 
 URL: `/APP/checkStrength.json` (or whatever path key declared). Independent of any schema — the endpoint exists once for the type, accessible globally. Cualquier form que use type Password puede llamar `checkStrength` desde el front sin que el modelo padre lo redeclare.
+
+🔴 Una clave, un token o cualquier dato secreto viaja en el cuerpo de un POST, nunca en el query de un GET: la URL queda en los logs de acceso.
 
 Use cases:
 - **Validation utilities** intrinsic to the type (Password strength, Email DNS check, URL reachability).
@@ -113,7 +116,7 @@ When to choose this over an APP/ file: the logic is intrinsically about the Mode
 
 Custom Mongoose types declared in the `mongooseTypes/` folder of the cascade can ship their own `options.API`. The endpoint is registered at type-load time and any schema using that type gets the API gratis — no need to redeclare in each model. This is the **lowest encapsulation level**: the API lives with the data definition itself.
 
-Declarado en `mongooseTypes/<Type>.js` → `options.API` (ejemplo canónico: `Password.checkStrength`, `isAnonymous: true`, `defaultMethods: ["GET"]`). La punta se registra al cargar el type, existe **una vez** (`/APP/checkStrength.json`, sin prefijo de archivo) y todo schema que use el type la hereda gratis. Úsalo para lo intrínseco al TYPE (validar fuerza, decodificar, formatear): si 5 schemas usan el type, se declara una vez. Ejemplo completo y casos de uso: [references/levels-detail.md](levels-detail.md).
+Declarado en `mongooseTypes/<Type>.js` → `options.API` (ejemplo canónico: `Password.checkStrength`, `isAnonymous: true`, `defaultMethods: ["POST"]`). La punta se registra al cargar el type, existe **una vez** (`/APP/checkStrength.json`, sin prefijo de archivo) y todo schema que use el type la hereda gratis. Úsalo para lo intrínseco al TYPE (validar fuerza, decodificar, formatear): si 5 schemas usan el type, se declara una vez. Ejemplo completo y casos de uso: [references/levels-detail.md](levels-detail.md).
 
 ## URL → handler
 
@@ -128,7 +131,7 @@ Declarado en `mongooseTypes/<Type>.js` → `options.API` (ejemplo canónico: `Pa
 | `/APP/AAA/setVersion.json` | `API["AAA/setVersion"].GET.json` — Level 1, handler ext `json` declarado via `GET: {any: handler}` (cascade fallback) |
 | `/APP/AAA/myProfile.json` | `API["AAA/myProfile"].PUT.json` — Level 3 |
 | `/APP/AAA/recovery.json` | `API["AAA/recovery"].GET.json` — Level 3 anonymous |
-| `/APP/checkStrength.json?password=X` | `API.checkStrength.GET.json` — Level 4 (sin prefijo de archivo) |
+| `/APP/checkStrength.json` (POST, `{password}` en el cuerpo) | `API.checkStrength.POST.json` — Level 4 (sin prefijo de archivo) |
 
 **Anti-patrón frecuente**: agregar `.json` a una ext que ya tiene nombre propio (ej: `User.tableFields.json` → 404). La función `tableFields` ya ES la ext, no se sufija.
 
