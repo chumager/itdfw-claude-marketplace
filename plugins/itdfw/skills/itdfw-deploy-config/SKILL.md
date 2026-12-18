@@ -21,7 +21,7 @@ configuración; lo que diferencia a cada site sale de su propia carpeta.
 Hay dos lugares donde vive configuración, y **la pregunta que decide no es de comodidad, es de arranque**:
 
 > **¿El servicio puede partir sin este dato?**
-> **NO** → archivo de configuración (nivel 1). **SÍ** → modelo `Config` en la BD (nivel 2).
+> **NO** → archivo de configuración (nivel 1). **SÍ** → nivel 2, por ejemplo el modelo `Config` en la BD.
 
 Es un criterio, no una obligación: el archivo no es estricto (§6). Tiene llaves obligatorias y llaves que el FW lee, y
 admite cualquier otra que el site necesite, que se lee con `configGet` o `configMerge`. El nivel 2 tampoco es un único
