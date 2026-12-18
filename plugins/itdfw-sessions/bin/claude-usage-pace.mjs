@@ -14,6 +14,7 @@
 // Writes:  <state-dir>/usage-pace    the last percent told (only with --notify, and only once it was delivered)
 // Env:     CLAUDE_STATE_DIR          (default ${CLAUDE_CONFIG_DIR:-~/.claude}/state)
 //          CLAUDE_USAGE_DAY          the plan: percent of the week to spend per day (default 14)
+//          CLAUDE_USAGE_WEEKEND      the floor of every mark: what the weekend may spend, so Monday starts with the rest (default 65)
 //          CLAUDE_USAGE_CLOSE        the hour the work day ends, HH:MM (default 23:37)
 //          CLAUDE_USAGE_NOW          the instant to answer for, "YYYY-MM-DD HH:MM" (tests; default: now)
 // Exit:    0 · 1 no readings of this week, or the message was not delivered (it is retried on the next run) · 2 bad usage
@@ -62,7 +63,10 @@ function pace(now) {
   const close = new Date(now).setHours(h, m, 0, 0)
   // the day of the reset counts half a day
   const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(start).setHours(0, 0, 0, 0)) / DAY) + 0.5
-  const mark = Math.min(100, Math.round(days * Number(process.env.CLAUDE_USAGE_DAY || 14)))
+  // the weekend (reset Friday, Saturday, Sunday) has no daily marks: the only rule is to reach Monday with at least
+  // 35 % left, so its mark is the floor of every day of the week
+  const floor = Number(process.env.CLAUDE_USAGE_WEEKEND || 65)
+  const mark = Math.min(100, Math.max(floor, Math.round(days * Number(process.env.CLAUDE_USAGE_DAY || 14))))
   const g15 = gained(15), g30 = gained(30), g120 = gained(120)
   const fast = g15 >= 2 || g30 >= 3
   // when it is fast, what counts is the speed of now; otherwise two hours smooth out the whole points

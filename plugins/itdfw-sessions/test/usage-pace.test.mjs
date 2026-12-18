@@ -29,7 +29,7 @@ describe("claude-usage-pace.mjs", () => {
   it("a calm afternoon: speed over two hours, projection to the close, the day's mark", () => {
     log([["2026-12-15 16:00", 25], ["2026-12-15 17:00", 26], ["2026-12-15 18:00", 27]])
     const out = run("2026-12-15 18:00").stdout
-    assert.match(out, /^normal: semana 27 % \(marca de hoy 63 %\)/)
+    assert.match(out, /^normal: semana 27 % \(marca de hoy 65 %\)/)
     assert.match(out, /velocidad 1\.0 %\/h · \+0 en 15 min|velocidad 1\.0 %\/h · \+1 en 15 min/)
     assert.match(out, /el último 1 % tomó 60 min/)
     assert.match(out, /33 % a las 23:37/)
@@ -54,7 +54,14 @@ describe("claude-usage-pace.mjs", () => {
 
   it("readings of the previous week do not count", () => {
     log([["2026-12-11 14:55", 93], ["2026-12-11 15:05", 0], ["2026-12-11 16:00", 1]])
-    assert.match(run("2026-12-11 16:00").stdout, /semana 1 % \(marca de hoy 7 %\)/)
+    assert.match(run("2026-12-11 16:00").stdout, /semana 1 % \(marca de hoy 65 %\)/)
+  })
+
+  it("the weekend has no daily marks: every mark is at least 65 %, then the plan takes over", () => {
+    log([["2026-12-19 12:00", 40], ["2026-12-19 13:00", 41]])
+    assert.match(run("2026-12-19 13:00").stdout, /marca de hoy 65 %/)
+    log([["2026-12-17 12:00", 70], ["2026-12-17 13:00", 71]])
+    assert.match(run("2026-12-17 13:00").stdout, /marca de hoy 91 %/)
   })
 
   it("--notify tells each point once, and nothing in between", () => {
