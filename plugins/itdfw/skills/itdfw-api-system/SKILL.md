@@ -14,6 +14,7 @@ description: Use when adding a backend endpoint to ITDFW, choosing between APP/,
 | [aaa-access.md](references/aaa-access.md) | dudas de quién puede llamar una punta, level, `getRef`/`getFile`/`getLogo`, `isAnonymous`, 401/403 inesperados |
 | [error-flow.md](references/error-flow.md) | lanzas o interpretas errores, el formato de `ValidationError`, o una respuesta llega envuelta en `{execute, response}` |
 | [cache-policy.md](references/cache-policy.md) | declaras o depuras `Cache-Control` |
+| [live-channel.md](references/live-channel.md) | avisas en vivo a una persona o al site desde un plugin (`pool.live`), o depuras por qué un aviso no llegó |
 | [csrf-and-files.md](references/csrf-and-files.md) | un webhook choca con el CSRF, o una subida responde 403 |
 | [front-routes.md](references/front-routes.md) | un curl recibe HTML en vez de JSON, o declaras rutas del front desde el back |
 | [model-administration.md](references/model-administration.md) | haces administrable un modelo: filtros, POST vs PUT, "guardé y no pasó nada", espejos GET, modelo sin Mongoose, checklist |
@@ -202,6 +203,13 @@ Detalle: [model-auth-register.md](references/model-auth-register.md).
 La extensión de la URL es **literalmente el nombre de la función registrada** bajo el verbo: el handler `tableFields` se llama
 `/APP/AAA/User.tableFields` y `json`, `/APP/AAA/User.json`. 🔴 No se concatenan: `User.tableFields.json` da 404. Tabla de
 ejemplos: [levels-detail.md](references/levels-detail.md).
+
+## 🔴 Avisos en vivo: `pool.live`, nunca un SSE propio
+
+Para avisarle algo al navegador de una persona, el plugin llama `req.live.toUser(model, id, topic, data)` (o `toSite` para
+todo el site, solo pistas sin contenido). Viaja por el único canal que el core abre por sesión; el componente lo escucha con
+`globalEmitter.on("live:<topic>")`. Es una pista, no una entrega: sin historia ni reenvío, y nunca lanza. No se abre otro
+`EventSource` por pantalla ni se publica a mano en `pool.hub`. Detalle: [live-channel.md](references/live-channel.md).
 
 ## CSRF: cómo se salta y cuándo se justifica (`skipCSRF`)
 

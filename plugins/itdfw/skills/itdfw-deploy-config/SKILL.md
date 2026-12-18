@@ -231,7 +231,7 @@ pruebas; `onTest` dice que el deploy se está probando. Se puede probar con `NOD
 | las piezas de prueba | existen las puntas, modelos y types que un plugin declara solo para probar (sus bancos); sin `onTest` no se declaran y responden 404 |
 | el log de errores | un error que la prueba provoca a propósito, con su marca de caso, se registra como WARN `[expected <caso>]` y no como ERROR |
 | el front | `checkLogin` le entrega la llave `test` |
-| `guard` (pre-push) y `publish` de `itdfw-deps` | **frenan** si el `.itdfw.js` de algún site del workspace trae `test`, o si no se puede importar. Hoy solo leen el `.itdfw.js`, donde la llave ya no abre nada; el yaml del deploy no lo revisan |
+| `guard` (pre-push) y `publish` de `itdfw-deps` | **frenan** si algo versionado del workspace trae `test`: un `.itdfw.js` con la llave, o un yaml del repo con `test` encendido en la raíz. El yaml del deploy (`/etc/itdfw`) es de cada máquina: si trae `test` solo **avisan** |
 
 ### 🔴 Back office y front de cliente: dos sites, siempre
 

@@ -22,8 +22,8 @@ Las piezas que valen como red de seguridad (puntas, modelos y types de banco) **
 §«El modo test»). Existen mientras el deploy se prueba y no existen fuera de eso.
 
 🔴 **`onDev` no abre pruebas.** Dice que el site se está desarrollando (`NODE_ENV`) y es ortogonal al modo test. Lo que
-decide por otra razón (logs, avisos, una optimización) se queda en `onDev`. Hay piezas de prueba antiguas que todavía
-cuelgan de `onDev`; las nuevas van con `onTest`.
+decide por otra razón (logs, avisos, una optimización) se queda en `onDev`. Desde back ≥ 7.13.0 las piezas de prueba del
+core y de los plugins cuelgan de `onTest`: un deploy con solo `NODE_ENV=development` ya no las sirve.
 
 ```js
 import {whenTest} from "@chumager/itdfw-plugin-test-suite/gate";
@@ -148,9 +148,9 @@ Cómo se escriben, para que el gallinero se ordene solo:
   ciclo cerrado: el back anota cada usuario, perfil y documento que crea en un archivo de su marca, `clean()` borra
   exactamente eso y después el archivo, y la próxima corrida de una marca que cayó borra primero lo que dejó. Nada se
   borra por fecha ni por un id que mande el cliente. Un perfil solo recibe funciones que quien llama ya tiene.
-- **Fixtures del core**: puntas `onDev` (la API `test`: `test/exec`, `test/anonFn*`,
+- **Fixtures del core**: puntas `onTest` (la API `test`: `test/exec`, `test/anonFn*`,
   `test/readonlyUser`). Nacen perfiladas: el test las asigna al admin del runner con `MCP/assignFunction` antes de
-  usarlas. Sin modo desarrollo responden 404 y el caso se salta con `ctx.skip`, no falla.
+  usarlas. Sin modo test responden 404 y el caso se salta con `ctx.skip`, no falla.
 - 🔴 **Un modelo o punta de prueba de un plugin tiene DOS cosas, ORTOGONALES**:
   1. **Su existencia** la decide `onTest`, y **la decide el propio archivo** (ver "El archivo se hace cargo"
      abajo): quien lo enchufa (`index.js` del plugin, la carpeta del site) no condiciona nada. En prod no

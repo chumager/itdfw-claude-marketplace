@@ -117,6 +117,18 @@ function mySetting() {
   existan el login y las rutas del perfil.
 - No cubre lo que cuelga antes del bundle: `/env.js` y el script de entrada.
 
+### 🔴 El orden del código no es razón para esperar; una dependencia real sí
+
+En una red lenta, cada paso que espera al anterior es un viaje más. El core pide junto lo que no depende entre sí (Vue, el
+store, el router, los plugins del store mientras llegan sus módulos), y lo mismo vale para un bloque propio.
+
+- **Lo que la página de entrada va a necesitar se pide al arrancar, sin esperar a la vista.** El bloque resuelve la URL de
+  entrada con `this.router.resolve(location.pathname + location.search)` (no navega), y si es la página que lo necesita
+  despacha la acción del store que lo pide, sin `await`. La vista pinta del store y no pide nada. La primera navegación usa
+  esa lectura si cae en lo mismo; si no, pide como siempre. La adivinanza va en `try/catch`: si falla, la navegación pide y
+  el arranque sigue. Puede errar (una ruta que el perfil aún no agregó): el costo es un pedido de más.
+- `loadStorePlugins(modules)` acepta la promesa de los módulos: los archivos de los plugins se piden mientras llegan.
+
 ## Common Mistakes
 
 | WRONG | RIGHT | Why |

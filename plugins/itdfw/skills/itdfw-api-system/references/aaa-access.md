@@ -21,7 +21,7 @@ curso conserva su `params.func`, `method` y `requestedMethod`. `func` es obligat
 ya pasó su gate, preguntar por sí misma no significa nada); sin `verb` vale el de la petición.
 Sirve desde cualquier código que tenga un `req` (punta, ref, hook con `setReq`): mostrar u ocultar una acción,
 decidir qué ofrecer. Los comparadores de `Profile` leen `req.requestedFunc ?? req.params.func` y
-`req.requestedMethod ?? req.method`. Ejecutor: la prueba de back `hasAccess` (punta onDev `test/hasAccess`).
+`req.requestedMethod ?? req.method`. Ejecutor: la prueba de back `hasAccess` (punta `test/hasAccess`, solo con `onTest`).
 
 `isAnonymous: "auth"`: cualquier usuario **autenticado** pasa sin asignación; un anónimo no (`Profile.getAnonymousFunctions` la cuenta solo si `req.isAuth`, y sin modelo `Profile` queda cerrada). Úsalo en puntas tipo `myProfile`; la punta puede además leer `req.session`/`req.auth`.
 

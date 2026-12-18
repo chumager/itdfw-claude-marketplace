@@ -24,6 +24,7 @@ description: Use when developing inside an ITDFW frontend — creating/modifying
 | [front-pure-receiver.md](references/front-pure-receiver.md) | El shape es del back | Vas a cambiar `component`/`filter` en el front |
 | [gf-direct-extension.md](references/gf-direct-extension.md) | Nivel 5: extender GF, `innerForm` | El valor es un objeto |
 | [http-error-traps.md](references/http-error-traps.md) | Traps de status del `$http`, `noError`, body del 400 | Depuras un error HTTP |
+| [live-channel.md](references/live-channel.md) | Escuchar avisos en vivo del back (`live:<topic>`, `live-channel:ready`) | Un componente reacciona a algo que pasó en el back |
 | [inventory.md](references/inventory.md) | 🔴 El MCP `inventory` | Antes de tocar un componente |
 | [itd-file.md](references/itd-file.md) | `ItdFile`: modos, preview | Antes de construir preview o descarga |
 | [itd-prefix-resolve-tag.md](references/itd-prefix-resolve-tag.md) | Prefijo `Itd`, `resolveTags`/`resolveComp` | Nombras un componente o resuelves tags |

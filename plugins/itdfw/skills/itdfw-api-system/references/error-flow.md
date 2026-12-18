@@ -60,5 +60,5 @@ sender → `next(err)`. Consecuencia: probar una punta con un cliente sin User-A
 | **5XX** | error interno, algo se coló sin control | `Log.error("UNCONTROLLED", url, err)` **una vez**, en el terminal → correo al admin → subsanar |
 
 Nadie más loguea errores: ni `execEndpoint` (hasta 7.3.8 duplicaba con "UNCONTROLLED ERROR"), ni el JWT (un 401
-no es error del sistema). Ejecutor permanente: punta onDev `test/errorTerminal` (`?status=418|500`, `&viaJson=1`)
+no es error del sistema). Ejecutor permanente: punta `test/errorTerminal` (solo con `onTest`) (`?status=418|500`, `&viaJson=1`)
 en `SITE/APP/test.js`. Detalle: la doc de arquitectura «error-terminal».
