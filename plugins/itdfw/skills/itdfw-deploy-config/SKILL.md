@@ -23,9 +23,16 @@ Hay dos lugares donde vive configuración, y **la pregunta que decide no es de c
 > **¿El servicio puede partir sin este dato?**
 > **NO** → archivo de configuración (nivel 1). **SÍ** → modelo `Config` en la BD (nivel 2).
 
-Ese criterio vale **cuando el site tiene el modelo `Config`** (el plugin `config`). Un site sin él pone en el archivo también
-lo que sería de nivel 2, y lo lee con `configGet` o `configMerge`: el archivo no es estricto (§6), tiene llaves obligatorias
-y llaves que el FW lee, y admite cualquier otra que el site necesite.
+Es un criterio, no una obligación: el archivo no es estricto (§6). Tiene llaves obligatorias y llaves que el FW lee, y
+admite cualquier otra que el site necesite, que se lee con `configGet` o `configMerge`. El nivel 2 tampoco es un único
+modelo: la punta `getConfig` entrega al front `Locale`, `forceLocale` y `TZ` del archivo, más lo que aporte cada función
+registrada en `pool.configInjection`. El modelo `Config` es un aporte más; cualquier plugin o site puede sumar el suyo, y
+si uno falla se registra en el log y la punta responde igual, sin ese dato.
+
+```js
+// en el plugin del site: el front recibe {soporte: "..."} junto al resto de getConfig
+pool.configInjection.push(req => ({soporte: configGet("soporte")}));
+```
 
 | | Nivel 1 — archivo | Nivel 2 — modelo `Config` en BD |
 |---|---|---|
