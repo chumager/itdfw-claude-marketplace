@@ -114,7 +114,7 @@ consumidor le llega el merge ya hecho, sin saber de qué carpeta vino. Por eso l
 
 | Va en el `.itdfw.js` (viaja con el site, igual en dev, QA y prod) | Va en `/etc/itdfw/<deploy>.yaml` (cambia por máquina) |
 |---|---|
-| `plugins`, `withDefault`, `fastResponse`, `middlewares` (back ≥ 7.13.0: `(req,res,next)` o `{name, handler, pos}`, ordenados con `pos` como los autenticadores, montados después de `/APP/` y antes del fallback de la SPA; un plugin los EXPORTA y el dev los enchufa acá, nunca el plugin), `genericPlaceholder`, `mongoosePlugins`, `redirect` | `Hosts`, `devHost`, `devPort`, `Port`, `Protocol`, `fakeHTTPS`, `mongoURL`, `Procs`, credenciales |
+| `plugins`, `withDefault`, `fastResponse`, `middlewares` (back ≥ 7.13.0: `(req,res,next)` o `{name, handler, pos}`, ordenados con `pos` como los autenticadores, montados después de `/APP/` y antes del fallback de la SPA; un plugin los EXPORTA y el dev los enchufa acá, nunca el plugin), `genericPlaceholder`, `mongoosePlugins` | `Hosts`, `redirect`, `devHost`, `devPort`, `Port`, `Protocol`, `fakeHTTPS`, `mongoURL`, `Procs`, credenciales |
 
 La prueba: *si hago `git pull` del site en otra máquina, ¿tengo que tocar esta llave?* Si la respuesta es sí, la
 llave es del ambiente y va en `/etc`. Un `devHost` en el `.itdfw.js` obliga a editar el site en cada máquina, y
@@ -123,6 +123,23 @@ puede escribir ahí, pero está mal.
 
 🔴 **Un secreto que es la IDENTIDAD del site** (el par VAPID, la llave de firma de sus tokens) es igual en toda máquina. Dónde va lo decide
 **cada deployer**: en el `.itdfw.js` lo ve quien tenga el git; en `/etc` hay que copiarlo a cada máquina. El plugin lo lee con `configGet`.
+
+### 🔴 `redirect`: «tráemelos para acá», no «ándate para allá»
+
+La declara el site **de destino**, con los hosts viejos o alternativos (uno o una lista) que deben terminar en él. El
+proceso principal responde `302` hacia el nombre de ese site (el de su carpeta), con el mismo protocolo, ruta y query,
+antes del proxy y sin levantar otro site. Va en el bloque del site en `/etc`: qué dominios apuntan a esta máquina es del
+ambiente.
+
+```yaml
+sites:
+  example.org:
+    redirect: [www.example.org, example-viejo.com]   # quien llegue por esos dos, termina en example.org
+```
+
+El orden: `/alive`; después los hosts que un site atiende (su carpeta, `Hosts`, `devHost`), que **siempre ganan**; después
+la tabla de `redirect`; y si nada calza, 404. Si dos sites piden el mismo host gana el primero, con un aviso en el log.
+🔴 No la pongas en el `.itdfw.js` de `DEFAULT`: ese archivo es de todos los sites, y todos pedirían los mismos hosts.
 
 ### Dos perillas de corte
 
