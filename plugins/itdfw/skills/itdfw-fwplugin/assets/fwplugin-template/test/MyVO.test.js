@@ -1,5 +1,5 @@
 // TDD del VO — green + red. Puro node, sin levantar el FW (skill itdfw-completeness → test-discipline.md).
-// El e2e completo (modelo multinested onDev + Playwright, back+front) vive también acá, en el plugin.
+// El e2e completo (modelo multinested onTest + Playwright, back+front) vive también acá, en el plugin.
 import assert from "node:assert/strict";
 import MyVO from "../lib/MyVO.js";
 

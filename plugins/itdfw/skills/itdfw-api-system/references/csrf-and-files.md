@@ -15,8 +15,11 @@ predicado**, lo más acotado posible — nunca por verbo ni por prefijo ancho:
 ```js
 /*global skipCSRF*/
 skipCSRF.push(req => !!req.headers["x-telegram-bot-api-secret-token"]);   // plugin telegram: por header propio
-skipCSRF.push(req => req.path.includes("/MCP/"));                          // plugin mcp: por path, y va con JWT igual
+skipCSRF.push(req => /^\/APP\/MCP\/\w+\.\w+$/.test(req.path) && !!req.headers.authorization);  // plugin mcp: la ruta ENTERA y con token
 ```
+🔴 **Por ruta, la ruta entera**: el router acepta `/APP/<punta>.<ext>/<id>`, así que un `includes("/MCP/")` dejaba pasar
+`/APP/AAA/User.json/MCP/x` sin CSRF en cualquier punta. Un predicado por ruta la compara completa, con `^…$`.
+
 El error CSRF en el log de un flujo normal **no es falla**: es el trapping de flujos de la replicación
 (diseño). Solo se investiga si la punta es la que se está llamando a mano.
 

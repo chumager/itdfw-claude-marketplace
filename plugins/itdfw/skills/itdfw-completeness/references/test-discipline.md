@@ -1,4 +1,4 @@
-# Test discipline — green/red, onDev, e2e, validación externa
+# Test discipline — green/red, onTest, e2e, validación externa
 
 > 🔴 **Quién escribe qué:** el e2e es de QA; quien implementa entrega headless y el scope del
 > e2e en prosa (SKILL.md, § "Quién prueba qué"). Donde esta referencia dice "el e2e del plugin" o "el spec del
@@ -14,19 +14,24 @@ Un test que solo prueba el camino feliz miente por omisión. El patrón del FW:
 Molde vivo: `itdfw-mongoose-types/templates/*.test.js` (Complex/Percentage/Money/Place — green+red ejecutables).
 Para lógica pura (un VO, un helper) → test `node` directo con `node:assert`, aislado, sin levantar el FW.
 
-## 🔴 Tests que NO se borran — gateados por `onDev`
+## 🔴 Piezas de prueba que NO se borran — detrás de `onTest`
 
 La regla vieja "instrumentá con logs/tests y limpiá al final" tiene una versión mejor: **no borres, gateá**.
-Los tests/checks que valen como red de seguridad **viven en el código**, condicionados a `onDev` (global del
-FW) → corren en desarrollo, son no-op en producción. Cero costo en prod, cero pérdida de la red al terminar.
+Las piezas que valen como red de seguridad (puntas, modelos y types de banco) **viven en el código**, condicionadas a
+`onTest`: el global del core que sale de la llave `test` en la raíz del archivo del deploy (`itdfw-deploy-config`,
+§«El modo test»). Existen mientras el deploy se prueba y no existen fuera de eso.
+
+🔴 **`onDev` no abre pruebas.** Dice que el site se está desarrollando (`NODE_ENV`) y es ortogonal al modo test. Lo que
+decide por otra razón (logs, avisos, una optimización) se queda en `onDev`. Hay piezas de prueba antiguas que todavía
+cuelgan de `onDev`; las nuevas van con `onTest`.
 
 ```js
-/* global onDev */
-if (onDev) { /* test/assert/instrumentación que sobrevive sin ensuciar prod */ }
+import {whenTest} from "@chumager/itdfw-plugin-test-suite/gate";
+export default {API: {...whenTest(() => ({"miPlugin/banco": banco}))}};   // sin modo test: {}
 ```
 
-Aplica al patrón TDD e2e de un FWPlugin (correr su suite en modo `onDev`). Lo efímero de verdad (un log de
-debug ruidoso para cazar UN bug) sí se quita; lo que protege un invariante se queda gateado.
+`whenTest` lanza si el core no fija `onTest`: un banco que desaparece en silencio es la falla que evita. Lo efímero de
+verdad (un log de debug ruidoso para cazar UN bug) sí se quita; lo que protege un invariante se queda gateado.
 
 ## 🔴 Los DATOS de la prueba sí se borran; lo construido queda a la vista
 
@@ -41,7 +46,7 @@ El código de la prueba queda (arriba); lo que la prueba **siembra** no. Son dos
 Cómo se borra lo decide el **MODELO**, no la prueba: es un guard de arquitectura y nadie lo pide desde afuera.
 
 - Un modelo real queda con su soft delete (`deleteMode` por omisión).
-- Un **modelo que existe solo para probar** (onDev) declara **`deleteMode: "hard"`**: lo que la prueba borra
+- Un **modelo que existe solo para probar** (con `onTest`) declara **`deleteMode: "hard"`**: lo que la prueba borra
   desaparece, sin filas `active: false` acumulándose.
 - Una **colección que existe solo para la prueba** se elimina entera (`drop`) al terminar: no quedan colecciones
   vacías o llenas de borrados.
@@ -106,16 +111,17 @@ transversal DEBE cubrir las dos patas:
 - **front**: el componente (`Itd<VO>`) usando **esa misma clase** — parse/format/serialize, reaccionando al
   estado del root (`rootBus._dep`). Playwright sobre el test-form, o al menos la clase ejercida en el front-runtime.
 
-🔴 **Y el test VIVE EN EL PLUGIN** (FWP), gateado por `onDev` — NO suelto en `tests/`. El FWP trae su propio
+🔴 **Y el test VIVE EN EL PLUGIN** (FWP), con sus piezas detrás de `onTest`. El FWP trae su propio
 TDD y su suite, junto al código que prueban. Vivir en el plugin no es viajar en el paquete: los e2e quedan en el
 repo ([package-delivery.md](package-delivery.md)). Un test del VO en
-`tests/mongoose/` es válido para iterar el DISEÑO, pero el done del FWP exige la suite e2e (back+front)
+`test/mongoose/` del módulo de testing es válido para iterar el DISEÑO, pero el done del FWP exige la suite e2e (back+front)
 contenida en el plugin.
 
-## 🔴 Y el test del CORE vive en `tests/back/` — nunca en un plugin
+## 🔴 Y el test del CORE vive en el módulo de testing — nunca en un plugin de producto
 
 La regla inversa de la anterior. Lo que prueba el **framework** (AAA, `changeMethod`, `Profile.canSee`, parsers,
-multer, timezone, wellKnown…) va en **`tests/back/`** del monorepo, porque es lo que corre en el release del back.
+multer, timezone, wellKnown…) va en **`test/back/` del módulo de testing** (`@chumager/itdfw-plugin-test-suite`), que
+corre en el release del back.
 Un test del core escrito dentro de un plugin **no corre cuando se publica el back**: es un test que existe y no
 protege nada: un plugin que prueba cosas del core (p. ej. el espejo `checkUpdate` probado desde un plugin de producto)
 es un sinsentido.
@@ -124,22 +130,29 @@ Cómo se escriben, para que el gallinero se ordene solo:
 
 - **`node:test`** (Node ≥ 22 basta: `describe/it`, `before/after`, `skip`, `mock`, reporters `spec|tap|junit|dot`).
   Nada de scripts que impriman `OK/FALLA`: se afirma con `node:assert/strict`.
-- **El runner de `tests/back/`**: `node index.js -H <URL COMPLETA> -U <user> -T <token> [-P <password>]
-  [--reporter junit] [patrón…]`. Deja `ITDFW_HOST/USER/TOKEN/PASSWORD` en el entorno y corre los `*.test.js`.
+- **El runner de `test/back/`**: `node index.js -H <URL COMPLETA> -U <user> -T <token> [-P <password>]
+  [-M <mongoURL>] [--reporter junit] [patrón…]`. Deja `ITDFW_HOST/USER/TOKEN/PASSWORD` en el entorno y corre los `*.test.js`.
   🔴 `-H` es la **URL completa** (`https://<host>:<puerto>`): el test no decide ni deduce nada de
   red, así se prueba igual un sitio local, uno por nginx o uno remoto.
-- **El helper `site` de `tests/back/`** entrega `admin()`, `as(user, token)`, `url(path)`, `request()`, `json()`. El
+- 🔴 **Todo se importa del paquete por su nombre**, nunca por ruta relativa a una carpeta del monorepo:
+  `@chumager/itdfw-plugin-test-suite/back` (helpers de `node:test`: `admin()`, `as(user, token)`, `url(path)`, `request()`,
+  `json()`, `session()`), `/env` (credenciales), `/fixture`, `/e2e/<nombre>`, `/playwright` (`baseConfig`) y `/gate`
+  (`whenTest`, solo desde código que corre en el back). El
   **transporte** (headless client, `fetch`, curl, Playwright) lo elige cada test; el runner no sabe de eso.
 - 🔴 **Browser = spec programático de `@playwright/test`** (`npx playwright test <ruta> --reporter=line`), que vive
   con la unidad (`plugins/<x>/test/e2e/`, `fronts/*/test/`, fuera del tarball). **Nunca un MCP de
   browser** (`plugin_playwright`, `playwright-headless`): cada llamada trae la página entera al contexto y no deja
   nada reutilizable. Patrón: un spec de NUI que afirma la consola (el de `menu`). La consola del browser se afirma dentro
   del spec (`page.on("console")`).
+- 🔴 **Usuarios perfilados y documentos sembrados: `fixture({client, mark})`** de `/fixture`, con `after(fx.clean)`. Es de
+  ciclo cerrado: el back anota cada usuario, perfil y documento que crea en un archivo de su marca, `clean()` borra
+  exactamente eso y después el archivo, y la próxima corrida de una marca que cayó borra primero lo que dejó. Nada se
+  borra por fecha ni por un id que mande el cliente. Un perfil solo recibe funciones que quien llama ya tiene.
 - **Fixtures del core**: puntas `onDev` (la API `test`: `test/exec`, `test/anonFn*`,
   `test/readonlyUser`). Nacen perfiladas: el test las asigna al admin del runner con `MCP/assignFunction` antes de
   usarlas. Sin modo desarrollo responden 404 y el caso se salta con `ctx.skip`, no falla.
 - 🔴 **Un modelo o punta de prueba de un plugin tiene DOS cosas, ORTOGONALES**:
-  1. **Su existencia** la decide `onDev`, y **la decide el propio archivo** (ver "El archivo se hace cargo"
+  1. **Su existencia** la decide `onTest`, y **la decide el propio archivo** (ver "El archivo se hace cargo"
      abajo): quien lo enchufa (`index.js` del plugin, la carpeta del site) no condiciona nada. En prod no
      existe, no hay que limpiarlo.
   2. **Su acceso** lo decide la prueba: si la prueba es anónima, `isAnonymous: true` (fuera de dev el archivo ya escapó); si necesita un usuario,
@@ -165,22 +178,21 @@ escape es rápido y va donde el archivo entrega su valor:
 
 | El archivo exporta… | Dónde va el escape | Forma |
 |---|---|---|
-| una **función** (schema: el motor hace `func.call(this)`) | primera línea de la función, **antes del `this.init`** | `if (!onDev) return {};` |
-| un **objeto** (API por archivo, types `{types, postLoad}`, plugins) | en la raíz del módulo | `export default onDev ? {...} : {};` |
+| una **función** (schema: el motor hace `func.call(this)`) | primera línea de la función, **antes del `this.init`** | `if (!onTest) return {};` |
+| un **objeto** (API por archivo, types `{types, postLoad}`, plugins) | en la raíz del módulo | `export default whenTest({...});` |
 
-- El schema **no** se apaga con `noModel: !onDev` / `noAPI: !onDev`: eso crea el schema igual y deja el warn
+- El schema **no** se apaga con `noModel: !onTest` / `noAPI: !onTest`: eso crea el schema igual y deja el warn
   "schema creado sin generar modelo" en cada arranque de prod. Sin `init` no hay schema, ni modelo, ni warn.
 - Un objeto no se puede escapar desde adentro: por eso el schema es función (necesita su `init` declarativo al
   inicio) y el resto escapa en la raíz.
 - Ganancia: el `index.js` de un plugin solo ensambla; nadie fuera del archivo sabe cuál es de prueba.
-- `onDev` es global (`lib/myutils.js`) y existe cuando el back carga schemas, puntas y types. Un archivo que se
-  evalúe antes (el `index.js` de un plugin, importado desde `.itdfw.js`) lo calcula local:
-  `process.env.NODE_ENV !== "production"`.
+- `onTest` lo fija el cargador de config antes de importar cualquier `.itdfw.js`: existe también mientras se evalúa
+  el `index.js` de un plugin, sin calcularlo a mano.
 
 ```js
-/* global onDev */
+/* global onTest */
 function Schema() {
-  if (!onDev) return {}; // first line: no init, no schema, no warning in production
+  if (!onTest) return {}; // first line: no init, no schema, no warning in production
   const {db} = this;
   this.init("MyTypeTest");
   …
@@ -192,7 +204,7 @@ Casos vivos: `anonGate.test.js` (las tres formas de `isAnonymous`), `permissionM
 GET recibe 403 de `checkUpdate/checkCreate/checkDelete/formUpdate/formData`; un test del espejo hecho solo con
 perfiles completos no detecta el hueco).
 
-## 🔴 La prueba REAL de un type: modelo MULTINESTED anónimo + onDev
+## 🔴 La prueba REAL de un type: modelo MULTINESTED anónimo + onTest
 
 Para probar que un type (VO o no) aguanta DE VERDAD —en **form Y grilla**— se usa un MODELO de prueba que
 ponga el type en los **4 niveles de anidación**:
@@ -206,9 +218,9 @@ contextos reales. El front renderiza distinto cada nivel (form vs grilla, root v
 ejercita el pipeline de forma diferente (`toInput`, cast, `ownerDocument()` que sube al root, propagación
 de eventos a profundidad). Probar solo el root es probar el caso fácil y declarar Done sobre la mitad.
 
-🔴 **El modelo es ANÓNIMO (`isAnonymous: true`) y su creación DEPENDE de `onDev`** → en producción NO
-existe (se autodestruye, no hay que limpiarlo):
-el escape vive en el propio schema (`if (!onDev) return {};` antes del `init`, ver "El archivo se hace cargo"),
+🔴 **El modelo es ANÓNIMO (`isAnonymous: true`) y su creación DEPENDE de `onTest`** → fuera del modo test NO
+existe (no hay que limpiarlo):
+el escape vive en el propio schema (`if (!onTest) return {};` antes del `init`, ver "El archivo se hace cargo"),
 y el `index.js` lo enchufa sin condición.
 Así el done de un type/VO se mide contra la REALIDAD (4 niveles × form/grilla × back/front), y la prueba
 desaparece sola al pasar a prod. Para un VO N2 (depende de un valor del root, ej. Currency) este modelo es
@@ -231,7 +243,7 @@ repiten (ver "Verificación LARGA" abajo y [e2e.md](e2e.md)).
 ## 🔴 INFRA de prueba ≠ SCRIPT e2e (no confundir)
 
 Son dos artefactos distintos:
-- **INFRA** = el modelo multinested anónimo onDev (arriba) → *qué* se prueba CONTRA. Declarativo.
+- **INFRA** = el modelo multinested anónimo con `onTest` (arriba) → *qué* se prueba CONTRA. Declarativo.
 - **SCRIPT e2e** = *cómo* se prueba, automatizado con **Playwright** → un e2e real **NO cuenta con la
   participación del humano**: el agente lo corre solo. Si el test necesita que alguien clickee, no es e2e.
 
@@ -270,7 +282,7 @@ getter **clona** (p. ej. `validateSelfValue`) lee TODAS las llaves, así que dep
 llave, y una tecla en un campo hace reaccionar a decenas de componentes.
 
 **La automatización** (barata, con lo que ya existe): el modelo
-multinested anónimo `onDev` ya da el form grande; los logs ya dicen QUIÉN reaccionó. Un spec Playwright
+multinested anónimo con `onTest` ya da el form grande; los logs ya dicen QUIÉN reaccionó. Un spec Playwright
 que tipea UNA tecla en un campo y **cuenta los componentes que reaccionaron** convierte la hora en
 segundos, y de paso cubre el crecimiento (agregar campos no puede volver a degradar el tipeo en silencio).
 

@@ -11,7 +11,7 @@
 | Sesión / auth | `session` `Expire` `masterPassword` `authorizationZones` |
 | Correo | `emailTransport` `masterEmail` `recoveryEmail` `errorRecipients` `recaptcha` |
 | Licencia | `instanceId` `machineLockedMessage` |
-| Operación | `logLevel` `logs` `Locale` `withDefault` `plugins` `test` (ver §«El modo test») |
+| Operación | `logLevel` `logs` `Locale` `withDefault` `plugins` `test` (raíz del archivo del deploy, nunca del site: fija el global `onTest`; ver §«El modo test») |
 | Build del front | `head` `manifest` (las lee el build, no el server: un cambio pide compilar de nuevo) |
 | Formularios | `genericPlaceholder` (back ≥ 7.4.0) — objeto por **type** (`{generic: "Ingrese un valor", Email: "correo@dominio.cl"}`), leído con `configMerge` (el site pisa por llave); `toInput` lo pone en todo input que no declare `placeholder` ni lo traiga su type, y sin la llave usa `"Enter data"`. Fijo por site → `.itdfw.js`; por deploy → el yaml. El front lo traduce como cualquier texto |
 

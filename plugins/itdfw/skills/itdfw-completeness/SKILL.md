@@ -13,7 +13,7 @@ description: Use BEFORE declaring any ITDFW task done — the "definition of don
 | [logging.md](references/logging.md) | Logging con niveles: front `$log`/`$logDebug` (this.log Proxy condicional) y back `Log.XXX` + `logLevel` en YAML | Instrumentar logs al desarrollar o cerrar: apagar por config en vez de borrar |
 | [memleak-testing.md](references/memleak-testing.md) | Test de memleak con `WeakRef` + gc + canario, esqueleto canónico y el error clásico | Tocaste algo con retención (EE/hooks/globals/cache/closures) |
 | [package-delivery.md](references/package-delivery.md) | Lo que viaja con el paquete: JSDoc, CHANGELOG, `files`, pruebas sin secretos | Vas a hacer commit de algo en un publicable |
-| [test-discipline.md](references/test-discipline.md) | Disciplina de tests: green+red, gateo `onDev` (no se borran), prueba de back real de un type, datos que se borran, validación externa | Declaras tests de back o de un type |
+| [test-discipline.md](references/test-discipline.md) | Disciplina de tests: green+red, gateo `onTest` (no se borran), prueba de back real de un type, datos que se borran, validación externa | Declaras tests de back o de un type |
 
 El "definition of done" transversal del FW. **No es un gate de entrada** (que se saltea), es el **cierre**:
 llegás acá cuando *creés* que terminaste, y te muestra lo que NO probaste. Todos los skills `itdfw-*` apuntan acá.
@@ -129,8 +129,8 @@ o una función sin implementar.
       cache, singletons, `pool`, closures que capturan el doc) → `WeakRef`+`gc()`+**canario**. → [memleak-testing.md](references/memleak-testing.md)
 - [ ] **Completitud** — el critic: *"¿qué MÁS toqué (herencia, consumers, side-effects) que quedó sin probar?"*
       Ampliá el scope antes de cerrar.
-- [ ] **Tests gateados `onDev`, NO borrados** — viven en el código como red de seguridad. → [test-discipline.md](references/test-discipline.md)
-- [ ] **Modo test fuera de lo que se publica** — si probaste con la llave `test` de la config del site (`itdfw-deploy-config`, § «El modo test»), se saca antes de publicar: en producción es un ERROR en el log y `guard`/`publish` la frenan.
+- [ ] **Piezas de prueba detrás de `onTest`, NO borradas** — viven en el código como red de seguridad. → [test-discipline.md](references/test-discipline.md)
+- [ ] **Modo test fuera de lo que se publica** — si probaste con la llave `test` en la raíz del archivo del deploy (`itdfw-deploy-config`, § «El modo test»), se saca antes de publicar: en producción es un ERROR en el log y `guard`/`publish` la frenan.
 - [ ] **Los datos de la prueba se borran, la vitrina queda** — el modo de borrado lo decide el modelo (un modelo
       solo de prueba declara `deleteMode: "hard"`; una colección solo de prueba se elimina entera), y el reporte trae
       la URL de la vitrina y qué mirar. → [test-discipline.md](references/test-discipline.md)

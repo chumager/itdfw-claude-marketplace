@@ -210,6 +210,9 @@ multitenant, cast de types y validación, **y no avisan**.
   efecto externo (evento, correo, API).
 - 🔴 **Los `$locals` del cliente son entrada no confiable**: ninguna decisión de seguridad se toma por ellos. Una marca interna va por un
   `Symbol` del módulo.
+- 🔴 **`setLocal`/`setLocals`/`setLocalsFromObj` se saltan cuatro palabras reservadas**: `req`, `callerRefs`, `isNew` y `__toUpdate`. Las
+  omiten con un warn y sin error, y asignan el resto de la llamada. `req` se pone con `setReq`; las otras tres las escribe a mano el código
+  del back que las usa (`doc.$locals.__toUpdate = true`). La lista es interna del back: no se exporta, no se configura ni se amplía.
 
 Detalle, código y mediciones: [references/save-flow.md](references/save-flow.md).
 

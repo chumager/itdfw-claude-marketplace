@@ -269,10 +269,10 @@ plugin del proceso (el pool y `shareData`→req: `itdfw-models` → `schema-engi
 Key = ruta bajo `/APP/` (sin prefijo `APP/`): `API: { rpc: { POST(req,res){...}, isAnonymous, hidden,
 defaultMethods:["POST"] } }` → `/APP/rpc.json`. El motor hace `Object.assign(pool.API, value)` (misma
 referencia, no la pisa). Dos gotchas:
-- **CSRF en POST**: `skipCSRF.push(req => req.path.includes("/rpc."))` (`/*global skipCSRF*/`).
-- **Dev-only**: el archivo se hace cargo de su existencia, no el `index.js`. Una punta por archivo escapa en la
-  raíz (`export default onDev ? {...} : {}`); un schema, en la primera línea de su función
-  (`if (!onDev) return {};` antes del `init`). Deshabilitado = `{}`, nunca `null`. Detalle:
+- **CSRF en POST**: `skipCSRF.push(req => req.path === "/APP/rpc.json")` (`/*global skipCSRF*/`): la ruta entera, nunca `includes` (el router acepta `/APP/<punta>.<ext>/<id>` y un pedazo calza en cualquier punta).
+- **Solo para probar**: el archivo se hace cargo de su existencia, no el `index.js`, con `onTest` (el modo test del
+  deploy; `onDev` no abre pruebas). Una punta por archivo escapa en la raíz (`export default whenTest({...})`, de
+  `@chumager/itdfw-plugin-test-suite/gate`); un schema, en la primera línea de su función (`if (!onTest) return {};` antes del `init`). Deshabilitado = `{}`, nunca `null`. Detalle:
   `itdfw-completeness` → `references/test-discipline.md` §"El archivo se hace cargo".
 
 Propiedades del endpoint (`isAnonymous`, `hidden`, `defaultMethods`, `noProfile`…) → **`itdfw-api-system`**.

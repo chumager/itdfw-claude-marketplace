@@ -217,16 +217,21 @@ El inventario por área (servidor/HTTP, base de datos, sesión/auth, correo, lic
 
 ### 🔴 El modo test: la llave `test`, y por qué no sale a producción
 
-`test` es una llave del site: va en la **raíz** de su `.itdfw.js` o en el yaml (`sites.<host>.test`), con la
-precedencia de siempre (el `.itdfw.js` del site gana). El back la lee con `configGet("test")`.
+`test` va en la **raíz** del archivo del deploy (`/etc/itdfw/<deploy>.yaml`), nunca en un site: un deploy está en modo test
+o no lo está. El cargador de config la fija como el global de solo lectura `onTest`, antes de importar cualquier
+`.itdfw.js`, así que un plugin la puede leer mientras se evalúa. Un `test: true` en el `.itdfw.js` de un site o en
+`sites.<host>` no abre nada (back ≥ 7.13.0; antes era llave del site).
 
-| Dónde | Qué pasa con `test` encendida |
+🔴 **`onTest` y `onDev` son ortogonales.** `onDev` dice que el site se está desarrollando (`NODE_ENV`) y no abre nada de
+pruebas; `onTest` dice que el deploy se está probando. Se puede probar con `NODE_ENV=production` y desarrollar sin modo test.
+
+| Dónde | Qué pasa con `onTest` encendido |
 |---|---|
-| el back, al arrancar | el **primer worker** del site registra un **WARN** `TEST` en desarrollo y un **ERROR** `TEST` en producción (`onDev` falso). En producción solo las pruebas finales previas a un release corren así: la llave se saca antes de publicar |
-| `guard` (pre-push) y `publish` de `itdfw-deps` | **frenan** si el `.itdfw.js` de algún site del workspace trae `test` activo, o si no se puede importar (no se sabe si la trae). Solo se lee el `.itdfw.js`, que viaja con el repo; el yaml es de cada máquina y no se revisa |
-
-Hoy esa llave solo la leen el aviso del back y esos dos controles: no abre ni cierra nada por sí misma. Es una
-**definición**, no una regla del código: quien la deja encendida lo ve en el log y el publish lo frena.
+| el back, al arrancar | el **primer worker** de cada site registra un **WARN** `TEST` en desarrollo y un **ERROR** `TEST` en producción. En producción solo las pruebas finales previas a un release corren así: la llave se saca antes de publicar |
+| las piezas de prueba | existen las puntas, modelos y types que un plugin declara solo para probar (sus bancos); sin `onTest` no se declaran y responden 404 |
+| el log de errores | un error que la prueba provoca a propósito, con su marca de caso, se registra como WARN `[expected <caso>]` y no como ERROR |
+| el front | `checkLogin` le entrega la llave `test` |
+| `guard` (pre-push) y `publish` de `itdfw-deps` | **frenan** si el `.itdfw.js` de algún site del workspace trae `test`, o si no se puede importar. Hoy solo leen el `.itdfw.js`, donde la llave ya no abre nada; el yaml del deploy no lo revisan |
 
 ### 🔴 Back office y front de cliente: dos sites, siempre
 

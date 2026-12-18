@@ -49,7 +49,7 @@ cambiar de navegador.
 
 - 🔴 Un `timeout` es un tope, no una espera. Una espera fija se justifica por escrito al lado: qué señal no existe y por qué.
 - El reporte de una corrida trae su duración. Un spec más lento que el recorrido a mano es un hallazgo para su dueño.
-- Los helpers (`session.js`, `signals.js`, `state.js`…) están en `tests/e2e/lib` del monorepo, con su patrón en `tests/README.md`:
+- Los helpers (`session`, `signals`, `state`…) se importan de `@chumager/itdfw-plugin-test-suite/e2e/<nombre>`, con su patrón en el `test/README.md` del módulo:
   `settle(page)` (pantalla quieta), `track(page, match, method)` (contar pedidos, para afirmar que algo NO salió) y
   `keep(model, id, fields)` (guardar y devolver estado compartido). El que falte se le pide a QA, no se escribe en el spec.
 

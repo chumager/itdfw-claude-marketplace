@@ -62,7 +62,7 @@ Esa acción va donde se sabe QUÉ cambió — la punta o el static que hizo el c
 
 ## Los `$locals` que manda el cliente
 
-🔴 **Los `$locals` que manda el cliente son entrada no confiable.** El CRUD genérico (`FWcreate`/`FWupdate`) los aplica al documento con `setLocalsFromObj`. Es un canal de diseño, para que el front le pase datos de paso a los hooks, y no se recorta. Pero un `$local` del cliente vale lo mismo que un campo que manda: **ninguna decisión de seguridad se toma por él**. Una marca interna del back ("esto lo escribió el back") va por un canal que el cliente no alcanza, como un `Symbol` del módulo puesto en el documento.
+🔴 **Los `$locals` que manda el cliente son entrada no confiable.** El CRUD genérico (`FWcreate`/`FWupdate`) los aplica al documento con `setLocalsFromObj`. Es un canal de diseño, para que el front le pase datos de paso a los hooks, y no se recorta. Pero un `$local` del cliente vale lo mismo que un campo que manda: **ninguna decisión de seguridad se toma por él**. Lo que el cliente mande nunca llega a las cuatro palabras reservadas (`req`, `callerRefs`, `isNew`, `__toUpdate`): los setters las omiten con un warn, y el back las escribe a mano (`setReq` para `req`, `doc.$locals.x = v` para las otras). Una marca interna del back ("esto lo escribió el back") va por un canal que el cliente no alcanza, como un `Symbol` del módulo puesto en el documento.
 
 ## Concurrencia: primero cuenta los actores
 
