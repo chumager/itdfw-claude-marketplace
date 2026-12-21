@@ -24,6 +24,9 @@ que algo se vea bonito, el trabajo va en dos cortes:
 - El corte 2 no bloquea al 1: corre después, sobre algo que ya funciona.
 - En lo que ve un cliente final (una carta, la portada, una firma) el corte 2 no es opcional ni «un refinamiento para
   después»: es parte de la venta, porque se mira antes de probar el producto.
+- En lo que ve un cliente final manda el **menor roce posible**: entra con lo mínimo (idealmente Google, que llena sus
+  datos) y los datos extra se piden después, opcionales. Un campo o paso obligatorio antes del valor es un hallazgo
+  (`producto-antes-del-tdd`).
 - Para el corte 2 se cargan además `frontend-design:frontend-design` y `design-system`. Las propuestas se arman donde
   convenga: Stitch (su MCP genera pantallas, variantes y sistemas de diseño), Figma, 21st.dev (inspiración y
   componentes para portar) o directo en código.

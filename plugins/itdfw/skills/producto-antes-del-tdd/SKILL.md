@@ -60,6 +60,17 @@ el FW da mientras se diseña la versión de vitrina.
 competidor por rama, una alternativa por rama) y las reparte en subagentes en paralelo; él arma y decide. Lo que no se
 alcanzó a ver se anota "sin ver" y no frena la entrega.
 
+## 🔴 En lo que ve un cliente final manda el menor roce posible
+
+El cliente obtiene valor con lo mínimo. El registro y la operación piden solo lo indispensable: idealmente entrar con
+Google, que además llena sus datos. Los datos extra se piden después y son opcionales: si el producto quiere saber más del
+usuario, que los llene cuando quiera.
+
+- Un paso o un campo obligatorio antes de que el cliente obtenga valor es un hallazgo del TDD, no un detalle de UI.
+- Un login que aparece de golpe encima de lo que el cliente vino a ver (un contrato, una carta) es roce: el acceso se pide
+  cuando hace falta y en su lugar.
+- El estudio y las alternativas cuentan los pasos y los campos del recorrido principal, contra la competencia.
+
 ## El camino
 
 ```
@@ -150,6 +161,7 @@ datos de mercado llevan su fecha y su fuente, y nada de eso entra al TDD sin pas
 - "Es un acuerdo ya tomado, no hace falta estudio": el acuerdo mueve a Comercial al final, no elimina el estudio de
   `designer`.
 - Un estudio de competencia para una grilla de back office.
+- Un TDD de cliente final que exige registro, pasos o campos obligatorios antes de que el cliente obtenga valor.
 - Un análisis comercial o un estudio entregado sin la lista de skills cargados, o esperando que el dueño pida "usa el
   skill de ventas".
 
