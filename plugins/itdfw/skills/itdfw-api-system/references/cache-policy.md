@@ -45,8 +45,9 @@ eso el mapa va por ext y no por verbo. Una punta libre que quiera su política a
 🔴 **`public` solo cuando la respuesta es igual para cualquiera que la pida**. Si depende del que llama (el
 filtro de lectura o el scope con `setReq(req)`, un `hidden` función, el perfil o el level, `req.getUser()`, la sesión,
 una cookie, un header que no está en la URL), es `private`: un caché compartido (CDN, proxy) le serviría a uno la
-respuesta de otro. Lo que es único por llamada (un token, un PKCE, un Set-Cookie de sesión) va `noStore`. Un archivo
-cuyo acceso decide el handler (`File/getFile`) es `private` aunque viva un año.
+respuesta de otro. Lo que es único por llamada (un token, un PKCE, un Set-Cookie de sesión) va `noStore`. En
+`File/getFile` (back ≥ 7.13.0) un archivo guardado sale `public` por un año y uno generado al pedirlo, `private`: se
+genera con el `req` de quien lo pide.
 
 Reglas: **`private` es el default** (se parte de la restricción y se suelta con `public`). 🔴 **Sello (back ≥ 7.4.0):
 una punta anónima legal (`isAnonymous: true`, o su función devuelve `true`) sale `public`**, pida quien pida,

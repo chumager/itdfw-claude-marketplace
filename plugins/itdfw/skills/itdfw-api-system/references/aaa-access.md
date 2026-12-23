@@ -138,20 +138,20 @@ no hay que pensar). La norma es la inversa: **todo lo anónimo es anónimo AUTEN
 que el origen no espera un usuario autenticado — pantalla de login, registro público, un webhook de un tercero,
 un `.well-known`. "Es más cómodo" o "así funciona igual" no es demostración.
 
-**El caso canónico:** `getFile` es anónimo **autenticado** (`"auth"`): un
-archivo por id es un recurso de alguien. El único origen que necesita un archivo antes del login es el **logo del
-nav**, y tiene su propia punta **`File/getLogo?_id=`**: anónima, **con clausura**: recibe el id (así la URL sigue
-siendo cacheable un año, `public`; cambiar el logo cambia el id y la URL) pero solo sirve si ese id ES el
-`Home.homeLogo` de la Config; cualquier otro id, 404. Un anónimo alcanza exactamente un archivo. Sin id en la URL
-se perdía el cache (una URL fija no se puede invalidar), y con `getFile` abierto se abría el recurso completo para
-una capacidad de una línea: lo que prohíbe "Acceso no es capacidad". Ejecutor: la prueba de back `getLogo`.
+**La excepción decidida:** `File/getFile` es anónima (`isAnonymous: true`, back ≥ 7.13.0; antes `"auth"`). La llave
+es el `_id`: un uuid al azar, y nada más en la query describe el archivo. Quien lo tiene lo baja, con o sin sesión y
+sea cual sea el modelo dueño. 🔴 Consecuencias:
+- Un modelo cuyos archivos no son para quien tenga el enlace **no entrega ese `_id`** (`send: false` en el campo).
+- El método que genera un archivo-función puede correr con un `req` **sin usuario**.
+- `File/fileDesc` (nombre, tipo, URL) sigue exigiendo sesión: 404 a un anónimo.
+- Lo subido no corre código en el sitio: todo menos `application/pdf` sale con `Content-Security-Policy: sandbox`.
 
-🔴 **Por qué este error no se nota NUNCA:** `getFile` cachea un año cuando le pasan id. El usuario anónimo pide
-el logo, falla, se autentica, lo pide de nuevo, funciona — y queda cacheado. El error existe durante cinco
-minutos de la vida de cada usuario y nadie lo ve jamás. Un bug invisible sigue siendo un bug.
+**La punta con clausura:** `File/getLogo?_id=` es anónima y recibe el id (así la URL es cacheable un año y cambiar
+el logo cambia la URL), pero solo sirve si ese id ES el `Home.homeLogo` de la Config; cualquier otro, 404.
 
-**El test que se deriva solo**: una punta anónima-sin-autenticar prueba que **no acepta un identificador
-arbitrario**. Si lo acepta, es `getFile` con otro nombre.
+**El test que se deriva solo**: una punta anónima que recibe un identificador prueba que **no acepta uno
+arbitrario**, salvo que el identificador sea al azar y haga de llave, como en `getFile`. Un correlativo, un
+`ObjectId` o un nombre no sirven de llave: se adivinan.
 
 ⚠️ Y cruzar SIEMPRE permiso × verbos: `isAnonymous: true` + `defaultMethods: [GET, POST, PUT, DELETE]` es CRUD
 abierto a internet. Si algo es anónimo, sus verbos se justifican uno por uno.
