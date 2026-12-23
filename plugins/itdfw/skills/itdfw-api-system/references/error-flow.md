@@ -44,6 +44,11 @@ throw new HTTPError("sucursal no encontrada", 404, {placeId, code: "PLACE_NOT_FO
    `ValidationError` responde `{name, message, errors: {path: mensaje}}`: `message` son los mensajes de los campos,
    sin el resumen de mongoose ni el nombre del modelo (back ≥ 7.6.0). El resto, `SE(err)`.
 
+   🔴 Back ≥ 7.13.0: la respuesta nunca lleva la petición que falló (el error de `got` trae los headers que mandamos), y
+   fuera de dev tampoco `stack` a ninguna profundidad ni rutas del disco (`[path]`). El log guarda el error entero, sin
+   credenciales. Una punta que cuenta un error por su cuenta (un evento SSE, la fila de una carga) usa los globales
+   `publicMessage(err)` o `publicBody(body)`, nunca `err.message` pelado: ahí viaja la URL con su llave.
+
 **El sobre heredado `{execute, response}`** (`server.js`, antes de las puntas): a un request **sin
 User-Agent** (webhook, script, un `http.request` pelado) o con el User-Agent del cliente móvil heredado, `res.json`
 envuelve el payload como `{execute: res.execute, response: <dato>}`. Dos cosas no se envuelven: un **Error** y un
