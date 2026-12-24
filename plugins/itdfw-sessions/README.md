@@ -42,7 +42,7 @@ claude plugin update itdfw-sessions@itdfw
 The `vuelta` off switch lives in the state directory, not in the plugin, and survives a reload or an update.
 
 Requirements: `bash`, `jq`, `socat` (delivery), `tmux` (`cajaritos-compactar.sh`, `session-fg.sh`) and the `claude`
-command (`cajarito-despertar.sh`, `cajaritos-compactar.sh`, `claude-usage-watch.sh`).
+command (`cajarito-despertar.sh`, `cajaritos-compactar.sh`).
 
 ## Paths and names
 
@@ -51,7 +51,7 @@ Nothing is hard-wired to a machine or a person. Every path comes from the enviro
 | Variable | Default | Used by |
 |---|---|---|
 | `CLAUDE_CONFIG_DIR` | `$HOME/.claude` | all of them (where `sessions/` and `state/` live) |
-| `CLAUDE_STATE_DIR` | `<claude-home>/state` | `cajaritos-compactar.sh`, `claude-usage-watch.sh`, `cartera.sh`, the examples |
+| `CLAUDE_STATE_DIR` | `<claude-home>/state` | `cajaritos-compactar.sh`, `claude-usage-week.sh`, `claude-usage-watch.sh`, `cartera.sh`, the examples |
 | `CAJARITO_REPO` | the current directory | `cajarito-despertar.sh`: the directory a session is resumed from (`claude --bg` requires a trusted one) |
 | `SESSION_FG_WINDOW` | the current tmux window | `session-fg.sh` |
 | `CLAUDE_BROADCAST_FROM` | `user` | `claude-broadcast.sh`: the sender name the sessions see |
@@ -102,7 +102,8 @@ script symlinked from `~/bin` loads the file too. A single script copied away wi
 | `errores-a-cajarito.sh [--once <file>]` | Follows the pm2 out log of the normal dev back (`tail -F`) and forwards every ERROR entry (any category; WARN and below ignored) to the session that owns the site: the site, truncated in the log, is matched by prefix against `sitio-dueno.tsv` (`site<TAB>session`), no match goes to `CTO`. It collects for 60 s, collapses identical entries (category + first message line) into one with a count, caps each stack at 15 lines and delivers one message per owner through `claude-session-msg.sh`; on exit 1 it wakes the session, waits 5 s and retries once, else appends the batch to `~/.cache/itdfw-errors/undelivered.log`. It does not judge the errors: the receiver decides. `--once` processes a file and flushes (for tests). Env: `ERRORES_LOG`, `ERRORES_MAP`, `ERRORES_WINDOW` | 0 done · 1 log unreadable or follow ended · 2 usage |
 | `medio-pollo.sh up\|clear\|down <session>` · `send <session> "<task>"\|-` · `list` | Each session's worker, a foreground Code Mode session in its own window of the tmux session `½ pollo`. `up` ensures it runs (a fallen one is resumed; `--fresh`: new); `send` runs `up`, clears it if it is at rest, waits for the new sessionId and delivers one message (the role line, then the task; `-`: from stdin) through `claude-session-msg.sh`; a busy one gets nothing. Env: `MEDIO_POLLO_CWD`, `MEDIO_POLLO_MSG_CMD` | 0 done · 1 no tmux server, did not come up, busy, clear not confirmed or not delivered · 2 usage |
 | `session-fg.sh <name> [window]` | Is the session on screen? `ACTIVE <pane>` / `VISIBLE <pane>` / `BG`, looking for its last text in the panes of a tmux window | 0 / 1 / 3 respectively · 2 not found |
-| `claude-usage-watch.sh [--loop s]` | Reads the Claude Code `/usage` without an open session; one line, plus a log | 0 · 1 no answer from `claude -p` |
+| `claude-usage-week.sh put <percent> <reset> [id]` · `close` | Keeps the weekly quota the status lines see: within a week it only goes up, a number of an older week is ignored, and who raised it is written next to it. `close`, from a cron at the hour the week resets, leaves 0 and the next reset | 0, also when it is ignored · 2 usage |
+| `claude-usage-watch.sh [--loop s]` | Reads that file; one line, plus a log. It opens no session | 0 · 1 no status line has left it yet |
 | `cartera.sh` | A work board: each session publishes its blocks and tasks in a JSON file that a panel can merge. `cartera.sh panel` prints, as JSON, what the `cartera` hooks module needs (folders, the session that draws the board, the person's name) | 0 · 1 unknown session or block · 2 usage |
 | `master-cron.sh` | The dispatcher of the service crons: runs every executable `claude-cron-*.sh` of `CLAUDE_CRON_DIR` (default `~/bin`), each with a header. Each cron script decides with `cron-owner-guard.sh` whether the session running it is its owner | 0 |
 | `claude-usage-pace.mjs [--notify session]` | How fast the weekly quota goes, from the log of `claude-usage-watch.sh`: the last 1 %, the last 15, 30 and 120 minutes, the projection to the day's close, and who spent it. With `--notify` it messages one session on every new point | 0 · 1 no readings, or not delivered · 2 bad usage |
@@ -127,12 +128,13 @@ script symlinked from `~/bin` loads the file too. A single script copied away wi
 - **`cartera.sh` is in Spanish where a program reads it.** Subcommands (`tarea`, `describir`, `archivar`...), states
   (`en-curso`, `pendiente`, `parqueada`, `terminado`), flags (`--espera`, `--go`, `--pregunta`) and the keys of the JSON
   files are the contract a panel and the sessions already depend on. Only the text printed for a human is English.
-- **`claude-usage-watch.sh` keeps the labels `semana:` and `fable:`** in its line, because `usage.log` is append-only
-  and older lines use them. `fable:` is the per-model line of the `/usage` text; it shows `?` when the account has none.
-- **`claude-usage-watch.sh` takes the weekly percent from the `/usage` text, not from `usage-week`.** Every session's
-  status line rewrites that file with the last value it received, so an idle session leaves an old number there
-  (measured: file 66 %, server 69 %). The file only gives the reset time, which does not go stale, and the percent
-  when the text has none.
+- **`claude-usage-watch.sh` keeps the label `semana:`** in its line, because `usage.log` is append-only and older lines
+  use it.
+- **The weekly percent never goes down before its reset.** A status line gets the quota of the last answer of its own
+  session, so an idle one brings an old number (measured: 66 %, with the server at 69 %). If the plan is enlarged in the
+  middle of a week, the file stays high until the reset: write it by hand.
+- **`claude-usage-watch.sh` does not ask `/usage`.** That command also reads every transcript of the last 7 days to
+  explain the quota (measured on one machine: 8.4 GB and 96 s per reading).
 - `cron-owner-guard.sh` is not run, it is sourced: `. cron-owner-guard.sh <owner> <label> || exit 0`.
 
 ## Send a message to a live session from outside
@@ -257,7 +259,7 @@ message in the person's name.
 ## How to verify
 
 ```sh
-cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 310 cases
+cd plugins/itdfw-sessions && node --test "test/*.test.mjs"   # 316 cases
 claude plugin test .                                          # the cartera hooks module, 4 cases
 ```
 
@@ -269,7 +271,7 @@ files, a fake unix socket (`node:net`) that records what a session would receive
 |---|---|
 | `test/messaging.test.mjs` | `claude-session-msg.sh`, `claude-broadcast.sh`, `claude-keepalive.sh`, `claude-session-name.sh`, `cron-owner-guard.sh` and `examples/daily-close-cron.sh`: who receives what, the auth and message lines, the skips (spare, dead, no socket, no key), the ancestor skip in the broadcast, the exit codes |
 | `test/wake-compact.test.mjs` | `cajarito-despertar.sh` and `cajaritos-compactar.sh` against a stub `claude` and a stub `tmux`: the decisions (already alive, ambiguous names, which session is compacted and which is skipped and why, `--solo`, `--excepto`, `--umbral`, `--modelo` only after a compaction that worked) |
-| `test/screen-usage.test.mjs` | `session-fg.sh` (ACTIVE / VISIBLE / BG from a fake transcript and fake panes), `claude-usage-watch.sh` (against a stub `claude -p`: the `/usage` percent beats a stale `usage-week`, which is only the fallback) and `examples/statusline-state.sh` |
+| `test/screen-usage.test.mjs` | `session-fg.sh` (ACTIVE / VISIBLE / BG from a fake transcript and fake panes), `claude-usage-week.sh` (up within a week, an older week ignored, a newer one taken, who raised it, the close, several at once, bad usage), `claude-usage-watch.sh` and `examples/statusline-state.sh` |
 | `test/cartera.test.mjs` | `cartera.sh`: every subcommand, the state files, the old-format migration |
 | `test/hilo.test.mjs` | the four `hilo-*` scripts: what the capture keeps and drops, the last-N and per-message cut, the hand-back message and its 24 h summary rule, the ready mark, who is asked and who is not woken |
 | `test/vuelta.test.mjs` | the ledger (`vuelta.sh`): a request opens a debt, the answer closes it and arrives as a reply, no endless ping-pong between two sessions, two askers tracked apart, a recipient given by name, by `[ref]` or by socket address, the reminder count and the give-up, `list`, bad usage. The hooks module itself (the added line, the external senders, the reminder prompt) runs only inside Claude Code and is not exercised here |
@@ -283,8 +285,7 @@ files, a fake unix socket (`node:net`) that records what a session would receive
 
 **Not covered**, because it needs the real harness: that a real Claude Code still accepts the messages; what a real
 `claude --bg --resume` and `claude attach` do; the real `/compact` and how long it takes; the real tmux rendering for
-`session-fg.sh`; `claude-usage-watch.sh --loop` (it never returns); and the real text of `/usage`, which the script
-parses with regular expressions on English wording.
+`session-fg.sh`; and `claude-usage-watch.sh --loop` (it never returns).
 
 ## Limits
 

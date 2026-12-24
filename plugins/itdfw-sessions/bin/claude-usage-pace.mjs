@@ -10,7 +10,7 @@
 //                                                     Meant for the same cron line, right after claude-usage-watch.sh
 //          claude-usage-pace.mjs -h                   this help
 // Reads:   <state-dir>/usage.log     the readings of claude-usage-watch.sh
-//          <state-dir>/usage-week    "<percent> <resets_at epoch>": only the reset is taken from here
+//          <state-dir>/usage-week    "<percent> <resets_at epoch> <who>": only the reset is taken from here
 // Writes:  <state-dir>/usage-pace    the last percent told (only with --notify, and only once it was delivered)
 // Env:     CLAUDE_STATE_DIR          (default ${CLAUDE_CONFIG_DIR:-~/.claude}/state)
 //          CLAUDE_USAGE_DAY          the plan: percent of the week to spend per day (default 14)

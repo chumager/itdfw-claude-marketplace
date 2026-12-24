@@ -91,56 +91,87 @@ esac`
   })
 })
 
+describe("claude-usage-week.sh", () => {
+  const SCRIPT = join(BIN, "claude-usage-week.sh")
+  const WEEK = 7 * 86400, NEXT = Math.floor(Date.now() / 1000) + 3600
+  const put = (...args) => env.run(SCRIPT, ["put", ...args.map(String)])
+  const file = () => readFileSync(join(env.state, "usage-week"), "utf8")
+
+  it("within a week it only goes up, and says who raised it", async () => {
+    await put(42, NEXT, "ana")
+    await put(39, NEXT, "asleep")
+    await put(42, NEXT, "same")
+    assert.equal(file(), `42 ${NEXT} ana\n`)
+    await put(42.5, NEXT, "juan")
+    assert.equal(file(), `42.5 ${NEXT} juan\n`)
+  })
+
+  it("a number of last week is ignored, however high, and one of a new week is taken, however low", async () => {
+    await put(95, NEXT, "ana")
+    await put(1, NEXT + WEEK, "juan")
+    assert.equal(file(), `1 ${NEXT + WEEK} juan\n`)
+    await put(95, NEXT, "asleep")
+    assert.equal(file(), `1 ${NEXT + WEEK} juan\n`)
+  })
+
+  it("close: nothing before the reset; after it, 0 and the next reset, which last week's number does not raise", async () => {
+    await put(95, NEXT, "ana")
+    assert.equal((await env.run(SCRIPT, ["close"])).code, 0)
+    assert.equal(file(), `95 ${NEXT} ana\n`)
+    const past = NEXT - 7200
+    writeFileSync(join(env.state, "usage-week"), `95 ${past} ana\n`)
+    await env.run(SCRIPT, ["close"])
+    assert.equal(file(), `0 ${past + WEEK} cron\n`)
+    await put(95, past, "asleep")
+    assert.equal(file(), `0 ${past + WEEK} cron\n`)
+  })
+
+  it("takes over a file with no id, and one that cannot be read", async () => {
+    writeFileSync(join(env.state, "usage-week"), `40 ${NEXT}\n`)
+    await put(39, NEXT, "ana")
+    assert.equal(file(), `40 ${NEXT}\n`)
+    writeFileSync(join(env.state, "usage-week"), "garbage\n")
+    await put(41, NEXT, "ana")
+    assert.equal(file(), `41 ${NEXT} ana\n`)
+  })
+
+  it("several at once: the highest stays", async () => {
+    await Promise.all([7, 31, 12, 44, 25, 3, 43, 18].map(pct => put(pct, NEXT, `s${pct}`)))
+    assert.equal(file(), `44 ${NEXT} s44\n`)
+  })
+
+  it("bad usage: exit 2 and nothing written", async () => {
+    for (const args of [[], ["put"], ["put", "x", "1"], ["put", "1", ""], ["other"]]) assert.equal((await env.run(SCRIPT, args)).code, 2)
+    assert.equal(existsSync(join(env.state, "usage-week")), false)
+  })
+})
+
 describe("claude-usage-watch.sh", () => {
   const SCRIPT = join(BIN, "claude-usage-watch.sh")
-  // the script resets PATH to $HOME/.local/bin:/usr/local/bin:/usr/bin:/bin, so the claude stub lives in $HOME/.local/bin
-  const stubClaude = result => env.stub("claude", `echo '${JSON.stringify({result})}'`, join(env.home, ".local", "bin"))
-  const USAGE_TEXT = "Current week (all models): 23% used · resets 14:00 (UTC)\nCurrent week (fable): 4% used"
-  const logOf = () => readFileSync(join(env.state, "usage.log"), "utf8")
 
-  it("without usage-week: reads the percent and reset from the /usage text; writes usage.log and usage-fable", async () => {
-    stubClaude(USAGE_TEXT)
+  it("reads usage-week, prints one line and logs it, and never runs claude", async () => {
+    env.stub("claude", `touch '${join(env.root, "called")}'`, join(env.home, ".local", "bin"))
+    writeFileSync(join(env.state, "usage-week"), "61.4 1700000000 ana\n")
     const r = await env.run(SCRIPT)
     assert.equal(r.code, 0)
-    assert.match(r.stdout, /^\d\d:\d\d {2}semana: 23% \(reset 14:00 \(UTC\) ?\) {2}fable: 4%\n$/)
-    assert.match(logOf(), /^\d{4}-\d\d-\d\d \d\d:\d\d {2}semana: 23% /)
-    assert.equal(readFileSync(join(env.state, "usage-fable"), "utf8"), "4%")
+    assert.match(r.stdout, /^\d\d:\d\d {2}semana: 61% \(reset Tue 22:13\)\n$/)
+    assert.match(readFileSync(join(env.state, "usage.log"), "utf8"), /^\d{4}-\d\d-\d\d \d\d:\d\d {2}semana: 61% /)
+    assert.equal(existsSync(join(env.root, "called")), false)
   })
 
-  it("with a stale usage-week left by an idle session: the /usage percent wins, reset is formatted from the epoch", async () => {
-    stubClaude(USAGE_TEXT)
-    writeFileSync(join(env.state, "usage-week"), "61.4 1700000000\n")
-    const r = await env.run(SCRIPT)
-    assert.match(r.stdout, /semana: 23% \(reset Tue 22:13\)/)
-  })
-
-  it("when the /usage text has no week: the usage-week percent is the fallback", async () => {
-    stubClaude("Current week (fable): 4% used")
-    writeFileSync(join(env.state, "usage-week"), "61.4 1700000000\n")
-    const r = await env.run(SCRIPT)
-    assert.match(r.stdout, /semana: 61% \(reset Tue 22:13\) {2}fable: 4%/)
-  })
-
-  it("shows '?' for what the /usage text does not have", async () => {
-    stubClaude("nothing useful here")
-    const r = await env.run(SCRIPT)
-    assert.match(r.stdout, /semana: \? \(reset \?\) {2}fable: \?\n$/)
-  })
-
-  it("exit 1 and 'no answer from claude -p' when claude gives nothing; no log line", async () => {
-    env.stub("claude", "exit 0", join(env.home, ".local", "bin"))
+  it("exit 1 and no log line when no status line has left the file", async () => {
     const r = await env.run(SCRIPT)
     assert.equal(r.code, 1)
-    assert.match(r.stdout, /^\d\d:\d\d {2}no answer from claude -p\n$/)
+    assert.match(r.stdout, /no usage-week yet/)
     assert.equal(existsSync(join(env.state, "usage.log")), false)
   })
 
-  it("CLAUDE_STATE_DIR relocates the log and the files", async () => {
-    stubClaude(USAGE_TEXT)
+  it("CLAUDE_STATE_DIR relocates the files", async () => {
     const dir = join(env.root, "other-state")
-    await env.run(SCRIPT, [], {extraEnv: {CLAUDE_STATE_DIR: dir}})
+    const extraEnv = {CLAUDE_STATE_DIR: dir}
+    await env.run(join(BIN, "claude-usage-week.sh"), ["put", "5", "1700000000"], {extraEnv})
+    await env.run(SCRIPT, [], {extraEnv})
     assert.ok(existsSync(join(dir, "usage.log")))
-    assert.ok(existsSync(join(dir, "usage-fable")))
   })
 })
 
@@ -157,7 +188,7 @@ describe("examples/statusline-state.sh", () => {
     assert.equal(r.code, 0)
     assert.equal(r.stdout, "ctx 42%\n")
     assert.deepEqual(JSON.parse(readFileSync(join(env.state, "ctx-abc.json"), "utf8")), {used: 42, size: 200000, model: "M", effort: "high"})
-    assert.equal(readFileSync(join(env.state, "usage-week"), "utf8"), "17.5 1700000000\n")
+    assert.equal(readFileSync(join(env.state, "usage-week"), "utf8"), "17.5 1700000000 abc\n")
   })
 
   it("writes neither file when the JSON has no session or no weekly quota", async () => {
